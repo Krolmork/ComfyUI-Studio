@@ -1,0 +1,39 @@
+{
+  "id": "pony_anime_wai_v140",
+  "name": "Pony Anime Vibrante / NSFW (WAI AniPony v140)",
+  "category": "anime",
+  "family": "pony",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "waiANINSFWPONYXL_v14.safetensors",
+  "defaultVae": "sdxl_vae.safetensors",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "ip-adapter-plus_sdxl_vit-h.safetensors",
+    "clipVisionName": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+  },
+  "defaults": {
+    "steps": 32,
+    "cfg": 7.0,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clipSkip": -2,
+    "width": 832,
+    "height": 1216
+  },
+  "positivePrefix": "score_9, score_8_up, score_7_up, source_anime, vibrant colors, detailed shading",
+  "negativePrefix": "score_6, score_5, score_4, source_pony, source_furry, 3d, realistic, photo, worst quality, low quality, bad anatomy, bad hands, extra digits, blurry, watermark, signature",
+  "bestFor": "Anime vibrante e NSFW marcante no Pony com cores fortes e sombreamento rico",
+  "strengths": [
+    "Cores saturadas e brilho marcante sem perder controle de tags Danbooru + score_9",
+    "Excelente aderência a poses complexas e conteúdo NSFW no ecossistema Pony",
+    "Compatível com LoRAs Pony, IP-Adapter ViT-H e ControlNet ProMax"
+  ],
+  "avoidFor": "Realismo fotográfico e LoRAs Illustrious, NoobAI ou Anima",
+  "spriteTip": "Use 'white background, full body' + PyMatting e mantenha CFG entre 6.5 e 7.0 para cores vibrantes sem artefatos.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "WAI AniPony v140: cores vibrantes, excelente resposta a tags Danbooru + score_9."
+}

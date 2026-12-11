@@ -1,0 +1,22 @@
+{
+  "id": "base_qwen_edit",
+  "name": "Qwen-Image-Edit-2511 (GGUF 4-Steps — Edição por Texto)",
+  "engineType": "qwen_edit",
+  "workflowFile": "base_qwen_edit.json",
+  "bindings": {
+    "unet": { "nodeId": "1", "inputKey": "unet_name" },
+    "shift": { "nodeId": "2", "inputKey": "shift" },
+    "textEncoder": { "nodeId": "4", "inputKey": "clip_name" },
+    "vae": { "nodeId": "5", "inputKey": "vae_name" },
+    "inputImage": { "nodeId": "6", "inputKey": "image" },
+    "positive": { "nodeId": "7", "inputKey": "prompt" },
+    "negative": { "nodeId": "8", "inputKey": "prompt" },
+    "seed": { "nodeId": "10", "inputKey": "seed" },
+    "steps": { "nodeId": "10", "inputKey": "steps" },
+    "cfg": { "nodeId": "10", "inputKey": "cfg" },
+    "sampler": { "nodeId": "10", "inputKey": "sampler_name" },
+    "scheduler": { "nodeId": "10", "inputKey": "scheduler" },
+    "denoise": { "nodeId": "10", "inputKey": "denoise" },
+    "filenamePrefix": { "nodeId": "12", "inputKey": "filename_prefix" }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "illustrious_anime_wai_nsfw_v120",
+  "name": "Illustrious Anime / NSFW (WAI NSFW v120)",
+  "category": "anime",
+  "family": "illustrious",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "waiNSFWIllustrious_v120.safetensors",
+  "defaultVae": "baked",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "noobIPAMARK1_mark1.safetensors",
+    "clipVisionName": "CLIP-ViT-bigG-14-laion2B-39B-b160k.safetensors"
+  },
+  "defaults": {
+    "steps": 26,
+    "cfg": 6.0,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clipSkip": -2,
+    "width": 832,
+    "height": 1216
+  },
+  "positivePrefix": "masterpiece, best quality, newest, absurdres",
+  "negativePrefix": "worst quality, low quality, lowres, oldest, bad anatomy, bad hands, extra digits, missing fingers, 3d, realistic, sketch, jpeg artifacts, watermark, signature, censored",
+  "bestFor": "Anime 2D / NSFW sem travas com iluminação, expressões e anatomia próprias",
+  "strengths": [
+    "Excelente resposta a poses íntimas, anatomia e expressões faciais",
+    "Iluminação suave e cores ricas com VAE embutido",
+    "Compatível com LoRAs Illustrious/NoobAI, noobIPAMARK1 e ControlNet ProMax"
+  ],
+  "avoidFor": "Renders 3D realistas e LoRAs Pony ou Anima",
+  "spriteTip": "Use 'full body, simple background' + PyMatting; ative Face/Eyes/Hands Detailer para acabamento fino em sprites.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "WAI NSFW Illustrious v120 com VAE embutido e ampla aderência a tags Danbooru."
+}

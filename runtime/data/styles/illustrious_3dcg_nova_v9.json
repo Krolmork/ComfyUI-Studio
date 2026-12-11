@@ -1,0 +1,45 @@
+{
+  "id": "illustrious_3dcg_nova_v9",
+  "name": "Illustrious 3DCG / Jogos (Nova3DCG IL V9)",
+  "category": "3d",
+  "family": "illustrious",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "Nova3DCGILV9.safetensors",
+  "defaultVae": "sdxl_vae.safetensors",
+  "defaultUpscaler": "4x-UltraSharpV2.safetensors",
+  "defaultFaceDetector": "bbox/face_yolov9c.pt",
+  "recommendedIpAdapter": {
+    "modelName": "noobIPAMARK1_mark1.safetensors",
+    "clipVisionName": "CLIP-ViT-bigG-14-laion2B-39B-b160k.safetensors"
+  },
+  "avoidCombos": [
+    {
+      "maxCfg": 5.5,
+      "message": "Nova3DCGILV9 rende melhor com CFG baixo (3.5 a 5.0); CFG alto pode queimar o contraste 3D."
+    }
+  ],
+  "defaults": {
+    "steps": 26,
+    "cfg": 4.0,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clipSkip": -2,
+    "width": 832,
+    "height": 1216
+  },
+  "positivePrefix": "masterpiece, best quality, newest, absurdres, 3d, cgi, game cg, realistic lighting, detailed skin",
+  "negativePrefix": "score_4, score_5, worst quality, low quality, 2d, anime, sketch, lineart, monochrome, bad anatomy, bad hands, deformed, jpeg artifacts, username, watermark, signature",
+  "bestFor": "3DCG / 3D estilo jogos compatível com todo o catálogo de LoRAs Illustrious",
+  "strengths": [
+    "Visual 3D estilizado de jogos modernos sem precisar trocar para LoRAs Pony",
+    "Rende melhor com CFG baixo (3.5 a 5.0) e iluminação limpa",
+    "Aceita LoRAs Illustrious/NoobAI, noobIPAMARK1 e ControlNet Depth/DWPose"
+  ],
+  "avoidFor": "CFG acima de 5.5 (queima o contraste 3D) e LoRAs Pony ou Anima",
+  "spriteTip": "Ative '4xFaceUpDAT' no HiRes Fix e PyMatting no Modo Sprite para recortar silhuetas 3D sem halos cinzas.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Estilo 3DCG de jogos baseado em Illustrious. Evite CFG acima de 5.5."
+}

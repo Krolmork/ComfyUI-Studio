@@ -1,0 +1,138 @@
+[
+  {
+    "fileName": "slay-01-amber.cube",
+    "label": "Slay 01 • Amber (Âmbar Quente)",
+    "group": "cinematic_srgb",
+    "recommendedStrength": 0.7,
+    "bestFor": "Luz dourada, pôr do sol, interiores acolhedores e cenas dramáticas quentes.",
+    "moodTag": "Quente"
+  },
+  {
+    "fileName": "slay-02-fade.cube",
+    "label": "Slay 02 • Fade (Matte Cinematográfico)",
+    "group": "cinematic_srgb",
+    "recommendedStrength": 0.7,
+    "bestFor": "Pretos suavemente levantados com ar editorial, melancólico e nostálgico.",
+    "moodTag": "Matte / Editorial"
+  },
+  {
+    "fileName": "slay-03-neon.cube",
+    "label": "Slay 03 • Neon (Noturno / Cyberpunk)",
+    "group": "cinematic_srgb",
+    "recommendedStrength": 0.7,
+    "bestFor": "Cenas noturnas, luzes ciano/magenta, estética cyberpunk e atmosferas góticas.",
+    "moodTag": "Noturno / Gótico"
+  },
+  {
+    "fileName": "slay-04-film.cube",
+    "label": "Slay 04 • Film (Cinema Clássico)",
+    "group": "cinematic_srgb",
+    "recommendedStrength": 0.7,
+    "bestFor": "Gradação cinematográfica equilibrada para uso diário em anime, 3D e fotografia.",
+    "moodTag": "Cinema"
+  },
+  {
+    "fileName": "slay-05-portrait.cube",
+    "label": "Slay 05 • Portrait (Tons de Pele)",
+    "group": "cinematic_srgb",
+    "recommendedStrength": 0.7,
+    "bestFor": "Preserva e suaviza tons de pele em retratos, close-ups e personagens solo.",
+    "moodTag": "Retrato"
+  },
+  {
+    "fileName": "Gold200_Classic_Normal.cube",
+    "label": "Kodak Gold 200 • Classic",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Película analógica clássica com dourados suaves e nostalgia de verão.",
+    "moodTag": "Película Quente"
+  },
+  {
+    "fileName": "Gold200_Modern_Normal.cube",
+    "label": "Kodak Gold 200 • Modern",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Versão mais limpa e vibrante do Kodak Gold 200 para cenas diurnas.",
+    "moodTag": "Película Vibrante"
+  },
+  {
+    "fileName": "Kodachrome64_Classic_Normal.cube",
+    "label": "Kodachrome 64 • Classic",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Contraste marcante e vermelhos/azuis ricos estilo slide vintage dos anos 70/80.",
+    "moodTag": "Vintage Slide"
+  },
+  {
+    "fileName": "Kodachrome64_Modern_Normal.cube",
+    "label": "Kodachrome 64 • Modern",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Kodachrome com sombras mais controladas para ilustrações e cenários detalhados.",
+    "moodTag": "Película Rica"
+  },
+  {
+    "fileName": "Portra400_Classic_Normal.cube",
+    "label": "Kodak Portra 400 • Classic",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Referência absoluta para retratos — pele natural, pastéis suaves e altas-luzes macias.",
+    "moodTag": "Retrato Analógico"
+  },
+  {
+    "fileName": "Portra400_Modern_Normal.cube",
+    "label": "Kodak Portra 400 • Modern",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Portra 400 com microcontraste moderno, ideal para 3D semirrealista e moda.",
+    "moodTag": "Retrato Moderno"
+  },
+  {
+    "fileName": "Velvia50_Classic_Normal.cube",
+    "label": "Fujifilm Velvia 50 • Classic",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Saturação intensa em verdes, céus e paisagens de fantasia ou natureza.",
+    "moodTag": "Paisagem / Vívido"
+  },
+  {
+    "fileName": "Velvia50_Modern_Normal.cube",
+    "label": "Fujifilm Velvia 50 • Modern",
+    "group": "analog_color",
+    "recommendedStrength": 0.45,
+    "bestFor": "Cores vivas estilo Fuji Velvia com melhor controle de contraste em personagens.",
+    "moodTag": "Vívido"
+  },
+  {
+    "fileName": "TriX_Blue47_Normal.cube",
+    "label": "Kodak Tri-X • Filtro Azul 47 (Noir)",
+    "group": "bw_noir",
+    "recommendedStrength": 0.65,
+    "bestFor": "Preto & Branco dramático que escurece tons quentes e realça névoa e atmosfera.",
+    "moodTag": "Noir P&B"
+  },
+  {
+    "fileName": "TriX_Yellow8_Normal.cube",
+    "label": "Kodak Tri-X • Filtro Amarelo 8 (Clássico)",
+    "group": "bw_noir",
+    "recommendedStrength": 0.65,
+    "bestFor": "Preto & Branco clássico equilibrado com ótima separação de céu e pele.",
+    "moodTag": "Clássico P&B"
+  },
+  {
+    "fileName": "[Film-Print-Stock][Film-Stock-Emulation][17pt]_HaldCLUT_print_kodak2383_cuspclip.cube",
+    "label": "Kodak 2383 Print Stock (Cinema 35mm)",
+    "group": "film_print",
+    "recommendedStrength": 0.45,
+    "bestFor": "Emulação clássica de cópia de projeção 35mm Hollywood (teal & orange sutil, pretos densos).",
+    "moodTag": "Cinema 35mm"
+  },
+  {
+    "fileName": "[Film-Print-Stock][Film-Stock-Emulation][33pt]_cinestill-800t.cube",
+    "label": "CineStill 800T (Tungstênio Noturno)",
+    "group": "film_print",
+    "recommendedStrength": 0.45,
+    "bestFor": "Emulação 800T para luz artificial noturna, sombras frias azuladas e realces quentes.",
+    "moodTag": "Noturno 800T"
+  }
+]

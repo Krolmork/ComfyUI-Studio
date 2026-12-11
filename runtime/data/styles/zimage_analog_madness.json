@@ -1,0 +1,41 @@
+{
+  "id": "zimage_analog_madness",
+  "name": "Analog Madness Z-Image Turbo — Kodak Portra / Realismo Analógico",
+  "category": "realistic",
+  "family": "zimage",
+  "isVPred": false,
+  "promptMode": "natural",
+  "defaultWorkflowId": "base_zimage",
+  "defaultCheckpoint": "",
+  "defaultUnet": "AnalogMadness_ZiT_v2.0_fp8.safetensors",
+  "defaultTextEncoder": "qwen3_4b_fp8_scaled.safetensors",
+  "defaultVae": "ae.safetensors",
+  "defaultUpscaler": "4xNomos2_hq_dat2.safetensors",
+  "defaultFaceDetector": "bbox/face_yolov9c.pt",
+  "recommendedIpAdapter": {
+    "modelName": "",
+    "clipVisionName": ""
+  },
+  "defaults": {
+    "steps": 10,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "clipSkip": -1,
+    "width": 896,
+    "height": 1152
+  },
+  "positivePrefix": "Kodak Portra 400 analog film photograph, natural skin texture, authentic lighting",
+  "negativePrefix": "",
+  "bestFor": "Fotografia analógica realista (estilo Kodak Portra), pele orgânica e retratos rápidos em 8–12 steps",
+  "strengths": [
+    "Estética fotográfica analógica sem aspecto plastificado",
+    "Entende frases naturais em inglês direto",
+    "Geração muito rápida em 8–12 steps com CFG 1.0 na RTX 3060"
+  ],
+  "avoidFor": "Anime 2D (use WAI-ANIMA/Illustrious) e LoRAs/IP-Adapter/ControlNet SDXL",
+  "spriteTip": "Ative Film Grain leve para o estilo Kodak Portra; para refinar detalhes anatômicos específicos em realismo, ative o Detailer SDXL Cross-Engine.",
+  "supportsIpAdapter": false,
+  "supportsControlNet": false,
+  "promptNotes": "Use linguagem natural em inglês. Com CFG 1.0, o negativo é ignorado pelo sampler. Recomenda-se ativar Film Grain leve no acabamento."
+}

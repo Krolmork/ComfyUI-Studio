@@ -1,0 +1,45 @@
+{
+  "id": "noobai_vpred_v10",
+  "name": "NoobAI V-Pred — Luz Dramática & Sombras (v1.0)",
+  "category": "anime",
+  "family": "noobai",
+  "isVPred": true,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "noobai-xl-vpred-v1.0.safetensors",
+  "defaultVae": "sdxl_vae.safetensors",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "noobIPAMARK1_mark1.safetensors",
+    "clipVisionName": "CLIP-ViT-bigG-14-laion2B-39B-b160k.safetensors"
+  },
+  "avoidCombos": [
+    {
+      "maxCfg": 6.0,
+      "message": "Limite crítico NoobAI V-Pred: manter CFG entre 4.5 e 5.5 (passar de 6.0 queima a imagem)."
+    }
+  ],
+  "defaults": {
+    "steps": 30,
+    "cfg": 4.8,
+    "sampler": "euler",
+    "scheduler": "normal",
+    "clipSkip": -1,
+    "width": 832,
+    "height": 1216
+  },
+  "positivePrefix": "masterpiece, best quality, very aesthetic, absurdres, newest",
+  "negativePrefix": "worst quality, low quality, bad anatomy, bad hands, blurry, jpeg artifacts, watermark, signature, text",
+  "bestFor": "Pretos profundos, cenas noturnas e iluminação dramática com V-Pred + ZSNR",
+  "strengths": [
+    "Contraste extremo real (pretos profundos e neons vibrantes via V-Pred + ZSNR)",
+    "Excelente compreensão de tags Danbooru, artistas e composições cinematográficas",
+    "Compatível com LoRAs NoobAI/Illustrious, noobIPAMARK1 e ControlNet ProMax"
+  ],
+  "avoidFor": "CFG acima de 6.0 (queima cores/contraste), Clip Skip -2 e LoRAs Pony ou Anima",
+  "spriteTip": "Para sprites sem fundo escuro indesejado, force 'white background, studio lighting' e mantenha CFG entre 4.5 e 5.2.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Ativa automaticamente ModelSamplingDiscrete (v_prediction + zsnr=true). Use CFG 4.5-5.5 e Clip Skip -1."
+}

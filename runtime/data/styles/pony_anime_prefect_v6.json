@@ -1,0 +1,39 @@
+{
+  "id": "pony_anime_prefect_v6",
+  "name": "Pony Anime Estilizado (Prefect Pony v6)",
+  "category": "anime",
+  "family": "pony",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "prefect_pony_v6.fp16.safetensors",
+  "defaultVae": "sdxl_vae.safetensors",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "ip-adapter-plus_sdxl_vit-h.safetensors",
+    "clipVisionName": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+  },
+  "defaults": {
+    "steps": 28,
+    "cfg": 6.5,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clipSkip": -2,
+    "width": 832,
+    "height": 1216
+  },
+  "positivePrefix": "score_9, score_8_up, score_7_up, source_anime, vibrant colors, crisp lineart",
+  "negativePrefix": "score_6, score_5, score_4, source_pony, source_furry, 3d, realistic, photo, worst quality, low quality, bad anatomy, bad hands, extra digits, blurry, watermark, signature",
+  "bestFor": "Anime estilizado equilibrado no ecossistema Pony com traço limpo e cores harmoniosas",
+  "strengths": [
+    "Traço anime consistente e expressivo mantendo compatibilidade total com LoRAs Pony",
+    "Ótimo equilíbrio de anatomia, poses dinâmicas e sombreamento suave",
+    "Funciona muito bem com ip-adapter-plus_sdxl_vit-h e ControlNet DWPose"
+  ],
+  "avoidFor": "Fotorrealismo cru e LoRAs Illustrious, NoobAI ou Anima",
+  "spriteTip": "Ideal para sprites anime usando LoRAs de personagem Pony — combine 'simple background' com Recorte PNG (PyMatting).",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Anime estilizado Pony com VAE externo sdxl_vae.safetensors."
+}

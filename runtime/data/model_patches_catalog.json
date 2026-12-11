@@ -1,0 +1,72 @@
+[
+  {
+    "modelName": "Z-Image-Turbo-Fun-Controlnet-Union-2.1-2602-8steps.safetensors",
+    "label": "Z-Image Turbo Fun ControlNet Union 2.1",
+    "badge": "8 Steps • Z-Image",
+    "targetEngine": "z_image",
+    "controlType": "union",
+    "applyNodeType": "ZImageFunControlnet",
+    "recommendedStrength": 0.75,
+    "bestFor": "Controle unificado de pose, profundidade, Canny e lineart nativo para Z-Image Turbo (otimizado para 8–12 steps)."
+  },
+  {
+    "modelName": "anima-lllite-pose-1.safetensors",
+    "label": "Anima LLLite Pose",
+    "badge": "Anima Pose",
+    "targetEngine": "anima",
+    "controlType": "pose",
+    "applyNodeType": "AnimaLLLiteApply",
+    "recommendedStrength": 0.8,
+    "bestFor": "Controle de pose/esqueleto (DWPose/OpenPose) nativo para modelos Anima DiT."
+  },
+  {
+    "modelName": "anima-lllite-depth-1.safetensors",
+    "label": "Anima LLLite Depth",
+    "badge": "Anima Depth",
+    "targetEngine": "anima",
+    "controlType": "depth",
+    "applyNodeType": "AnimaLLLiteApply",
+    "recommendedStrength": 0.75,
+    "bestFor": "Controle de profundidade e volume espacial (Depth Anything V2) nativo para modelos Anima DiT."
+  },
+  {
+    "modelName": "anima-lllite-lineart-1.safetensors",
+    "label": "Anima LLLite LineArt",
+    "badge": "Anima Lineart",
+    "targetEngine": "anima",
+    "controlType": "lineart",
+    "applyNodeType": "AnimaLLLiteApply",
+    "recommendedStrength": 0.8,
+    "bestFor": "Transferência fiel de lineart e traço anime para redesenho no motor Anima DiT."
+  },
+  {
+    "modelName": "anima-lllite-scribble-1.safetensors",
+    "label": "Anima LLLite Scribble",
+    "badge": "Anima Scribble",
+    "targetEngine": "anima",
+    "controlType": "scribble",
+    "applyNodeType": "AnimaLLLiteApply",
+    "recommendedStrength": 0.75,
+    "bestFor": "Guia livre a partir de rascunhos/esboços simples mantendo criatividade do Anima DiT."
+  },
+  {
+    "modelName": "anima-lllite-inpainting-v2.safetensors",
+    "label": "Anima LLLite Inpainting v2",
+    "badge": "Anima Inpainting v2",
+    "targetEngine": "anima",
+    "controlType": "inpainting",
+    "applyNodeType": "AnimaLLLiteApply",
+    "recommendedStrength": 0.85,
+    "bestFor": "Preenchimento guiado e recomposição localizada preservando contexto em Anima DiT."
+  },
+  {
+    "modelName": "anima-lllite-any-test-like-v2.safetensors",
+    "label": "Anima LLLite Any v2 (Multi-Guia)",
+    "badge": "Anima Any v2",
+    "targetEngine": "anima",
+    "controlType": "any",
+    "applyNodeType": "AnimaLLLiteApply",
+    "recommendedStrength": 0.75,
+    "bestFor": "Patch versátil multi-guia para controle geral de estrutura, bordas e composição em Anima DiT."
+  }
+]

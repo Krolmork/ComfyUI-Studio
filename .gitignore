@@ -1,0 +1,54 @@
+# Dependências e builds
+node_modules/
+dist/
+dist-electron/
+release/
+out/
+*.tsbuildinfo
+
+# Saídas e mídia gerada localmente
+outputs/
+runtime/data/refs/**/*.png
+runtime/data/refs/**/*.jpg
+runtime/data/refs/**/*.jpeg
+runtime/data/refs/**/*.webp
+runtime/data/projects/**/*.png
+runtime/data/projects/**/*.jpg
+runtime/data/projects/**/*.jpeg
+runtime/data/projects/**/*.webp
+runtime/data/history/**/*.png
+runtime/data/history/**/*.jpg
+runtime/data/history/**/*.jpeg
+runtime/data/history/**/*.webp
+
+# Dados locais/pessoais do usuário no runtime
+runtime/data/projects/*
+!runtime/data/projects/.gitkeep
+
+runtime/data/refs/*
+!runtime/data/refs/.gitkeep
+
+runtime/data/cache/*
+!runtime/data/cache/.gitkeep
+
+runtime/data/history/*
+!runtime/data/history/.gitkeep
+
+runtime/data/backups/*
+!runtime/data/backups/.gitkeep
+
+# Catálogo local de LoRAs (evita vazar lista pessoal após scans locais)
+runtime/data/loras_catalog.json
+
+# Variáveis de ambiente, logs e temporários
+.env
+.env.*
+*.log
+npm-debug.log*
+scan_loras*.txt
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+
+runtime/data/dictionary/danbooru_tags_cooccurrence.csv

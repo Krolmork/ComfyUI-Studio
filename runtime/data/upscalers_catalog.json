@@ -1,0 +1,79 @@
+[
+  {
+    "modelName": "4x_IllustrationJaNai_V1_DAT2_190k.pth",
+    "label": "Anime Máximo • 4x DAT2",
+    "scale": "4x",
+    "architecture": "DAT2",
+    "speedTier": "max_quality",
+    "artStyle": "anime",
+    "recommendedEngines": ["Illustrious", "NoobAI", "Anima DiT", "Pony V6"],
+    "bestFor": "Qualidade máxima em ilustrações anime/mangá com traços finos, sombras complexas e zero borrão.",
+    "vramTip": "Modelo DAT2 pesado: na RTX 3060 (12 GB), mantenha tiles 1024px no UltimateSDUpscale e use Limpar VRAM após Z-Image/Qwen."
+  },
+  {
+    "modelName": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+    "label": "Anime Rápido • 4x",
+    "scale": "4x",
+    "architecture": "ESRGAN",
+    "speedTier": "fast",
+    "artStyle": "anime",
+    "recommendedEngines": ["Illustrious", "NoobAI", "Anima DiT", "Pony V6"],
+    "bestFor": "Equilíbrio ideal entre velocidade e fidelidade de traço anime para o dia a dia.",
+    "vramTip": "ESRGAN leve e muito rápido na RTX 3060 (12 GB) — ótimo padrão para iterações e geração em série."
+  },
+  {
+    "modelName": "RealESRGAN_x4plus_anime_6B.pth",
+    "label": "Sprites/Cartoon • 4x",
+    "scale": "4x",
+    "architecture": "RRDBNet",
+    "speedTier": "fast",
+    "artStyle": "sprites_cartoon",
+    "recommendedEngines": ["Illustrious", "NoobAI", "Anima DiT", "Pony V6"],
+    "bestFor": "Sprites 2D (PNG transparente), visual novel, cel-shading limpo e traços cartoon chapados sem ruído.",
+    "vramTip": "Arquitetura 6B super leve: roda quase instantaneamente com consumo mínimo de VRAM."
+  },
+  {
+    "modelName": "4x-UltraSharpV2.safetensors",
+    "label": "3D Jogos • 4x DAT2",
+    "scale": "4x",
+    "architecture": "DAT2",
+    "speedTier": "max_quality",
+    "artStyle": "3d_games",
+    "recommendedEngines": ["Nova3DCG", "CyberRealisticPony", "Pony V6"],
+    "bestFor": "Renders 3DCG, estilo jogos modernos, armaduras, tecidos e iluminação volumétrica super nítida.",
+    "vramTip": "Versão V2 (DAT2): na RTX 3060 (12 GB), use tiles 1024px e ColorMatch ativo em fatores 1.5x–2.0x."
+  },
+  {
+    "modelName": "4xNomos2_hq_dat2.safetensors",
+    "label": "Fotorrealismo • 4x DAT2",
+    "scale": "4x",
+    "architecture": "DAT2",
+    "speedTier": "max_quality",
+    "artStyle": "realistic",
+    "recommendedEngines": ["PonyRealism", "Z-Image Turbo", "Qwen Edit"],
+    "bestFor": "Fotografia analógica, pele orgânica com poros reais, cabelos naturais e detalhes sem aspecto plástico.",
+    "vramTip": "Modelo DAT2 de alta fidelidade: na RTX 3060 (12 GB), use tiles 1024px e denoise baixo (0.20–0.30)."
+  },
+  {
+    "modelName": "4xFaceUpDAT.safetensors",
+    "label": "Retrato • 4x DAT",
+    "scale": "4x",
+    "architecture": "DAT",
+    "speedTier": "max_quality",
+    "artStyle": "portrait",
+    "recommendedEngines": ["PonyRealism", "CyberRealisticPony", "Z-Image Turbo", "Nova3DCG"],
+    "bestFor": "Retratos close-up e meio-corpo com foco em olhos, cílios, lábios e textura facial natural.",
+    "vramTip": "Arquitetura DAT otimizada para retratos: roda muito bem em 1.5x com tiles 1024px na RTX 3060 (12 GB)."
+  },
+  {
+    "modelName": "2xNomosUni_span_multijpg.safetensors",
+    "label": "Universal Rápido • 2x SPAN",
+    "scale": "2x",
+    "architecture": "SPAN",
+    "speedTier": "ultra_fast",
+    "artStyle": "universal",
+    "recommendedEngines": ["Todos os motores"],
+    "bestFor": "Upscale 2x ultra-rápido universal (anime, 3D ou foto) que também limpa artefatos leves de compressão.",
+    "vramTip": "Arquitetura SPAN ultra-leve: consome pouquíssima VRAM e entrega máxima velocidade na RTX 3060 (12 GB)."
+  }
+]

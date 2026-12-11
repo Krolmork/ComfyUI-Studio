@@ -1,0 +1,65 @@
+[
+  {
+    "fileName": "lazyneg.safetensors",
+    "token": "embedding:lazyneg",
+    "targetPrompt": "negative",
+    "recommendedEngines": ["Illustrious", "NoobAI V-Pred", "Pony V6"],
+    "artStyle": "anime",
+    "label": "LazyNeg (Geral)",
+    "bestFor": "Negativo coringa para Illustrious e NoobAI — limpa artefatos, má anatomia e baixa qualidade com poucas palavras."
+  },
+  {
+    "fileName": "lazyhand.safetensors",
+    "token": "embedding:lazyhand",
+    "targetPrompt": "negative",
+    "recommendedEngines": ["Illustrious", "NoobAI V-Pred", "Pony V6"],
+    "artStyle": "universal",
+    "label": "LazyHand (Mãos)",
+    "bestFor": "Reduz dedos extras, mãos fundidas e deformações anatômicas em todos os motores SDXL."
+  },
+  {
+    "fileName": "lazywet.safetensors",
+    "token": "embedding:lazywet",
+    "targetPrompt": "negative",
+    "recommendedEngines": ["Illustrious", "NoobAI V-Pred", "Pony V6"],
+    "artStyle": "realistic_3d",
+    "label": "LazyWet (Pele Plástica)",
+    "bestFor": "Evita pele excessivamente brilhante, oleosa ou com aparência plástica em modelos 3D e semirrealistas."
+  },
+  {
+    "fileName": "lazyreal.safetensors",
+    "token": "embedding:lazyreal",
+    "targetPrompt": "positive",
+    "recommendedEngines": ["Illustrious", "NoobAI V-Pred", "Pony V6"],
+    "artStyle": "realistic_3d",
+    "label": "LazyReal (+Realismo)",
+    "bestFor": "Adiciona textura de pele, iluminação e acabamento mais realista/fotográfico no prompt positivo."
+  },
+  {
+    "fileName": "zPDXL.pt",
+    "token": "embedding:zPDXL",
+    "targetPrompt": "positive",
+    "recommendedEngines": ["Pony V6"],
+    "artStyle": "anime",
+    "label": "zPDXL (+Qualidade Pony)",
+    "bestFor": "Reforço positivo dedicado ao Pony Diffusion V6 para traços mais limpos e composição equilibrada."
+  },
+  {
+    "fileName": "zPDXL-neg.pt",
+    "token": "embedding:zPDXL-neg",
+    "targetPrompt": "negative",
+    "recommendedEngines": ["Pony V6"],
+    "artStyle": "anime",
+    "label": "zPDXL-neg (Negativo Pony)",
+    "bestFor": "Negativo oficial otimizado para Pony V6 — substitui listas longas de tags negativas."
+  },
+  {
+    "fileName": "negativeXL_D.safetensors",
+    "token": "embedding:negativeXL_D",
+    "targetPrompt": "negative",
+    "recommendedEngines": ["Illustrious", "NoobAI V-Pred", "Pony V6"],
+    "artStyle": "realistic_3d",
+    "label": "NegativeXL_D (SDXL/3D)",
+    "bestFor": "Negativo clássico SDXL equilibrado — excelente para 3D, semirrealismo e retratos sem desbotar cores."
+  }
+]

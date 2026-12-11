@@ -1,0 +1,41 @@
+{
+  "id": "qwen_edit_rapid_v23",
+  "name": "Qwen-Image-Edit-2511 Rapid v23 — Edição por Comando de Texto",
+  "category": "realistic",
+  "family": "qwen_edit",
+  "isVPred": false,
+  "promptMode": "natural",
+  "defaultWorkflowId": "base_qwen_edit",
+  "defaultCheckpoint": "",
+  "defaultUnet": "Qwen-Rapid-NSFW-v23_Q3_K.gguf",
+  "defaultTextEncoder": "Qwen2.5-VL-7B-Instruct-abliterated-Q4_K_M.gguf",
+  "defaultVae": "qwen_image_vae.safetensors",
+  "defaultUpscaler": "4xNomos2_hq_dat2.safetensors",
+  "defaultFaceDetector": "bbox/face_yolov9c.pt",
+  "recommendedIpAdapter": {
+    "modelName": "",
+    "clipVisionName": ""
+  },
+  "defaults": {
+    "steps": 4,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "clipSkip": -1,
+    "width": 1024,
+    "height": 1024
+  },
+  "positivePrefix": "",
+  "negativePrefix": "",
+  "bestFor": "Edição inteligente de imagens existentes por frase de texto (sem precisar pintar máscara) em apenas 4 steps",
+  "strengths": [
+    "Altera roupas, iluminação, fundo ou pose mantendo identidade da imagem original",
+    "Roda em 4 steps (CFG 1.0) com Rapid-AIO v23",
+    "Text Encoder Qwen2.5-VL-7B abliterated sem filtros artificiais"
+  ],
+  "avoidFor": "Geração pesada com vários apps abertos (feche navegador/LM Studio e clique em Limpar VRAM antes de usar em 16 GB RAM)",
+  "spriteTip": "Use no modo IMG2IMG / Edição enviando uma imagem base e escrevendo o comando exato de alteração em inglês (ou usando o conversor PT-BR -> EN).",
+  "supportsIpAdapter": false,
+  "supportsControlNet": false,
+  "promptNotes": "Modo Edição por Comando de Texto: carregue uma imagem base na aba IMG2IMG / Inpaint e descreva exatamente o que mudar em inglês (não precisa pintar máscara)."
+}

@@ -1,0 +1,938 @@
+{
+  "framing": [
+    {
+      "id": "full_body_sprite",
+      "label": "Corpo Inteiro (Sprite RPG)",
+      "tags": "full body, standing, head to toe, feet visible",
+      "natural": "full-body shot from head to toe with feet visible",
+      "recommendedFor": "sprite",
+      "badge": "Perfeito p/ Sprite",
+      "description": "Mostra a personagem da cabeça aos pés em pé. Ideal para sprites de corpo inteiro de RPG/Visual Novel com recorte PNG limpo."
+    },
+    {
+      "id": "full_body_margin",
+      "label": "Corpo Inteiro c/ Espaço",
+      "tags": "full body, head to toe, wide margin, centered",
+      "natural": "centered full-body shot with generous breathing space around the figure",
+      "recommendedFor": "sprite",
+      "badge": "Sprite / Ficha",
+      "description": "Garante margem extra acima da cabeça e abaixo dos pés para não cortar chapéus, asas, armas ou calçados."
+    },
+    {
+      "id": "cowboy_shot",
+      "label": "Três Quartos / Cowboy Shot",
+      "tags": "cowboy shot, thighs up",
+      "natural": "three-quarter cowboy shot framed from mid-thigh up",
+      "recommendedFor": "sprite",
+      "badge": "Sprite / Diálogo",
+      "description": "Enquadra do meio das coxas para cima. Equilíbrio excelente entre detalhes do rosto, mãos e roupa."
+    },
+    {
+      "id": "upper_body_vn",
+      "label": "Meio Corpo / Busto VN",
+      "tags": "upper body, waist up",
+      "natural": "waist-up upper-body shot",
+      "recommendedFor": "sprite",
+      "badge": "Visual Novel",
+      "description": "Corte clássico da cintura para cima. Padrão de sprites de diálogo em Visual Novels com foco em expressão e tronco."
+    },
+    {
+      "id": "portrait_shoulders",
+      "label": "Retrato (Cabeça e Ombros)",
+      "tags": "portrait, head and shoulders",
+      "natural": "head-and-shoulders portrait",
+      "recommendedFor": "portrait",
+      "badge": "Retrato",
+      "description": "Mostra cabeça e ombros bem próximos. Ideal para avatares, ícones de diálogo e máxima nitidez facial."
+    },
+    {
+      "id": "closeup_face",
+      "label": "Close-up no Rosto",
+      "tags": "close-up, face focus, detailed eyes",
+      "natural": "intimate close-up focused on the face and eyes",
+      "recommendedFor": "portrait",
+      "badge": "Close-up",
+      "description": "Foco fechado em olhos, pele, maquiagem e expressão dramática."
+    },
+    {
+      "id": "wide_shot_scenery",
+      "label": "Plano Aberto / Cenário",
+      "tags": "wide shot, full body, expansive scenery",
+      "natural": "wide establishing shot integrating the character into the surrounding scenery",
+      "recommendedFor": "scene",
+      "badge": "Cena",
+      "description": "Afasta a câmera para destacar a personagem integrada ao ambiente ao redor."
+    },
+    {
+      "id": "macro_detail",
+      "label": "Plano Detalhe / Macro",
+      "tags": "extreme close-up, macro focus, shallow depth of field",
+      "natural": "macro detail shot with very shallow depth of field",
+      "recommendedFor": "scene",
+      "badge": "Detalhe",
+      "description": "Foco extremo em um detalhe específico (olhos, mãos segurando objeto, joia ou acessório)."
+    }
+  ],
+  "angles": [
+    {
+      "id": "front_view_sprite",
+      "label": "Frontal Reto — Sprite",
+      "tags": "straight-on, front view, eye level",
+      "natural": "straight-on eye-level front view",
+      "recommendedFor": "sprite",
+      "badge": "Ideal p/ Sprite",
+      "description": "Câmera reta na altura dos olhos, de frente. Silhueta simétrica e limpa para sprites de jogos e fichas."
+    },
+    {
+      "id": "three_quarter_view",
+      "label": "Três Quartos (3/4)",
+      "tags": "three-quarter view, slightly turned",
+      "natural": "three-quarter view with the body slightly angled",
+      "recommendedFor": "sprite",
+      "badge": "Sprite / Retrato",
+      "description": "Corpo girado suavemente em 3/4. Traz volume natural sem esconder o rosto nem a roupa."
+    },
+    {
+      "id": "profile_side",
+      "label": "Perfil Lateral",
+      "tags": "from side, profile view",
+      "natural": "clean side profile view",
+      "recommendedFor": "portrait",
+      "badge": "Perfil",
+      "description": "Visão lateral clássica destacando contornos do rosto, cabelo e silhueta."
+    },
+    {
+      "id": "from_behind_lookback",
+      "label": "De Costas Olhando por Cima do Ombro",
+      "tags": "from behind, looking back, over shoulder",
+      "natural": "seen from behind looking back over the shoulder",
+      "recommendedFor": "scene",
+      "badge": "Cena",
+      "description": "Enquadramento cinematográfico que mostra as costas da roupa enquanto mantém contato visual."
+    },
+    {
+      "id": "low_angle_heroic",
+      "label": "Contrapicado / Ângulo Baixo Heroico",
+      "tags": "from below, low angle, dramatic perspective",
+      "natural": "dramatic low-angle shot looking upward",
+      "recommendedFor": "action",
+      "badge": "Heroico",
+      "description": "Câmera de baixo para cima. Transmite imponência, poder e escala épica."
+    },
+    {
+      "id": "high_angle",
+      "label": "Picado / Ângulo Alto",
+      "tags": "from above, high angle",
+      "natural": "high-angle shot looking down at the subject",
+      "recommendedFor": "scene",
+      "badge": "Cena",
+      "description": "Câmera olhando de cima para baixo. Ótimo para destacar vulnerabilidade, profundidade do chão ou cenas íntimas."
+    },
+    {
+      "id": "fisheye_24mm",
+      "label": "Olho de Peixe / Grande Angular 24mm",
+      "tags": "wide-angle lens, 24mm, foreshortening, dynamic perspective",
+      "natural": "wide-angle 24mm lens with dramatic foreshortening",
+      "recommendedFor": "action",
+      "badge": "24mm / Ação",
+      "description": "Exagera a perspectiva próxima da câmera, criando impacto urbano ou de ação."
+    },
+    {
+      "id": "portrait_85mm_bokeh",
+      "label": "Lente Retrato 85mm Bokeh",
+      "tags": "85mm lens, shallow depth of field, creamy bokeh",
+      "natural": "shot on an 85mm portrait lens with creamy bokeh background blur",
+      "recommendedFor": "portrait",
+      "badge": "85mm 3D/Real",
+      "description": "Comprime suavemente o rosto e desfoca o fundo. Lente padrão ouro para retratos 3D e fotorrealistas."
+    },
+    {
+      "id": "telephoto_135mm",
+      "label": "Teleobjetiva 135mm Cinematográfica",
+      "tags": "135mm lens, telephoto compression, cinematic bokeh",
+      "natural": "shot on a 135mm telephoto lens with strong background compression",
+      "recommendedFor": "portrait",
+      "badge": "135mm Cinema",
+      "description": "Separa totalmente a personagem do fundo com profundidade cinematográfica."
+    },
+    {
+      "id": "pov_first_person",
+      "label": "POV (Primeira Pessoa)",
+      "tags": "pov, first-person view, intimate framing",
+      "natural": "first-person point-of-view camera angle",
+      "recommendedFor": "nsfw",
+      "badge": "POV",
+      "description": "Coloca o observador diretamente dentro da cena em primeira pessoa."
+    },
+    {
+      "id": "dutch_angle",
+      "label": "Câmera Holandesa Inclinada",
+      "tags": "dutch angle, tilted frame, dynamic angle",
+      "natural": "tilted dutch-angle camera framing",
+      "recommendedFor": "action",
+      "badge": "Ação",
+      "description": "Horizonte inclinado que injeta tensão, urgência e energia cinética."
+    },
+    {
+      "id": "top_down_aerial",
+      "label": "Vista Aérea / Top-Down",
+      "tags": "top-down view, bird's-eye view, directly above",
+      "natural": "top-down aerial view directly from above",
+      "recommendedFor": "scene",
+      "badge": "Aérea",
+      "description": "Câmera vertical de cima para baixo, ideal para cenas deitadas ou composição gráfica."
+    }
+  ],
+  "lighting": [
+    {
+      "id": "light_studio_sprite",
+      "label": "Estúdio Neutro p/ Sprite",
+      "tags": "soft studio lighting, even lighting, clean shadows",
+      "natural": "clean even studio softbox lighting with gentle shadows",
+      "recommendedFor": "sprite",
+      "badge": "Ideal p/ Sprite",
+      "description": "Iluminação limpa e uniforme sem cores fortes vazando do fundo. Melhor opção para recortar sprites PNG."
+    },
+    {
+      "id": "light_rim_backlight",
+      "label": "Rim Lighting / Contraluz",
+      "tags": "rim lighting, backlighting, glowing hair edges",
+      "natural": "dramatic rim backlighting illuminating the edges of hair and silhouette",
+      "recommendedFor": "portrait",
+      "badge": "Contraluz",
+      "description": "Cria um contorno luminoso brilhante ao redor do cabelo e ombros, destacando a figura."
+    },
+    {
+      "id": "light_chiaroscuro",
+      "label": "Chiaroscuro / Sombras Dramáticas",
+      "tags": "chiaroscuro, dramatic shadows, low-key lighting, high contrast",
+      "natural": "dramatic low-key chiaroscuro lighting with deep shadows and sculpted highlights",
+      "recommendedFor": "scene",
+      "badge": "Ótimo NoobAI",
+      "description": "Alto contraste entre luz e sombra profunda. Brilha especialmente no NoobAI V-Pred v1.0."
+    },
+    {
+      "id": "light_golden_hour",
+      "label": "Golden Hour / Pôr do Sol",
+      "tags": "golden hour, warm sunset lighting, lens flare, amber glow",
+      "natural": "bathed in warm golden-hour sunset sunlight with soft amber highlights",
+      "recommendedFor": "scene",
+      "badge": "Quente",
+      "description": "Luz dourada baixa de fim de tarde, deixando pele e cabelos calorosos e cinematográficos."
+    },
+    {
+      "id": "light_neon_urban",
+      "label": "Neon Urbano Noturno",
+      "tags": "neon lighting, cyan and magenta rim light, cyberpunk glow",
+      "natural": "illuminated by vibrant cyan and magenta neon city lights at night",
+      "recommendedFor": "scene",
+      "badge": "Cyberpunk",
+      "description": "Reflexos coloridos de placas neon na pele, cabelo e couro/metal."
+    },
+    {
+      "id": "light_moonlight",
+      "label": "Luar Frio Noturno",
+      "tags": "moonlight, cool blue lighting, silver rim light, night",
+      "natural": "lit by cool silvery moonlight under a dark night sky",
+      "recommendedFor": "scene",
+      "badge": "Noturno",
+      "description": "Atmosfera misteriosa em tons azuis e prateados de noite."
+    },
+    {
+      "id": "light_window_soft",
+      "label": "Luz de Janela Suave",
+      "tags": "soft window light, natural side lighting, gentle shadows",
+      "natural": "soft directional natural daylight streaming through a nearby window",
+      "recommendedFor": "portrait",
+      "badge": "Natural",
+      "description": "Iluminação lateral orgânica clássica de retratos intimistas e interiores."
+    },
+    {
+      "id": "light_candle_fire",
+      "label": "Luz de Velas / Fogueira",
+      "tags": "candlelight, warm flickering firelight, cozy dark shadows",
+      "natural": "warm flickering glow from candlelight casting rich shadows",
+      "recommendedFor": "scene",
+      "badge": "Medieval/Íntimo",
+      "description": "Brilho alaranjado acolhedor ideal para tavernas, castelos ou quartos escuros."
+    },
+    {
+      "id": "light_volumetric_rays",
+      "label": "Volumétrica / Raios de Luz",
+      "tags": "volumetric lighting, god rays, light beams, dust motes",
+      "natural": "volumetric god rays piercing through atmospheric haze and floating dust motes",
+      "recommendedFor": "scene",
+      "badge": "Épico",
+      "description": "Feixes visíveis de luz cortando o ar em florestas, igrejas, bibliotecas ou ruínas."
+    },
+    {
+      "id": "light_sss_skin",
+      "label": "Subsurface Scattering / Pele 3D",
+      "tags": "subsurface scattering, translucent skin glow, specular highlights",
+      "natural": "realistic subsurface scattering on skin with delicate specular highlights",
+      "recommendedFor": "portrait",
+      "badge": "Pele 3D",
+      "description": "Realça o brilho translúcido realista da pele em CyberRealisticPony, PonyRealism e Nova3DCG."
+    },
+    {
+      "id": "light_overcast_soft",
+      "label": "Dia Nublado Difuso",
+      "tags": "overcast lighting, diffused daylight, soft natural colors",
+      "natural": "soft diffused overcast daylight with gentle shadowless modeling",
+      "recommendedFor": "scene",
+      "badge": "Externo Suave",
+      "description": "Luz natural difusa sem sombras duras, mantendo cores fieis em externas."
+    },
+    {
+      "id": "light_spotlight_stage",
+      "label": "Holofote / Palco Dramático",
+      "tags": "spotlight, dark background, dramatic top lighting",
+      "natural": "single dramatic overhead spotlight isolating the figure against darkness",
+      "recommendedFor": "portrait",
+      "badge": "Dramático",
+      "description": "Foco de luz vindo de cima isolando a personagem em um ambiente escuro."
+    }
+  ],
+  "posesSprite": [
+    {
+      "id": "sprite_neutral_rpg",
+      "label": "Em Pé Neutra (RPG / Ficha)",
+      "tags": "standing straight, relaxed arms at sides, balanced stance",
+      "natural": "standing upright in a relaxed balanced posture with arms resting naturally at the sides",
+      "recommendedFor": "sprite",
+      "badge": "Sprite RPG",
+      "description": "Postura ereta clássica e limpa. Silhueta previsível e perfeita para sprite padrão de personagem."
+    },
+    {
+      "id": "sprite_contrapposto",
+      "label": "Contrapposto Natural",
+      "tags": "contrapposto, weight on one leg, relaxed standing pose",
+      "natural": "standing in a graceful contrapposto pose with weight shifted onto one leg",
+      "recommendedFor": "sprite",
+      "badge": "Sprite Natural",
+      "description": "Peso apoiado em uma perna com leve curva no quadril. Muito mais natural que ficar rígida."
+    },
+    {
+      "id": "sprite_hands_hip",
+      "label": "Mãos na Cintura Confiante",
+      "tags": "hand on hip, confident stance, standing",
+      "natural": "standing confidently with a hand resting on her hip",
+      "recommendedFor": "sprite",
+      "badge": "Sprite",
+      "description": "Pose firme e expressiva em pé, mantendo silhueta limpa para recorte PNG."
+    },
+    {
+      "id": "sprite_arms_crossed",
+      "label": "Braços Cruzados",
+      "tags": "arms crossed, standing, composed posture",
+      "natural": "standing with arms crossed in a composed attitude",
+      "recommendedFor": "sprite",
+      "badge": "Sprite",
+      "description": "Postura autoritária ou reservada que também ajuda a evitar erros de dedos."
+    },
+    {
+      "id": "sprite_hand_chest",
+      "label": "Mão no Peito / Coração",
+      "tags": "hand on chest, gentle standing pose",
+      "natural": "standing gently with one hand placed over her chest",
+      "recommendedFor": "sprite",
+      "badge": "Visual Novel",
+      "description": "Gesto emotivo clássico para diálogos sinceros ou surpresos em Visual Novels."
+    },
+    {
+      "id": "sprite_hand_chin",
+      "label": "Mão no Queixo Pensativa",
+      "tags": "hand on chin, thinking pose, standing",
+      "natural": "standing thoughtfully with a finger resting near her chin",
+      "recommendedFor": "sprite",
+      "badge": "Diálogo",
+      "description": "Expressa análise, curiosidade ou estratégia em cenas de conversa."
+    },
+    {
+      "id": "sprite_hands_behind",
+      "label": "Mãos Atrás das Costas",
+      "tags": "hands behind back, standing, neat silhouette",
+      "natural": "standing politely with hands clasped behind her back",
+      "recommendedFor": "sprite",
+      "badge": "Sprite Limpo",
+      "description": "Silhueta super limpa e elegante que elimina completamente o risco de artefatos nas mãos."
+    },
+    {
+      "id": "sprite_weapon_guard",
+      "label": "Segurando Arma / Guarda Pronta",
+      "tags": "fighting stance, holding weapon, ready pose, standing",
+      "natural": "standing in an alert combat-ready stance gripping a weapon",
+      "recommendedFor": "sprite",
+      "badge": "Combate RPG",
+      "description": "Base estável de batalha pronta para sprites de combate em RPG tático."
+    },
+    {
+      "id": "sprite_magic_cast",
+      "label": "Magia / Mão Estendida",
+      "tags": "outstretched hand, casting magic, glowing palm, standing",
+      "natural": "standing with one hand extended forward conjuring glowing magic",
+      "recommendedFor": "sprite",
+      "badge": "Maga / RPG",
+      "description": "Pose de conjuração limpa em pé para magas, feiticeiras ou personagens sobrenaturais."
+    },
+    {
+      "id": "sprite_curtsy_elegant",
+      "label": "Reverência / Elegante",
+      "tags": "curtsy, holding dress hem, graceful standing pose",
+      "natural": "performing a graceful curtsy while lightly holding the skirt hem",
+      "recommendedFor": "sprite",
+      "badge": "Elegante",
+      "description": "Pose refinada ideal para nobres, damas ou personagens formais."
+    },
+    {
+      "id": "sprite_lean_forward",
+      "label": "Levemente Inclinada Curiosa",
+      "tags": "leaning forward slightly, attentive pose, standing",
+      "natural": "leaning slightly forward toward the viewer with an attentive posture",
+      "recommendedFor": "sprite",
+      "badge": "Visual Novel",
+      "description": "Aproxima o tronco em direção à câmera criando sensação de conversa próxima."
+    },
+    {
+      "id": "sprite_shy_reserved",
+      "label": "Pose Tímida / Reservada",
+      "tags": "hands clasped in front, shy posture, pigeon-toed, standing",
+      "natural": "standing shyly with hands clasped in front and shoulders slightly turned in",
+      "recommendedFor": "sprite",
+      "badge": "Tímida",
+      "description": "Linguagem corporal reservada e delicada para personagens tímidas."
+    }
+  ],
+  "posesScene": [
+    {
+      "id": "scene_sitting_relaxed",
+      "label": "Sentada Relaxada",
+      "tags": "sitting, relaxed posture, natural pose",
+      "natural": "sitting comfortably in a relaxed natural posture",
+      "recommendedFor": "scene",
+      "badge": "Cena",
+      "description": "Postura sentada casual ideal para ambientes de descanso, bancos ou sofás."
+    },
+    {
+      "id": "scene_chair_crossed",
+      "label": "Sentada em Cadeira (Pernas Cruzadas)",
+      "tags": "sitting on chair, crossed legs, poised",
+      "natural": "seated elegantly on a chair with legs crossed",
+      "recommendedFor": "scene",
+      "badge": "Elegante",
+      "description": "Excelente para cenas de escritório, interrogatório, taverna ou diálogo sofisticado."
+    },
+    {
+      "id": "scene_floor_knees",
+      "label": "Sentada no Chão / Abraçando Joelhos",
+      "tags": "sitting on floor, hugging knees, intimate",
+      "natural": "sitting on the floor with knees drawn up",
+      "recommendedFor": "scene",
+      "badge": "Emotiva",
+      "description": "Transmite introspecção, conforto caseiro ou vulnerabilidade."
+    },
+    {
+      "id": "scene_leaning_wall",
+      "label": "Apoiada na Parede",
+      "tags": "leaning against wall, one foot up, casual",
+      "natural": "leaning casually back against a wall",
+      "recommendedFor": "scene",
+      "badge": "Urbano",
+      "description": "Integra a personagem organicamente a becos, corredores e cenários urbanos."
+    },
+    {
+      "id": "scene_lying_side",
+      "label": "Deitada de Lado",
+      "tags": "lying on side, resting head on hand, relaxed",
+      "natural": "lying gracefully on her side with head propped on one hand",
+      "recommendedFor": "scene",
+      "badge": "Cena",
+      "description": "Pose relaxada em cama, sofá ou grama com ótimo enquadramento horizontal."
+    },
+    {
+      "id": "scene_lying_back",
+      "label": "Deitada de Costas",
+      "tags": "lying on back, hair spread out, looking up",
+      "natural": "lying on her back with hair fanned out around her",
+      "recommendedFor": "scene",
+      "badge": "Cinematográfica",
+      "description": "Combina perfeitamente com vista aérea (Top-Down) e cabelos espalhados."
+    },
+    {
+      "id": "scene_walking_natural",
+      "label": "Caminhando Naturalmente",
+      "tags": "walking, mid-stride, flowing clothes, candid",
+      "natural": "captured mid-stride walking naturally with clothes and hair in motion",
+      "recommendedFor": "scene",
+      "badge": "Candid",
+      "description": "Dá vida e movimento espontâneo a cenas de rua, viagem ou exploração."
+    },
+    {
+      "id": "scene_window_gaze",
+      "label": "Olhando pela Janela",
+      "tags": "looking out window, contemplative, side lighting",
+      "natural": "standing by a window gazing thoughtfully outside",
+      "recommendedFor": "scene",
+      "badge": "Narrativa",
+      "description": "Clima cinematográfico e calmo com luz lateral suave."
+    },
+    {
+      "id": "scene_holding_cup",
+      "label": "Segurando Xícara / Bebida",
+      "tags": "holding cup, drinking coffee, cozy casual",
+      "natural": "holding a warm mug casually with both hands",
+      "recommendedFor": "scene",
+      "badge": "Cotidiano",
+      "description": "Ação cotidiana natural que ocupa as mãos de forma crível."
+    },
+    {
+      "id": "scene_fixing_hair",
+      "label": "Ajeitando / Prendendo o Cabelo",
+      "tags": "adjusting hair, hand in hair, graceful gesture",
+      "natural": "raising a hand to brush back or tie up her hair",
+      "recommendedFor": "portrait",
+      "badge": "Retrato",
+      "description": "Gesto super natural e fotogênico que adiciona dinamismo a retratos."
+    },
+    {
+      "id": "scene_crouching",
+      "label": "Agachada",
+      "tags": "crouching, squatting, low posture",
+      "natural": "crouching low to the ground",
+      "recommendedFor": "scene",
+      "badge": "Cena",
+      "description": "Útil para cenas de investigação, espionagem ou poses urbanas modernas."
+    },
+    {
+      "id": "scene_leaning_counter",
+      "label": "Encostada em Balcão / Mesa",
+      "tags": "leaning on table, elbows on counter, leaning forward",
+      "natural": "leaning forward with elbows resting on a counter or table",
+      "recommendedFor": "scene",
+      "badge": "Diálogo",
+      "description": "Perfeito para bares, tavernas, bibliotecas ou escritórios."
+    },
+    {
+      "id": "scene_stretching",
+      "label": "Braços Esticados / Espreguiçando",
+      "tags": "stretching, arms raised overhead, relaxed",
+      "natural": "stretching lazily with both arms raised overhead",
+      "recommendedFor": "scene",
+      "badge": "Espontânea",
+      "description": "Destaca silhueta e energia matinal ou pós-treino."
+    },
+    {
+      "id": "scene_kneeling",
+      "label": "Ajoelhada",
+      "tags": "kneeling, on knees, poised",
+      "natural": "kneeling gracefully on the ground",
+      "recommendedFor": "scene",
+      "badge": "Cena",
+      "description": "Funciona tanto para cenas dramáticas/medievais quanto interiores."
+    }
+  ],
+  "posesAction": [
+    {
+      "id": "action_dynamic_strike",
+      "label": "Golpe / Ataque Dinâmico",
+      "tags": "dynamic pose, lunging forward, attack pose, motion blur",
+      "natural": "lunging forward in an explosive mid-attack combat pose",
+      "recommendedFor": "action",
+      "badge": "Combate",
+      "description": "Torção corporal forte com sensação de velocidade e impacto."
+    },
+    {
+      "id": "action_midair_jump",
+      "label": "Salto no Ar",
+      "tags": "jumping, mid-air, dynamic leap, floating hair",
+      "natural": "suspended mid-air in an agile acrobatic leap",
+      "recommendedFor": "action",
+      "badge": "Ação",
+      "description": "Movimento aéreo dramático com roupas e cabelo acompanhando a gravidade."
+    },
+    {
+      "id": "action_running",
+      "label": "Corrida em Movimento",
+      "tags": "running, sprinting, dynamic stride, motion lines",
+      "natural": "sprinting forward with intense momentum and flowing clothes",
+      "recommendedFor": "action",
+      "badge": "Movimento",
+      "description": "Ideal para fugas, perseguições urbanas ou avanço em batalha."
+    },
+    {
+      "id": "action_tactical_dodge",
+      "label": "Esquiva / Agachamento Tático",
+      "tags": "tactical crouch, dodging, combat ready, agile stance",
+      "natural": "dropped into a low tactical combat crouch ready to spring",
+      "recommendedFor": "action",
+      "badge": "Tático",
+      "description": "Postura baixa de combate moderna ou furtiva."
+    },
+    {
+      "id": "action_aiming_gun",
+      "label": "Mirando Arma de Fogo",
+      "tags": "aiming gun, holding handgun, two-handed grip, tactical stance",
+      "natural": "aiming a firearm steadily in a disciplined tactical shooting stance",
+      "recommendedFor": "action",
+      "badge": "Tiro / Sci-Fi",
+      "description": "Enquadramento tenso de ação policial, cyberpunk ou espionagem."
+    },
+    {
+      "id": "action_swinging_sword",
+      "label": "Brandindo Espada",
+      "tags": "swinging sword, blade slash, dynamic combat, sparks",
+      "natural": "swinging a sword through a dramatic slashing arc",
+      "recommendedFor": "action",
+      "badge": "Fantasia",
+      "description": "Corte dinâmico de lâmina ideal para cenas épicas de RPG."
+    },
+    {
+      "id": "action_channeling_spell",
+      "label": "Canalizando Energia / Feitiço",
+      "tags": "casting spell, glowing magic circle, floating hair, intense aura",
+      "natural": "channeling intense arcane energy with glowing light radiating from her hands",
+      "recommendedFor": "action",
+      "badge": "Magia",
+      "description": "Liberação de poder com partículas luminosas e iluminação mágica no rosto."
+    },
+    {
+      "id": "action_hero_landing",
+      "label": "Pouso Heroico (3 Pontos)",
+      "tags": "superhero landing, one knee down, fist on ground, debris",
+      "natural": "crouched in a dramatic three-point hero landing with dust kicking up",
+      "recommendedFor": "action",
+      "badge": "Heroico",
+      "description": "Clássico pouso de impacto com joelho e mão no chão."
+    },
+    {
+      "id": "action_windswept",
+      "label": "Roupa e Cabelo ao Vento",
+      "tags": "wind, windswept hair, billowing cloak, dramatic stance",
+      "natural": "standing firm against strong wind with hair and garments billowing dramatically",
+      "recommendedFor": "action",
+      "badge": "Dramático",
+      "description": "Cria dinamismo cinematográfico mesmo em uma pose parada."
+    },
+    {
+      "id": "action_martial_arts",
+      "label": "Combate Corpo a Corpo / Chute",
+      "tags": "martial arts, high kick, fighting pose, athletic motion",
+      "natural": "executing a powerful martial arts strike with athletic precision",
+      "recommendedFor": "action",
+      "badge": "Luta",
+      "description": "Movimento marcial acrobático com forte leitura corporal."
+    }
+  ],
+  "posesIntimate": [
+    {
+      "id": "intimate_pinup",
+      "label": "Pin-up Elegante",
+      "tags": "pin-up pose, curvy silhouette, playful glance, hand on hip",
+      "natural": "classic alluring pin-up pose accentuating her curves with a playful glance",
+      "recommendedFor": "nsfw",
+      "badge": "Pin-up",
+      "description": "Pose sensual estilizada com curvas em destaque e charme clássico."
+    },
+    {
+      "id": "intimate_arched_back",
+      "label": "Arqueando as Costas",
+      "tags": "arched back, chest out, sensual posture",
+      "natural": "gracefully arching her back in an alluring posture",
+      "recommendedFor": "nsfw",
+      "badge": "+18 / Sensual",
+      "description": "Realça silhueta, cintura e busto de forma natural."
+    },
+    {
+      "id": "intimate_over_shoulder",
+      "label": "Olhar Sensual por Cima do Ombro",
+      "tags": "from behind, looking back over shoulder, alluring gaze, hips accentuated",
+      "natural": "looking back seductively over her shoulder with curves highlighted",
+      "recommendedFor": "nsfw",
+      "badge": "Sensual",
+      "description": "Combina silhueta traseira com olhar magnético voltado para a câmera."
+    },
+    {
+      "id": "intimate_reclining",
+      "label": "Deitada Provocante",
+      "tags": "lying on bed, reclining sensually, propped on elbows, seductive",
+      "natural": "reclining provocatively on a bed propped up on her elbows",
+      "recommendedFor": "nsfw",
+      "badge": "+18 / Cena",
+      "description": "Pose clássica de quarto/boudoir com iluminação íntima."
+    },
+    {
+      "id": "intimate_wsitting",
+      "label": "Sentada Ajoelhada (W-Sitting)",
+      "tags": "w-sitting, wariza, sitting on knees, thighs spread slightly",
+      "natural": "sitting back between her heels in a soft w-sitting pose",
+      "recommendedFor": "nsfw",
+      "badge": "+18 / Anime",
+      "description": "Postura muito expressiva em ilustrações anime e boudoir."
+    },
+    {
+      "id": "intimate_clothes_pull",
+      "label": "Puxando Gola / Roupa",
+      "tags": "clothes pull, pulling down collar, teasing gesture",
+      "natural": "teasingly tugging at the collar of her outfit",
+      "recommendedFor": "nsfw",
+      "badge": "Teasing",
+      "description": "Gesto sugestivo e natural que cria narrativa visual."
+    },
+    {
+      "id": "intimate_arms_behind_head",
+      "label": "Braços Atrás da Cabeça",
+      "tags": "arms behind head, armpits visible, confident sensual pose",
+      "natural": "posing confidently with both arms raised behind her head",
+      "recommendedFor": "nsfw",
+      "badge": "Pin-up",
+      "description": "Abre a linha do tronco e destaca busto e expressão confiante."
+    },
+    {
+      "id": "intimate_all_fours",
+      "label": "All Fours / Quatro Apoios",
+      "tags": "all fours, on hands and knees, arched back, looking at viewer",
+      "natural": "on hands and knees with back gently arched, looking toward the viewer",
+      "recommendedFor": "nsfw",
+      "badge": "+18",
+      "description": "Pose explícita livre de quatro apoios para ilustrações +18."
+    },
+    {
+      "id": "intimate_standing_curves",
+      "label": "Em Pé Curvas em Destaque",
+      "tags": "standing, hip popped, hourglass silhouette, alluring stance",
+      "natural": "standing with one hip popped to accentuate her hourglass silhouette",
+      "recommendedFor": "nsfw",
+      "badge": "Sprite / +18",
+      "description": "Funciona tanto para sprites sensuais quanto retratos de corpo inteiro."
+    },
+    {
+      "id": "intimate_embrace",
+      "label": "Abraço / Interação Íntima",
+      "tags": "intimate embrace, close bodies, intertwined, romantic tension",
+      "natural": "locked in a close intimate embrace with palpable tension",
+      "recommendedFor": "nsfw",
+      "badge": "+18 / Duo",
+      "description": "Ideal para cenas românticas ou íntimas com 2 personagens."
+    }
+  ],
+  "multiInteraction": [
+    {
+      "id": "multi_side_by_side",
+      "label": "Lado a Lado Conversando",
+      "tags": "standing side by side, talking, friendly interaction",
+      "natural": "two characters standing side by side engaged in conversation",
+      "recommendedFor": "scene",
+      "badge": "Palco 2D",
+      "description": "Ideal para composição esquerda/direita no Palco 2D."
+    },
+    {
+      "id": "multi_face_to_face",
+      "label": "Frente a Frente (Confronto)",
+      "tags": "facing each other, tense standoff, eye contact",
+      "natural": "standing face to face in a tense dramatic confrontation",
+      "recommendedFor": "action",
+      "badge": "Confronto",
+      "description": "Cria tensão imediata entre rivais ou diálogo intenso."
+    },
+    {
+      "id": "multi_back_to_back",
+      "label": "Costas com Costas (Aliados)",
+      "tags": "back-to-back, allies, ready for battle",
+      "natural": "standing back-to-back as loyal allies ready for anything",
+      "recommendedFor": "action",
+      "badge": "Dupla",
+      "description": "Clássico pôster de dupla de heróis ou parceiros."
+    },
+    {
+      "id": "multi_hug",
+      "label": "Abraço Afetuoso",
+      "tags": "hug, embracing, warm affection",
+      "natural": "sharing a warm affectionate hug",
+      "recommendedFor": "scene",
+      "badge": "Afeto",
+      "description": "Interação emocional próxima entre dois personagens."
+    },
+    {
+      "id": "multi_holding_hands",
+      "label": "Segurando as Mãos",
+      "tags": "holding hands, standing close, walking together",
+      "natural": "standing close together holding hands",
+      "recommendedFor": "scene",
+      "badge": "Romance",
+      "description": "Conexão visual clara entre personagens lado a lado."
+    },
+    {
+      "id": "multi_looking_at_another",
+      "label": "Olhando um para o Outro",
+      "tags": "looking at another, mutual gaze, shared glance",
+      "natural": "looking directly into each other's eyes",
+      "recommendedFor": "scene",
+      "badge": "Palco 2D",
+      "description": "Garante que os personagens interajam entre si em vez de encararem a câmera."
+    },
+    {
+      "id": "multi_whispering",
+      "label": "Sussurrando no Ouvido",
+      "tags": "whispering in ear, leaning close, secret",
+      "natural": "leaning in close to whisper a secret into the other's ear",
+      "recommendedFor": "scene",
+      "badge": "Intriga",
+      "description": "Cria intimidade, conspiração ou humor na cena."
+    },
+    {
+      "id": "multi_height_diff",
+      "label": "Diferença de Altura",
+      "tags": "height difference, looking up at another, looking down at another",
+      "natural": "noticeable height difference with one looking slightly up at the other",
+      "recommendedFor": "scene",
+      "badge": "Palco 2D",
+      "description": "Ajuda o modelo a manter proporções distintas entre dois personagens."
+    }
+  ],
+  "expressions": [
+    {
+      "id": "expr_neutral",
+      "label": "Neutra / Calma",
+      "tags": "neutral expression, calm",
+      "natural": "calm neutral facial expression",
+      "recommendedFor": "sprite",
+      "badge": "Padrão Sprite",
+      "description": "Expressão serena e equilibrada. Base principal para qualquer sprite."
+    },
+    {
+      "id": "expr_confident_smirk",
+      "label": "Sorriso Confiante / Smirk",
+      "tags": "confident smile, smirk",
+      "natural": "confident knowing smirk",
+      "recommendedFor": "sprite",
+      "badge": "Expressão",
+      "description": "Meio sorriso seguro para personagens carismáticas ou astutas."
+    },
+    {
+      "id": "expr_warm_smile",
+      "label": "Sorriso Caloroso",
+      "tags": "gentle smile, warm expression, happy",
+      "natural": "warm gentle smile",
+      "recommendedFor": "sprite",
+      "badge": "Expressão",
+      "description": "Sorriso acolhedor e amigável para diálogos positivos."
+    },
+    {
+      "id": "expr_serious_stoic",
+      "label": "Séria / Estóica",
+      "tags": "serious expression, stoic, composed",
+      "natural": "serious stoic expression",
+      "recommendedFor": "sprite",
+      "badge": "Expressão",
+      "description": "Rosto firme e focado sem sorriso, ótimo para tensão ou liderança."
+    },
+    {
+      "id": "expr_cold_scorn",
+      "label": "Olhar Frio / Desdém",
+      "tags": "cold gaze, scornful expression, narrowed eyes, condescending",
+      "natural": "cold disdainful gaze with slightly narrowed eyes",
+      "recommendedFor": "portrait",
+      "badge": "Expressão",
+      "description": "Atitude superior, fria ou vilanesca."
+    },
+    {
+      "id": "expr_angry_intense",
+      "label": "Raiva Intensa",
+      "tags": "angry, furrowed brow, glaring, fierce eyes",
+      "natural": "fierce angry glare with furrowed brows",
+      "recommendedFor": "action",
+      "badge": "Combate",
+      "description": "Fúria clara para batalhas, confrontos ou fúria contida."
+    },
+    {
+      "id": "expr_surprised",
+      "label": "Surpresa / Choque",
+      "tags": "surprised, wide eyes, parted lips",
+      "natural": "surprised expression with wide eyes and parted lips",
+      "recommendedFor": "sprite",
+      "badge": "Reação VN",
+      "description": "Variação essencial de reação em diálogos de Visual Novel."
+    },
+    {
+      "id": "expr_sad_melancholic",
+      "label": "Tristeza / Melancolia",
+      "tags": "sad expression, melancholic eyes, downcast",
+      "natural": "melancholic sad expression with soft downcast eyes",
+      "recommendedFor": "portrait",
+      "badge": "Drama",
+      "description": "Emotividade sutil para cenas dramáticas ou reflexivas."
+    },
+    {
+      "id": "expr_fear_tense",
+      "label": "Medo / Tensão",
+      "tags": "nervous, worried expression, tense gaze, sweatdrop",
+      "natural": "tense worried expression filled with apprehension",
+      "recommendedFor": "scene",
+      "badge": "Suspense",
+      "description": "Ideal para cenas de terror, perigo ou suspense."
+    },
+    {
+      "id": "expr_determined",
+      "label": "Determinação",
+      "tags": "determined expression, resolute gaze, focused eyes",
+      "natural": "resolute determined gaze full of focus",
+      "recommendedFor": "action",
+      "badge": "Heroico",
+      "description": "Olhar firme de quem não vai recuar."
+    },
+    {
+      "id": "expr_seductive",
+      "label": "Provocante / Olhos Semicerrados",
+      "tags": "seductive smile, half-closed eyes, bedroom eyes, alluring",
+      "natural": "alluring seductive smile with heavy-lidded eyes",
+      "recommendedFor": "nsfw",
+      "badge": "Sensual",
+      "description": "Olhar magnético para cenas de romance, pin-up ou flerte."
+    },
+    {
+      "id": "expr_blushing_shy",
+      "label": "Corada / Tímida",
+      "tags": "blushing, shy expression, rosy cheeks",
+      "natural": "shy blushing expression with softly flushed cheeks",
+      "recommendedFor": "sprite",
+      "badge": "Romance VN",
+      "description": "Clássica expressão corada muito usada em sprites de romance."
+    },
+    {
+      "id": "expr_wink",
+      "label": "Piscadela",
+      "tags": "one eye closed, wink, playful smile",
+      "natural": "playful wink with a bright smile",
+      "recommendedFor": "sprite",
+      "badge": "Divertida",
+      "description": "Expressão alegre e descontraída."
+    },
+    {
+      "id": "expr_shouting",
+      "label": "Boca Aberta Falando / Gritando",
+      "tags": "open mouth, shouting, battle cry, intense",
+      "natural": "mouth open mid-shout with intense emotion",
+      "recommendedFor": "action",
+      "badge": "Ação",
+      "description": "Grito de batalha ou fala enfática durante ação."
+    },
+    {
+      "id": "gaze_viewer",
+      "label": "Olhando p/ Câmera",
+      "tags": "looking at viewer, direct eye contact",
+      "natural": "looking directly into the camera",
+      "recommendedFor": "sprite",
+      "badge": "Olhar · Sprite",
+      "description": "Contato visual direto essencial para sprites e retratos."
+    },
+    {
+      "id": "gaze_away",
+      "label": "Olhando p/ o Lado / Fora",
+      "tags": "looking away, looking to the side, candid gaze",
+      "natural": "gazing thoughtfully off to the side",
+      "recommendedFor": "scene",
+      "badge": "Olhar · Cena",
+      "description": "Cria naturalidade cinematográfica como se a personagem não notasse a câmera."
+    }
+  ]
+}

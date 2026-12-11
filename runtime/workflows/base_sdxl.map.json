@@ -1,0 +1,21 @@
+{
+  "id": "base_sdxl",
+  "name": "SDXL / Illustrious / Pony (Nativo - Zero Custom Nodes)",
+  "engineType": "checkpoint",
+  "workflowFile": "base_sdxl.json",
+  "bindings": {
+    "checkpoint": { "nodeId": "1", "inputKey": "ckpt_name" },
+    "clipSkip": { "nodeId": "2", "inputKey": "stop_at_clip_layer" },
+    "positive": { "nodeId": "3", "inputKey": "text" },
+    "negative": { "nodeId": "4", "inputKey": "text" },
+    "width": { "nodeId": "5", "inputKey": "width" },
+    "height": { "nodeId": "5", "inputKey": "height" },
+    "seed": { "nodeId": "6", "inputKey": "seed" },
+    "steps": { "nodeId": "6", "inputKey": "steps" },
+    "cfg": { "nodeId": "6", "inputKey": "cfg" },
+    "sampler": { "nodeId": "6", "inputKey": "sampler_name" },
+    "scheduler": { "nodeId": "6", "inputKey": "scheduler" },
+    "denoise": { "nodeId": "6", "inputKey": "denoise" },
+    "filenamePrefix": { "nodeId": "8", "inputKey": "filename_prefix" }
+  }
+}

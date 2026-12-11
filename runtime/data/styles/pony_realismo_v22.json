@@ -1,0 +1,46 @@
+{
+  "id": "pony_realismo_v22",
+  "name": "Pony Realismo Cru / DAZ 3D (PonyRealism v2.2)",
+  "category": "realista",
+  "family": "pony",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "PonyRealism_v2.2_VAE.safetensors",
+  "defaultVae": "baked",
+  "defaultUpscaler": "4xNomos2_hq_dat2.safetensors",
+  "defaultFaceDetector": "bbox/face_yolov9c.pt",
+  "recommendedIpAdapter": {
+    "modelName": "ip-adapter-plus-face_sdxl_vit-h.safetensors",
+    "clipVisionName": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+  },
+  "avoidCombos": [
+    {
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras",
+      "message": "Aviso do autor: evite dpmpp_2m + karras no PonyRealism v2.2 (prefira dpmpp_2m_sde + karras ou euler_ancestral)."
+    }
+  ],
+  "defaults": {
+    "steps": 32,
+    "cfg": 6.5,
+    "sampler": "dpmpp_2m_sde",
+    "scheduler": "karras",
+    "clipSkip": -2,
+    "width": 1024,
+    "height": 1024
+  },
+  "positivePrefix": "score_9, score_8_up, score_7_up, BREAK, photorealistic, candid photo, 85mm lens, natural skin pores, film grain, cinematic natural lighting",
+  "negativePrefix": "score_6, score_5, score_4, source_anime, source_cartoon, 2d, 3d, cgi, render, worst quality, low quality, bad anatomy, deformed hands, plastic skin, blurry, watermark, signature",
+  "bestFor": "Realismo cru, fotografia noturna, textura real de pele e renders DAZ 3D",
+  "strengths": [
+    "Iluminação noturna cinematográfica e poros de pele realistas sem aspecto plástico",
+    "VAE embutido e excelente resposta a lentes fotográficas (85mm, bokeh, film grain)",
+    "Compatível com LoRAs Pony, IP-Adapter Plus Face ViT-H e ControlNet"
+  ],
+  "avoidFor": "Sampler dpmpp_2m + karras (use dpmpp_2m_sde + karras) e LoRAs Illustrious/NoobAI/Anima",
+  "spriteTip": "Para recortar retratos realistas sem halo nos cabelos, use fundo neutro de estúdio + Recorte PNG com PyMatting.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Realismo cru baseado em Pony com VAE embutido. Prefira dpmpp_2m_sde + karras."
+}

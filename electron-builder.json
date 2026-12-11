@@ -1,0 +1,55 @@
+{
+  "appId": "com.comfyuistudio.desktop",
+  "productName": "ComfyUI Studio",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "dist-electron/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "build/icon.png",
+      "to": "icon.png"
+    }
+  ],
+  "extraFiles": [
+    {
+      "from": "runtime",
+      "to": "runtime",
+      "filter": [
+        "config.json",
+        "LEIA-ME_MODDING.md",
+        "workflows/**/*",
+        "data/styles/**/*",
+        "data/characters/**/*",
+        "data/outfits/**/*",
+        "data/scenes/**/*",
+        "data/refs/**/*",
+        "data/dictionary/**/*",
+        "data/detectors_catalog.json",
+        "data/upscalers_catalog.json",
+        "data/rmbg_catalog.json",
+        "data/sams_catalog.json",
+        "data/embeddings_catalog.json",
+        "data/luts_catalog.json",
+        "data/controlnet_catalog.json",
+        "data/model_patches_catalog.json",
+        "data/ipadapter_catalog.json",
+        "data/loras_catalog.json",
+        "!data/backups/**/*",
+        "!data/cache/**/*",
+        "!data/history/**/*"
+      ]
+    }
+  ],
+  "win": {
+    "target": [
+      "dir"
+    ],
+    "icon": "build/icon.ico",
+    "signAndEditExecutable": true
+  }
+}

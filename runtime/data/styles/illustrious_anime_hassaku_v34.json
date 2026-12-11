@@ -1,0 +1,39 @@
+{
+  "id": "illustrious_anime_hassaku_v34",
+  "name": "Illustrious Anime Detalhado (Hassaku V3.4)",
+  "category": "anime",
+  "family": "illustrious",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "hassakuV3_4.safetensors",
+  "defaultVae": "sdxl_vae.safetensors",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "noobIPAMARK1_mark1.safetensors",
+    "clipVisionName": "CLIP-ViT-bigG-14-laion2B-39B-b160k.safetensors"
+  },
+  "defaults": {
+    "steps": 26,
+    "cfg": 5.5,
+    "sampler": "dpmpp_2m_sde",
+    "scheduler": "karras",
+    "clipSkip": -2,
+    "width": 832,
+    "height": 1216
+  },
+  "positivePrefix": "masterpiece, best quality, newest, absurdres, detailed lighting, crisp lineart",
+  "negativePrefix": "worst quality, low quality, lowres, oldest, bad anatomy, bad hands, extra digits, missing fingers, 3d, realistic, sketch, jpeg artifacts, watermark, signature",
+  "bestFor": "Anime detalhado com traço fino, acabamento de ilustração e iluminação rica",
+  "strengths": [
+    "Traço fino, olhos muito expressivos e texturas detalhadas de roupas/cabelo",
+    "Brilha com dpmpp_2m_sde + karras em CFG 5.0–5.8",
+    "Compatível com LoRAs Illustrious/NoobAI + IP-Adapter + ControlNet"
+  ],
+  "avoidFor": "Estilo 3D/foto realista e LoRAs Pony ou Anima",
+  "spriteTip": "Use 'white background, simple background' + PyMatting para preservar os fios finos de cabelo característicos do Hassaku.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Hassaku V3.4 (Illustrious): traço detalhado e iluminação rica com dpmpp_2m_sde + karras."
+}

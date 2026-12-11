@@ -1,0 +1,22 @@
+{
+  "id": "base_anima",
+  "name": "Anima DiT (UNET + Qwen3 0.6B + Qwen VAE)",
+  "engineType": "unet",
+  "workflowFile": "base_anima.json",
+  "bindings": {
+    "unet": { "nodeId": "1", "inputKey": "unet_name" },
+    "textEncoder": { "nodeId": "2", "inputKey": "clip_name" },
+    "vae": { "nodeId": "3", "inputKey": "vae_name" },
+    "positive": { "nodeId": "4", "inputKey": "text" },
+    "negative": { "nodeId": "5", "inputKey": "text" },
+    "width": { "nodeId": "6", "inputKey": "width" },
+    "height": { "nodeId": "6", "inputKey": "height" },
+    "seed": { "nodeId": "7", "inputKey": "seed" },
+    "steps": { "nodeId": "7", "inputKey": "steps" },
+    "cfg": { "nodeId": "7", "inputKey": "cfg" },
+    "sampler": { "nodeId": "7", "inputKey": "sampler_name" },
+    "scheduler": { "nodeId": "7", "inputKey": "scheduler" },
+    "denoise": { "nodeId": "7", "inputKey": "denoise" },
+    "filenamePrefix": { "nodeId": "9", "inputKey": "filename_prefix" }
+  }
+}

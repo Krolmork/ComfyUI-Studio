@@ -1,0 +1,41 @@
+{
+  "id": "anima_wai",
+  "name": "WAI-ANIMA — Anime Nova Geração",
+  "category": "anime",
+  "family": "anima",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_anima",
+  "defaultCheckpoint": "",
+  "defaultUnet": "WAI-ANIMA1.safetensors",
+  "defaultTextEncoder": "qwen_3_06b_base.safetensors",
+  "defaultVae": "qwen_image_vae.safetensors",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "",
+    "clipVisionName": ""
+  },
+  "defaults": {
+    "steps": 26,
+    "cfg": 4.5,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clipSkip": -1,
+    "width": 1024,
+    "height": 1344
+  },
+  "positivePrefix": "masterpiece, best quality, score_7",
+  "negativePrefix": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, lowres",
+  "bestFor": "Melhor anime geral da nova geração (linhas limpas, múltiplos personagens e tags + frases naturais)",
+  "strengths": [
+    "Excelente fidelidade a prompts complexos e múltiplos personagens",
+    "Leve (~4 GB) e rápido na RTX 3060 12 GB",
+    "Aceita tags Danbooru com espaço + frases naturais + @artista"
+  ],
+  "avoidFor": "Fotorrealismo/DAZ 3D (use Pony) e LoRAs/ControlNet/IP-Adapter de SDXL",
+  "spriteTip": "Adicione 'simple background, white background' e ative Recorte PNG (PyMatting) — recorta super limpo.",
+  "supportsIpAdapter": false,
+  "supportsControlNet": false,
+  "promptNotes": "Motor Anima DiT: aceita tags Danbooru com espaço + frases naturais juntas. Use @nome_artista para estilos. LoRAs SDXL/Pony/IL não são compatíveis (use LoRAs da família Anima)."
+}

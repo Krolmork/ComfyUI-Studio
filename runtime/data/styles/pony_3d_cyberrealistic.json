@@ -1,0 +1,39 @@
+{
+  "id": "pony_3d_cyberrealistic",
+  "name": "Pony 3D Jogos / Realismo (CyberRealisticPony v18)",
+  "category": "3d",
+  "family": "pony",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "CyberRealisticPony_V18.0_F16.safetensors",
+  "defaultVae": "baked",
+  "defaultUpscaler": "4x-UltraSharpV2.safetensors",
+  "defaultFaceDetector": "bbox/face_yolov9c.pt",
+  "recommendedIpAdapter": {
+    "modelName": "ip-adapter-plus-face_sdxl_vit-h.safetensors",
+    "clipVisionName": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+  },
+  "defaults": {
+    "steps": 32,
+    "cfg": 5.0,
+    "sampler": "dpmpp_sde",
+    "scheduler": "karras",
+    "clipSkip": -2,
+    "width": 896,
+    "height": 1152
+  },
+  "positivePrefix": "score_9, score_8_up, score_7_up, BREAK, 3d render, daz3d, unreal engine 5, game character portrait, smooth realistic skin, subsurface scattering, detailed hair strands",
+  "negativePrefix": "score_6, score_5, score_4, source_anime, source_cartoon, 2d, flat color, lineart, traditional media, sketch, worst quality, low quality, bad anatomy, deformed hands, plastic skin, blurry, watermark, signature",
+  "bestFor": "Principal 3D estilo jogos/DAZ e fotorrealismo limpo com pele detalhada (CFG 5.0)",
+  "strengths": [
+    "Excelente equilíbrio entre render 3D DAZ/UE5 e fotorrealismo com pele natural",
+    "VAE embutido e ótima consistência facial com ip-adapter-plus-face ViT-H",
+    "Suporte completo a LoRAs Pony, ControlNet ProMax e Portrait Master"
+  ],
+  "avoidFor": "Anime 2D chapado e LoRAs Illustrious, NoobAI ou Anima",
+  "spriteTip": "Use 'simple background, studio lighting' + PyMatting e ative Face/Eyes/Hands Detailer com 4xFaceUpDAT.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Fórmula Pony 3D/Realismo: use score_9..7 + BREAK antes dos descritores 3D/UE5. VAE já embutido."
+}

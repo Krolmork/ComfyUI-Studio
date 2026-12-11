@@ -1,0 +1,26 @@
+[
+  {
+    "modelName": "noobIPAMARK1_mark1.safetensors",
+    "label": "NoobAI / Illustrious IP-Adapter (MARK1)",
+    "requiredClipVision": "CLIP-ViT-bigG-14-laion2B-39B-b160k.safetensors",
+    "clipVisionShort": "CLIP-ViT-bigG",
+    "recommendedEngines": ["NoobAI V-Pred", "Illustrious"],
+    "bestFor": "Consistência de personagem e traço em Anime — NoobAI & Illustrious"
+  },
+  {
+    "modelName": "ip-adapter-plus_sdxl_vit-h.safetensors",
+    "label": "IP-Adapter Plus SDXL (Geral / Estilo)",
+    "requiredClipVision": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors",
+    "clipVisionShort": "CLIP-ViT-H",
+    "recommendedEngines": ["Pony V6", "SDXL"],
+    "bestFor": "Transferir estilo, roupas, paleta e cenário — Pony V6 & SDXL"
+  },
+  {
+    "modelName": "ip-adapter-plus-face_sdxl_vit-h.safetensors",
+    "label": "IP-Adapter Plus Face SDXL (Rosto)",
+    "requiredClipVision": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors",
+    "clipVisionShort": "CLIP-ViT-H",
+    "recommendedEngines": ["Pony V6", "Nova3DCG", "SDXL"],
+    "bestFor": "Consistência de rosto 3D/Realismo sem InsightFace — Pony V6 & Nova3DCG"
+  }
+]

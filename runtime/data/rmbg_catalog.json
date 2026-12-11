@@ -1,0 +1,42 @@
+[
+  {
+    "id": "rmbg_20",
+    "label": "RMBG-2.0 (Recomendado Geral)",
+    "nodeType": "RMBG",
+    "modelName": "RMBG-2.0",
+    "bestFor": "Melhor equilíbrio geral, <1s na RTX 3060 e excelente em cenas escuras / baixo contraste.",
+    "vramTip": "Leve (~220M) com descarregamento automático de VRAM."
+  },
+  {
+    "id": "birefnet_hr",
+    "label": "BiRefNet-HR (Cabelos & Detalhes Finos)",
+    "nodeType": "BiRefNetRMBG",
+    "modelName": "BiRefNet-HR",
+    "bestFor": "Cabelos esvoaçantes, véus, renda, pelos e Sprites Anime/3D detalhados (baixa auto no 1º uso).",
+    "vramTip": "Médio (~220M) — usa unload_model para liberar VRAM após recortar."
+  },
+  {
+    "id": "ben2",
+    "label": "BEN2 (Alternativa Bordas Difíceis)",
+    "nodeType": "RMBG",
+    "modelName": "BEN2",
+    "bestFor": "Alternativa rápida quando o fundo tem cores muito parecidas com a roupa (baixa auto no 1º uso).",
+    "vramTip": "Leve com unload_model ativo."
+  },
+  {
+    "id": "ben3",
+    "label": "BEN3 (Nova Geração Bordas Complexas)",
+    "nodeType": "RMBG",
+    "modelName": "BEN3",
+    "bestFor": "Recorte de silhuetas complexas, transparências leves e contraste difícil (baixa auto no 1º uso).",
+    "vramTip": "Leve a médio com unload_model ativo."
+  },
+  {
+    "id": "rmbg_14_legacy",
+    "label": "RMBG-1.4 Clássico (LayerMask Ultra V2)",
+    "nodeType": "LayerMask: RmBgUltra V2",
+    "modelName": "RMBG-1.4",
+    "bestFor": "Fallback legado ultraleve com PyMatting para Sprites simples.",
+    "vramTip": "Mínimo consumo de VRAM (~44M)."
+  }
+]

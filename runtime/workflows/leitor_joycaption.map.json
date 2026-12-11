@@ -1,0 +1,46 @@
+{
+  "id": "leitor_joycaption",
+  "name": "Leitor de Imagens — JoyCaption Beta 1 (NF4 4-bit)",
+  "kind": "image_reader",
+  "workflowFile": "leitor_joycaption.json",
+  "outputNodeId": "5",
+  "defaultModel": "fancyfeast/llama-joycaption-beta-one-hf-llava",
+  "bindings": {
+    "image": {
+      "nodeId": "1",
+      "inputKey": "image"
+    },
+    "model": {
+      "nodeId": "2",
+      "inputKey": "model"
+    },
+    "quantization": {
+      "nodeId": "2",
+      "inputKey": "quantization_mode"
+    },
+    "includeLighting": {
+      "nodeId": "3",
+      "inputKey": "include_lighting"
+    },
+    "includeCameraAngle": {
+      "nodeId": "3",
+      "inputKey": "include_camera_angle"
+    },
+    "includeNsfw": {
+      "nodeId": "3",
+      "inputKey": "include_nsfw"
+    },
+    "avoidMeta": {
+      "nodeId": "3",
+      "inputKey": "avoid_meta_descriptive_phrases"
+    },
+    "captionType": {
+      "nodeId": "4",
+      "inputKey": "caption_type"
+    },
+    "captionLength": {
+      "nodeId": "4",
+      "inputKey": "caption_length"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "illustrious_anime_wai_v170",
+  "name": "Illustrious Anime Carro-Chefe (WAI Illustrious v170)",
+  "category": "anime",
+  "family": "illustrious",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "waiIllustriousSDXL_v170.safetensors",
+  "defaultVae": "baked",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "noobIPAMARK1_mark1.safetensors",
+    "clipVisionName": "CLIP-ViT-bigG-14-laion2B-39B-b160k.safetensors"
+  },
+  "defaults": {
+    "steps": 26,
+    "cfg": 6.0,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clipSkip": -2,
+    "width": 1024,
+    "height": 1280
+  },
+  "positivePrefix": "masterpiece, best quality, newest, absurdres",
+  "negativePrefix": "worst quality, low quality, lowres, oldest, bad anatomy, bad hands, extra digits, missing fingers, 3d, realistic, sketch, jpeg artifacts, watermark, signature, censored",
+  "bestFor": "Anime 2D carro-chefe com traço limpo, negativo enxuto e alta resolução nativa",
+  "strengths": [
+    "Alta resolução nativa (1024×1280) sem distorções anatômicas",
+    "Excelente aderência a tags Danbooru e personagens conhecidos",
+    "VAE embutido e suporte total a LoRAs Illustrious/NoobAI + IP-Adapter + ControlNet"
+  ],
+  "avoidFor": "Fotorrealismo/DAZ 3D (use Pony) e LoRAs Pony ou Anima",
+  "spriteTip": "Combine com o cenário 'Fundo Neutro Sprite' + Recorte PNG (PyMatting) para sprites 2D limpos e prontos para Visual Novel/RPG.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Carro-chefe Anime Illustrious com VAE embutido e suporte a resolução alta nativa."
+}

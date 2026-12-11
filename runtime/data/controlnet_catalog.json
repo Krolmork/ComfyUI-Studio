@@ -1,0 +1,52 @@
+[
+  {
+    "modelName": "SDXL_ControlNet_Union_ProMax.safetensors",
+    "label": "SDXL Union ProMax (Multi-Modo)",
+    "badge": "ProMax Union",
+    "controlType": "union",
+    "recommendedEngines": ["Pony V6", "Illustrious"],
+    "needsUnionTypeNode": true,
+    "recommendedStrength": 0.75,
+    "bestFor": "ControlNet multifunção (OpenPose, Depth, Canny, LineArt, Tile e Repaint) ideal para Pony V6 e SDXL/Illustrious."
+  },
+  {
+    "modelName": "openpose_pre.safetensors",
+    "label": "NoobAI OpenPose (Pose / Esqueleto)",
+    "badge": "NoobAI Pose",
+    "controlType": "openpose",
+    "recommendedEngines": ["NoobAI V-Pred", "Illustrious"],
+    "needsUnionTypeNode": false,
+    "recommendedStrength": 0.85,
+    "bestFor": "Trava exatamente a pose de corpo inteiro, braços e mãos em Anime usando DWPose/OpenPose sem distorcer o traço NoobAI/Illustrious."
+  },
+  {
+    "modelName": "noob_sdxl_controlnet_depth.safetensors",
+    "label": "NoobAI Depth (Profundidade 3D)",
+    "badge": "NoobAI Depth",
+    "controlType": "depth",
+    "recommendedEngines": ["NoobAI V-Pred", "Illustrious"],
+    "needsUnionTypeNode": false,
+    "recommendedStrength": 0.75,
+    "bestFor": "Preserva volume corporal, distância entre personagem e fundo e perspectiva de cenários em NoobAI V-Pred e Illustrious."
+  },
+  {
+    "modelName": "noob-sdxl-controlnet-lineart_anime.safetensors",
+    "label": "NoobAI Anime LineArt (Traço Anime)",
+    "badge": "NoobAI Lineart",
+    "controlType": "lineart",
+    "recommendedEngines": ["NoobAI V-Pred", "Illustrious"],
+    "needsUnionTypeNode": false,
+    "recommendedStrength": 0.8,
+    "bestFor": "Redesenho fiel de sprites, ilustrações e contornos anime com traço limpo em NoobAI V-Pred e Illustrious."
+  },
+  {
+    "modelName": "noob_sdxl_controlnet_canny.safetensors",
+    "label": "NoobAI Canny (Bordas / Contornos)",
+    "badge": "NoobAI Canny",
+    "controlType": "canny",
+    "recommendedEngines": ["NoobAI V-Pred", "Illustrious"],
+    "needsUnionTypeNode": false,
+    "recommendedStrength": 0.75,
+    "bestFor": "Mantém bordas rígidas de roupas, objetos e arquitetura com alta precisão em NoobAI V-Pred e Illustrious."
+  }
+]

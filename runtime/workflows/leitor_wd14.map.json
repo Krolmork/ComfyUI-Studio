@@ -1,0 +1,30 @@
+{
+  "id": "leitor_wd14",
+  "name": "Leitor de Imagens — WD14 Tagger (pysssss)",
+  "kind": "image_reader",
+  "workflowFile": "leitor_wd14.json",
+  "outputNodeId": "2",
+  "defaultModel": "wd-v1-4-moat-tagger-v2",
+  "bindings": {
+    "image": {
+      "nodeId": "1",
+      "inputKey": "image"
+    },
+    "model": {
+      "nodeId": "2",
+      "inputKey": "model"
+    },
+    "threshold": {
+      "nodeId": "2",
+      "inputKey": "threshold"
+    },
+    "characterThreshold": {
+      "nodeId": "2",
+      "inputKey": "character_threshold"
+    },
+    "excludeTags": {
+      "nodeId": "2",
+      "inputKey": "exclude_tags"
+    }
+  }
+}

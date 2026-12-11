@@ -1,0 +1,22 @@
+{
+  "id": "leitor_florence2",
+  "name": "Leitor de Imagens — Florence-2 (VLM Leve)",
+  "kind": "image_reader",
+  "workflowFile": "leitor_florence2.json",
+  "outputNodeId": "4",
+  "defaultModel": "microsoft/Florence-2-large-ft",
+  "bindings": {
+    "image": {
+      "nodeId": "1",
+      "inputKey": "image"
+    },
+    "model": {
+      "nodeId": "2",
+      "inputKey": "model"
+    },
+    "task": {
+      "nodeId": "3",
+      "inputKey": "task"
+    }
+  }
+}

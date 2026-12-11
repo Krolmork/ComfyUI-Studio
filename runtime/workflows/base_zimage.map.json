@@ -1,0 +1,23 @@
+{
+  "id": "base_zimage",
+  "name": "Z-Image Turbo (UNET FP8 + Qwen3 4B Lumina2 + AuraFlow)",
+  "engineType": "zimage",
+  "workflowFile": "base_zimage.json",
+  "bindings": {
+    "unet": { "nodeId": "1", "inputKey": "unet_name" },
+    "shift": { "nodeId": "2", "inputKey": "shift" },
+    "textEncoder": { "nodeId": "3", "inputKey": "clip_name" },
+    "vae": { "nodeId": "4", "inputKey": "vae_name" },
+    "positive": { "nodeId": "5", "inputKey": "text" },
+    "negative": { "nodeId": "6", "inputKey": "text" },
+    "width": { "nodeId": "7", "inputKey": "width" },
+    "height": { "nodeId": "7", "inputKey": "height" },
+    "seed": { "nodeId": "8", "inputKey": "seed" },
+    "steps": { "nodeId": "8", "inputKey": "steps" },
+    "cfg": { "nodeId": "8", "inputKey": "cfg" },
+    "sampler": { "nodeId": "8", "inputKey": "sampler_name" },
+    "scheduler": { "nodeId": "8", "inputKey": "scheduler" },
+    "denoise": { "nodeId": "8", "inputKey": "denoise" },
+    "filenamePrefix": { "nodeId": "10", "inputKey": "filename_prefix" }
+  }
+}

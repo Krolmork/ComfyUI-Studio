@@ -1,0 +1,23 @@
+[
+  {
+    "modelName": "sam_vit_b_01ec64.pth",
+    "label": "Base Leve • 375 MB",
+    "tier": "fast_base",
+    "bestFor": "Testes rápidos e motores pesados (Z-Image Turbo / Qwen Edit) em 16 GB RAM",
+    "ramTip": "Consumo mínimo (~375 MB)"
+  },
+  {
+    "modelName": "sam_vit_l_0b3195.pth",
+    "label": "Large Equilibrado • 1.25 GB",
+    "tier": "balanced_large",
+    "bestFor": "Ponto doce diário para Illustrious, Pony V6, NoobAI e Anima DiT",
+    "ramTip": "Ótima precisão usando metade da RAM do Huge"
+  },
+  {
+    "modelName": "sam_vit_h_4b8939.pth",
+    "label": "Huge Precisão Máxima • 2.56 GB",
+    "tier": "max_huge",
+    "bestFor": "Recorte cirúrgico máximo em detectores bbox/ para render final",
+    "ramTip": "Mais pesado (~2.56 GB) — preferir em SDXL/Anima com folga de RAM"
+  }
+]

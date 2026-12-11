@@ -1,0 +1,32 @@
+{
+  "comfyUrl": "http://127.0.0.1:8188",
+  "offlineMode": true,
+  "allowedDomains": [
+    "api.github.com",
+    "raw.githubusercontent.com",
+    "huggingface.co",
+    "civitai.com",
+    "danbooru.donmai.us",
+    "safebooru.donmai.us",
+    "en.wikipedia.org",
+    "pt.wikipedia.org",
+    "api.jikan.moe"
+  ],
+  "defaultWorkflowId": "base_sdxl",
+  "comfyLorasDir": "",
+  "comfyOutputDir": "",
+  "localLlm": {
+    "endpoint": "http://127.0.0.1:1234/v1",
+    "model": "",
+    "temperature": 0.3
+  },
+  "defaultTranslatorProvider": "auto_free",
+  "myMemoryEmail": "",
+  "bridgeApi": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 18189,
+    "authToken": "",
+    "autoStart": true
+  }
+}

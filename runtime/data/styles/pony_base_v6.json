@@ -1,0 +1,39 @@
+{
+  "id": "pony_base_v6",
+  "name": "Pony Base Referência (PonyDiffusion V6 XL)",
+  "category": "anime",
+  "family": "pony",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_sdxl",
+  "defaultCheckpoint": "ponyDiffusionV6XL_v6StartWithThisOne.safetensors",
+  "defaultVae": "sdxl_vae.safetensors",
+  "defaultUpscaler": "4x-UltraSharpV2.safetensors",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "ip-adapter-plus_sdxl_vit-h.safetensors",
+    "clipVisionName": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+  },
+  "defaults": {
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clipSkip": -2,
+    "width": 1024,
+    "height": 1024
+  },
+  "positivePrefix": "score_9, score_8_up, score_7_up, score_6_up, score_5_up, score_4_up, source_anime",
+  "negativePrefix": "score_6, score_5, score_4, source_pony, source_furry, worst quality, low quality, bad anatomy, bad hands, blurry, watermark, signature",
+  "bestFor": "Base de referência oficial para testar compatibilidade e fidelidade de LoRAs Pony",
+  "strengths": [
+    "Modelo-base exato em que a maioria das LoRAs Pony V6 foi treinada",
+    "Máxima previsibilidade para validar triggers e pesos de LoRAs novas",
+    "Compatível com IP-Adapter ViT-H e ControlNet SDXL"
+  ],
+  "avoidFor": "Arte final polida sem LoRA de estilo (prefira CyberRealisticPony, Prefect ou WAI AniPony)",
+  "spriteTip": "Útil para validar uma LoRA de personagem Pony em fundo neutro antes de levá-la para CyberRealisticPony ou Prefect Pony.",
+  "supportsIpAdapter": true,
+  "supportsControlNet": true,
+  "promptNotes": "Checkpoint base PonyDiffusion V6 XL de referência para LoRAs Pony."
+}

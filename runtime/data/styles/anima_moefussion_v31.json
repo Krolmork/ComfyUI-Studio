@@ -1,0 +1,47 @@
+{
+  "id": "anima_moefussion_v31",
+  "name": "MoeFussion v3.1 Anima — Cenários & Estilo Moe",
+  "category": "anime",
+  "family": "anima",
+  "isVPred": false,
+  "promptMode": "tags",
+  "defaultWorkflowId": "base_anima",
+  "defaultCheckpoint": "",
+  "defaultUnet": "moeFussionV3.1.0_R_fm.safetensors",
+  "defaultTextEncoder": "qwen_3_06b_base.safetensors",
+  "defaultVae": "qwen_image_vae.safetensors",
+  "defaultUpscaler": "4x_IllustrationJaNai_V1_ESRGAN_135k.pth",
+  "defaultFaceDetector": "segm/Anzhc Face seg 640 v4 y11n.pt",
+  "recommendedIpAdapter": {
+    "modelName": "",
+    "clipVisionName": ""
+  },
+  "avoidCombos": [
+    {
+      "maxCfg": 5.0,
+      "message": "MoeFussion v3.1 Anima rende melhor com CFG baixo (3.0 a 4.0) usando er_sde + simple."
+    }
+  ],
+  "defaults": {
+    "steps": 30,
+    "cfg": 3.5,
+    "sampler": "er_sde",
+    "scheduler": "simple",
+    "clipSkip": -1,
+    "width": 832,
+    "height": 1144
+  },
+  "positivePrefix": "masterpiece, best quality",
+  "negativePrefix": "lowres, worst quality, low quality, old, early, bad anatomy, bad hands, 4koma, comic, greyscale, censored, jpeg artifacts, blurry",
+  "bestFor": "Cenários ricos, estilo moe marcante e prompts longos misturando tags Danbooru + frases naturais",
+  "strengths": [
+    "Fundos e ambientes muito superiores a SDXL",
+    "Prompts mais longos (>10 tags) entregam maior detalhe",
+    "Sampler er_sde + simple com CFG baixo (3.0 a 4.0)"
+  ],
+  "avoidFor": "Prompts curtos demais (<10 tags) e LoRAs/IP-Adapter/ControlNet de SDXL",
+  "spriteTip": "Não coloque 'simple background' no negativo ao gerar sprites; para cenários cheios, adicione-o no negativo extra se quiser forçar fundo complexo.",
+  "supportsIpAdapter": false,
+  "supportsControlNet": false,
+  "promptNotes": "Diferencia maiúsculas de minúsculas (case sensitive). Use tags em minúsculas e @artista para puxar estilos."
+}

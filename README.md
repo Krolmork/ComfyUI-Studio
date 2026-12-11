@@ -1,98 +1,100 @@
 # ComfyUI Studio
 
-Aplicativo desktop aberto, modular e **local-first** (Electron + React + TypeScript) para criação, organização e gerenciamento de imagens via **ComfyUI** local. Projetado para trabalhar com múltiplos motores de geração, catálogo de LoRAs em 2 níveis, modo **Air-Gap (offline)**, **Bridge API local** (`127.0.0.1:18189`) para integração com jogos e ferramentas externas, além de uma pasta `runtime/` totalmente aberta para edição e modding em JSON.
+> **A local-first, open-source desktop art direction hub built on top of ComfyUI — designed for modular character/outfit/state management, visual novels, illustrations, and indie game engines.**
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/Krolmork/ComfyUI-Studio?label=Download%20Portable)](https://github.com/Krolmork/ComfyUI-Studio/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20(x64)-0078D6)](#quick-start-windows-portable)
+[![Local-First](https://img.shields.io/badge/Privacy-100%25%20Local%20%7C%20Air--Gap%20Ready-22c55e)](#open-architecture--modding)
+
+> **Language Notice (v1.4.1):** The desktop UI and mouse tooltips are currently in **Portuguese (PT-BR)** (prompts and Danbooru tags work in English as usual). **A built-in English UI option is actively planned for an upcoming update** — feedback and PRs are very welcome!
 
 ---
 
-## Principais Recursos
+## Why ComfyUI Studio?
 
-- **Múltiplos Motores & Perfis de Estilo:** suporte pronto para workflows de **SDXL** (Illustrious, NoobAI V-Pred, Pony V6), **Anima DiT**, **Z-Image Turbo** e **Qwen Edit**, com presets de sampler, CFG, resolução e prefixos editáveis em `runtime/data/styles/`.
-- **Catálogo de LoRAs em 2 Níveis (`Motor/Categoria`):** scanner offline de cabeçalhos `.safetensors` (extração de metadados e trigger words locais), empilhamento de múltiplas LoRAs com pesos separados de modelo/CLIP e validação automática de compatibilidade por família de motor.
-- **Modo Air-Gap (Offline) & Firewall de Privacidade:** bloqueio de tráfego externo por padrão (`offlineMode: true`) com *allowlist* configurável de domínios e log de auditoria de rede.
-- **Bridge API Local (`127.0.0.1:18189`):** servidor REST + WebSocket local (com `authToken` opcional) para conectar projetos externos (ex.: Ren'Py, RPG Maker, Godot, Unity ou jogos/ferramentas customizadas), com fila ao vivo, resolução de slots, espelhamento local (`mirrorDir` + `studio_manifest.json`) e exportação bidirecional.
-- **Estúdio de Criação Completo:**
-  - **TXT2IMG**, **IMG2IMG** e **Inpaint** com canvas 2D integrado (pincel, borracha, desfazer e opacidade).
-  - **Diretor de Pose & Referência:** ControlNet (incluindo Union ProMax / Model Patches), IP-Adapter e Stage 2D.
-  - **Pós-processamento & Detailers:** Face/Eyes/Hands Detailer, Cross-Engine Detailer, Upscale, Recorte PNG (RMBG / BiRefNet / PyMatting), LUTs cinematográficas e Film Grain.
-  - **Leitores de Imagem VLM:** extração de prompts via workflows locais de **Florence-2**, **JoyCaption** e **WD14**.
-  - **Assistente & Tradutor de Prompts:** autocomplete de tags Danbooru, tradução PT-BR → EN com preservação de sintaxe de prompt e suporte a LLM local OpenAI-compatible (LM Studio / Ollama / KoboldCpp).
-- **Galeria Permanente & Backup `.zip`:** indexação leve em disco via protocolo local `studio-file://` (sem carregar imagens em Base64 na RAM) e exportação/restauração segura de fichas e configurações em `.zip`.
+Managing dozens of loose prompts and raw node graphs becomes painful when you need **visual consistency across characters, outfits, expressions, and scenes**.
+
+**ComfyUI Studio** uses your local ComfyUI installation as a headless rendering backend (`127.0.0.1:8188`) and puts a clean, **Canvas-First** desktop workspace on top of it — keeping every workflow, catalog, and character sheet in plain, editable JSON files outside the executable (**zero black box**).
+
+Built and tested with **12 GB VRAM (RTX 3060) / 16 GB RAM** in mind.
 
 ---
 
-## Pré-requisitos
+## Quick Start (Windows Portable)
 
-- **Node.js** (v18+ ou v20+ recomendado) e **npm**.
-- **ComfyUI** instalado e rodando localmente em `http://127.0.0.1:8188`.
-- **Configuração inicial (`runtime/config.json`):**
-  - Ao iniciar pela primeira vez (ou editando diretamente `runtime/config.json` / janela **Rede** no app), informe os caminhos locais da sua instalação do ComfyUI:
-    - `comfyUrl`: endereço do servidor ComfyUI (padrão: `"http://127.0.0.1:8188"`).
-    - `comfyLorasDir`: caminho local da pasta `models/loras` do seu ComfyUI (usado pelo scanner offline de LoRAs).
-    - `comfyOutputDir`: caminho local da pasta `output` do seu ComfyUI (usado pela galeria permanente offline).
-    - `offlineMode`: mantém o app em modo Air-Gap (`true` por padrão).
-    - `bridgeApi`: servidor local em `127.0.0.1:18189` com `authToken` opcional.
+No Node.js or terminal required.
 
----
+1. **Download** the latest portable `.zip` from **[GitHub Releases](https://github.com/Krolmork/ComfyUI-Studio/releases/latest)**.
+2. **Extract** the folder anywhere on your PC (e.g. `C:\Apps\ComfyUI-Studio`).
+3. Start your local **ComfyUI** server (default: `http://127.0.0.1:8188`).
+4. Run **`ComfyUI Studio.exe`**.
+5. Pick one of your installed checkpoints in the right-side **Engine & Model** inspector (`Ctrl+M`) and hit **Generate**.
 
-## Como Rodar em Desenvolvimento e Gerar Build Portátil
-
-1. **Instale as dependências:**
-   ```bash
-   npm install
-   ```
-
-2. **Execute em modo de desenvolvimento:**
-   ```bash
-   npm run dev
-   ```
-
-3. **Valide os tipos TypeScript (opcional):**
-   ```bash
-   npm run typecheck
-   ```
-
-4. **Compile o build de produção (Electron + Vite):**
-   ```bash
-   npm run build
-   ```
-
-5. **Gere a distribuição portátil para Windows:**
-   ```bash
-   npm run dist:portable
-   ```
+> **Windows SmartScreen Note:** Because this is a free, unsigned open-source build, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway** (or inspect and build directly from source below).
 
 ---
 
-## Estrutura Aberta (`runtime/`)
+## Core Features
 
-O **ComfyUI Studio** mantém configurações, workflows, estilos e fichas **fora do executável compilado**, dentro da pasta `runtime/`, permitindo customização e modding sem precisar recompilar o aplicativo:
+### 1. Modular Asset Library (Instead of Loose Prompts)
+* **Characters, Outfits, States/Expressions, and Scenery** are stored as independent JSON files under `runtime/data/`.
+* Swap outfits, poses, lighting, or backgrounds in seconds without rewriting prompts from scratch.
+* Built-in **Portrait Master** modular character creator, offline Danbooru tag autocomplete with co-occurrence suggestions, and one-click PT-BR → EN translation.
+
+### 2. Four Dedicated Workspaces
+* **Solo / Sprite:** Fast single-subject generation with one-click transparent PNG cutout (`RMBG-2.0`, `BiRefNet-HR`, `BEN2`).
+* **Pure Scenery:** Clean environments and backgrounds without character bleeding.
+* **2D Stage:** Visual multi-character regional composition with drag-and-drop slots and independent outfits/IP-Adapter references.
+* **IMG2IMG / Inpaint:** Mask painting canvas with zoom/pan (`50%–500%`), denoise presets, and crop-and-stitch support.
+
+### 3. Connected Projects Hub (Game Dev & External Apps)
+Keep game assets cleanly isolated from your free sandbox with **Split Ownership** (your project owns logic/tags; the Studio owns art direction, LoRAs, face references, and approved variants):
+* **Outfit × State Matrix:** Generate, compare, discard, approve (**★ Official**), and derive new expressions/states via **IMG2IMG** or **Qwen Edit** while preserving pose and identity.
+* **Plug-and-Play `folder_sync`:** Point to your game folder and auto-detect **Ren'Py, RPG Maker MZ/MV, Godot, or Unity** — approved assets export directly to your engine's folders and naming patterns.
+* **Studio Bridge API (`127.0.0.1:18189` REST + WebSocket):** Real-time two-way sync with custom apps and engines, plus a `0ms` local disk mirror (`studio_manifest.json`) so your game runs even when ComfyUI Studio is closed.
+* **Round-Trip Editing:** Open any project slot in the full Studio (with Inpaint, ControlNet, or 2D Stage) and send the approved result straight back to your project.
+
+### 4. Multi-Engine & Modder-Friendly Pipeline
+* **6 Supported Architectures:** Illustrious, Pony V6, NoobAI V-Pred, Anima DiT, Z-Image Turbo, and Qwen Edit (GGUF).
+* **Interactive Pipeline Ribbon & `Ctrl+K` Command Palette:** Toggle stages directly (Base → LoRAs → Refs → Detailers → Upscale → RMBG → LUT/Color → Raw Override) with a heuristic 12 GB VRAM load indicator and one-click `/free` VRAM cleanup.
+* **2-Level LoRA Library:** Auto-discovers installed LoRAs (`Engine/Category/`), supports negative weights (`-1.0` to `+1.5`), one-click trigger words, and non-blocking compatibility warnings.
+* **Post-Processing & Precision Control:** 24 Detailers + SAM (`b`/`l`/`h`), sprite-safe IP-Adapter, ControlNet Multi-Engine, HiRes Upscale, 17 `.cube` LUTs, and Film Grain.
+
+---
+
+## Requirements & Optional ComfyUI Custom Nodes
+
+**Core image generation works out-of-the-box on a standard ComfyUI installation** (no custom nodes required for native SDXL / Illustrious / Pony / NoobAI / Anima / Z-Image base workflows).
+
+Advanced pipeline stages are modular and only require their respective ComfyUI packages when enabled:
+
+| Feature / Stage | Required ComfyUI Custom Node(s) | Notes |
+| :--- | :--- | :--- |
+| **Base Generation (SDXL / Illustrious / Pony / NoobAI / Anima / Z-Image)** | *None (Native ComfyUI)* | Just select any installed checkpoint/UNET in the inspector. |
+| **Qwen Edit (GGUF)** | `ComfyUI-GGUF` | Requires Qwen Edit GGUF + `Qwen2.5-VL-7B` + `mmproj` in `models/text_encoders/`. |
+| **Transparent Sprite Cutout (RMBG)** | `ComfyUI-RMBG` or `ComfyUI_LayerStyle` | Supports `RMBG-2.0`, `BiRefNet-HR`, `BEN2` with `unload_model: true` for 12 GB VRAM. |
+| **Detailers & SAM (`b`/`l`/`h`)** | `ComfyUI-Impact-Pack` + `ComfyUI-Impact-Subpack` | Face, eye, hand, and custom detector passes. |
+| **IP-Adapter (Face & Style Ref)** | `ComfyUI_IPAdapter_plus` | Includes `Sprite Safe` and `FaceDetailer Only` modes. |
+| **ControlNet & Preprocessors** | `comfyui_controlnet_aux` + `ComfyUI-Advanced-ControlNet` | Multi-engine ControlNet and Union support. |
+| **Inpaint Crop & Stitch** | `comfyui-inpaint-cropandstitch` | High-precision masked inpainting. |
+| **HiRes Upscale** | `ComfyUI_UltimateSDUpscale` | Tiled upscaling for 12 GB VRAM cards. |
+| **17 `.cube` LUTs & Film Grain** | `comfyui-post-processing-nodes` | Color grading and film finish. |
+| **Image Reader (Auto-Tagger)** | `comfyui-wd14-tagger`, `comfyui-florence2`, or `ComfyUI-JoyCaption` | Optional — extracts tags/captions from reference images. |
+
+All optional nodes can be installed in one click through **ComfyUI-Manager**.
+
+---
+
+## Open Architecture & Modding
+
+Everything lives in plain text inside the open `runtime/` folder next to `ComfyUI Studio.exe`:
 
 ```text
-runtime/
-├── config.json              # URL do ComfyUI, modo Air-Gap, caminhos locais e Bridge API
-├── LEIA-ME_MODDING.md       # Guia detalhado para customização de workflows e JSONs
-├── workflows/               # Workflows ComfyUI (*.json) e mapas de injeção (*.map.json)
-└── data/
-    ├── styles/              # Perfis de estilo e motores (SDXL, Illustrious, Pony, Anima, Z-Image, Qwen)
-    ├── characters/          # Fichas de personagens (JSON)
-    ├── outfits/             # Fichas de roupas (JSON)
-    ├── scenes/              # Fichas de cenários (JSON)
-    ├── dictionary/          # Dicionários de tags, poses e catálogos auxiliares
-    ├── projects/            # Projetos conectados localmente (ignorado no Git)
-    ├── refs/                # Imagens de referência locais (ignorado no Git)
-    ├── history/             # Índice da galeria local (ignorado no Git)
-    ├── cache/               # Índices de cache locais (ignorado no Git)
-    └── backups/             # Snapshots de segurança locais (ignorado no Git)
-```
-
----
-
-## Licença
-
-Copyright (C) 2026 Lopes22
-
-Este projeto é software livre licenciado sob a **GNU Affero General Public License v3.0 (AGPL-3.0)**.
-Consulte o arquivo [LICENSE](./LICENSE) para o texto completo.
-
-- Você pode usar, estudar, modificar e compartilhar o código livremente.
-- Qualquer modificação redistribuída (incluindo executáveis compilados ou versões executadas em servidor/rede) **deve** manter a mesma licença **AGPL-3.0** e disponibilizar o código-fonte completo.
+ComfyUI-Studio/
+├── ComfyUI Studio.exe          # Portable desktop app (Electron)
+└── runtime/                    # 100% open & editable without recompiling
+    ├── config.json             # ComfyUI URL, Bridge API port, Air-Gap / Whitelist
+    ├── LEIA-ME_MODDING.md      # Modding & workflow mapping guide
+    ├── workflows/              # ComfyUI API workflows (*.json) + node maps (*.map.json)
+    └── data/                   # Styles, Characters, Outfits, Scenery, LoRAs, Projects

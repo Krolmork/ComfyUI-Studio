@@ -12,8 +12,8 @@ import {
   StyleProfile,
   suggestOutfitCategory
 } from "../../../shared/types";
-import { TOOLTIPS_PT_BR } from "../../data/tooltipsPtBr";
 import { StudioTooltip } from "../common/StudioTooltip";
+import { useI18n } from "../../i18n";
 
 interface LibraryManagerViewProps {
   library: LibraryData | null;
@@ -44,6 +44,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
   onNotify,
   onError
 }) => {
+  const { lang, bi } = useI18n();
   const [scope, setScope] = useState<LibraryScope>("studio");
   const [studioTab, setStudioTab] = useState<StudioSubTab>("characters");
   const [projectTab, setProjectTab] = useState<ProjectSubTab>("characters");
@@ -207,15 +208,20 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
 
   const renderEmptyState = (title: string, description: string, actionLabel?: string, onAction?: () => void) => (
     <div className="lib-empty-state">
-      <strong>{q ? "Nenhum item encontrado para este filtro" : title}</strong>
+      <strong>
+        {q ? bi("No items found for this filter", "Nenhum item encontrado para este filtro") : title}
+      </strong>
       <p>
         {q
-          ? `Nenhum resultado corresponde a "${search.trim()}". Tente outro termo ou limpe a busca.`
+          ? bi(
+              `No results match "${search.trim()}". Try another term or clear the search.`,
+              `Nenhum resultado corresponde a "${search.trim()}". Tente outro termo ou limpe a busca.`
+            )
           : description}
       </p>
       {q ? (
         <button type="button" className="btn-secondary small" onClick={() => setSearch("")}>
-          Limpar filtro
+          {bi("Clear filter", "Limpar filtro")}
         </button>
       ) : (
         actionLabel &&
@@ -343,7 +349,12 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
       const nextLib = await window.studioAPI.saveEntity(quickEdit.category, updated);
       onLibraryUpdated(nextLib);
       setQuickEdit(null);
-      onNotify(`"${updated.name}" atualizado no Estúdio Livre!`);
+      onNotify(
+        bi(
+          `"${updated.name}" updated in Free Studio!`,
+          `"${updated.name}" atualizado no Estúdio Livre!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     }
@@ -356,11 +367,16 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
     try {
       const res = await window.studioAPI.duplicateEntity(category, id);
       if (!res.ok) {
-        onError(res.error || "Falha ao duplicar item.");
+        onError(res.error || bi("Failed to duplicate item.", "Falha ao duplicar item."));
         return;
       }
       if (res.library) onLibraryUpdated(res.library);
-      onNotify(`Cópia "${res.item?.name ?? id}" criada!`);
+      onNotify(
+        bi(
+          `Copy "${res.item?.name ?? id}" created!`,
+          `Cópia "${res.item?.name ?? id}" criada!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     }
@@ -373,7 +389,12 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
     tags?: string[]
   ) => {
     if (projects.length === 0) {
-      onError("Crie ou conecte um projeto na aba Projetos antes de exportar.");
+      onError(
+        bi(
+          "Create or connect a project in the Projects tab before exporting.",
+          "Crie ou conecte um projeto na aba Projetos antes de exportar."
+        )
+      );
       return;
     }
     setExportTargetProjId(selectedProjectId || projects[0].id);
@@ -406,8 +427,14 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
       setExportModal(null);
       onNotify(
         exportQueueExternal
-          ? `"${exportModal.entityName}" exportado para o Projeto e enfileirado para o App Externo!`
-          : `"${exportModal.entityName}" exportado para o Projeto!`
+          ? bi(
+              `"${exportModal.entityName}" exported to Project and queued for External App!`,
+              `"${exportModal.entityName}" exportado para o Projeto e enfileirado para o App Externo!`
+            )
+          : bi(
+              `"${exportModal.entityName}" exported to Project!`,
+              `"${exportModal.entityName}" exportado para o Projeto!`
+            )
       );
     } catch (err: any) {
       onError(err?.message ?? String(err));
@@ -426,9 +453,14 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
       );
       await loadProjectData(selectedProjectId);
       onNotify(
-        `Faxina concluída: ${res.removedFilesCount} arquivo(s) removido(s) (${formatBytes(
-          res.freedBytes
-        )} liberados). ${res.keptOfficialCount} ★ Oficial(is) preservada(s)!`
+        bi(
+          `Cleanup finished: ${res.removedFilesCount} file(s) removed (${formatBytes(
+            res.freedBytes
+          )} freed). ${res.keptOfficialCount} ★ Official(s) preserved!`,
+          `Faxina concluída: ${res.removedFilesCount} arquivo(s) removido(s) (${formatBytes(
+            res.freedBytes
+          )} liberados). ${res.keptOfficialCount} ★ Oficial(is) preservada(s)!`
+        )
       );
     } catch (err: any) {
       onError(err?.message ?? String(err));
@@ -455,20 +487,20 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
       {/* === TOPBAR DA BIBLIOTECA === */}
       <div className="proj-topbar">
         <div className="proj-topbar-left">
-          <div className="mode-segmented" role="tablist" aria-label="Escopo da Biblioteca">
+          <div className="mode-segmented" role="tablist" aria-label={bi("Library Scope", "Escopo da Biblioteca")}>
             <button
               type="button"
               className={`mode-seg-btn ${scope === "studio" ? "active" : ""}`}
               onClick={() => setScope("studio")}
             >
-              Estúdio Livre
+              {bi("Free Studio", "Estúdio Livre")}
             </button>
             <button
               type="button"
               className={`mode-seg-btn ${scope === "project" ? "active" : ""}`}
               onClick={() => setScope("project")}
             >
-              Projeto Conectado
+              {bi("Connected Project", "Projeto Conectado")}
             </button>
           </div>
 
@@ -480,7 +512,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
               disabled={projects.length === 0}
             >
               {projects.length === 0 ? (
-                <option value="">Nenhum projeto</option>
+                <option value="">{bi("No projects", "Nenhum projeto")}</option>
               ) : (
                 projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -497,7 +529,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filtrar por nome, ID ou tag..."
+            placeholder={bi("Filter by name, ID, or tag...", "Filtrar por nome, ID ou tag...")}
             style={{ width: 240 }}
           />
           <button
@@ -508,7 +540,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
               void loadProjects();
               if (selectedProjectId) void loadProjectData(selectedProjectId);
             }}
-            title="Recarregar biblioteca"
+            title={bi("Reload library", "Recarregar biblioteca")}
           >
             ↻
           </button>
@@ -523,35 +555,35 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
             className={`proj-subtab ${studioTab === "characters" ? "active" : ""}`}
             onClick={() => setStudioTab("characters")}
           >
-            Personagens <span className="tab-badge">{library?.characters.length ?? 0}</span>
+            {bi("Characters", "Personagens")} <span className="tab-badge">{library?.characters.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${studioTab === "outfits" ? "active" : ""}`}
             onClick={() => setStudioTab("outfits")}
           >
-            Roupas <span className="tab-badge">{library?.outfits.length ?? 0}</span>
+            {bi("Outfits", "Roupas")} <span className="tab-badge">{library?.outfits.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${studioTab === "scenes" ? "active" : ""}`}
             onClick={() => setStudioTab("scenes")}
           >
-            Cenários <span className="tab-badge">{library?.scenes.length ?? 0}</span>
+            {bi("Scenes", "Cenários")} <span className="tab-badge">{library?.scenes.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${studioTab === "styles" ? "active" : ""}`}
             onClick={() => setStudioTab("styles")}
           >
-            Estilos <span className="tab-badge">{library?.styles.length ?? 0}</span>
+            {bi("Styles", "Estilos")} <span className="tab-badge">{library?.styles.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${studioTab === "refs" ? "active" : ""}`}
             onClick={() => setStudioTab("refs")}
           >
-            Referências Faciais <span className="tab-badge">{faceRefs.length}</span>
+            {bi("Face References", "Referências Faciais")} <span className="tab-badge">{faceRefs.length}</span>
           </button>
         </div>
       ) : (
@@ -561,42 +593,43 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
             className={`proj-subtab ${projectTab === "characters" ? "active" : ""}`}
             onClick={() => setProjectTab("characters")}
           >
-            Personagens <span className="tab-badge">{catalog?.characters.length ?? 0}</span>
+            {bi("Characters", "Personagens")} <span className="tab-badge">{catalog?.characters.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${projectTab === "outfits" ? "active" : ""}`}
             onClick={() => setProjectTab("outfits")}
           >
-            Roupas <span className="tab-badge">{catalog?.outfitsCatalog.length ?? 0}</span>
+            {bi("Outfits", "Roupas")} <span className="tab-badge">{catalog?.outfitsCatalog.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${projectTab === "states" ? "active" : ""}`}
             onClick={() => setProjectTab("states")}
           >
-            Estados
+            {bi("States", "Estados")}
           </button>
           <button
             type="button"
             className={`proj-subtab ${projectTab === "scenes" ? "active" : ""}`}
             onClick={() => setProjectTab("scenes")}
           >
-            Cenários & Estações <span className="tab-badge">{catalog?.scenes.length ?? 0}</span>
+            {bi("Scenes & Stations", "Cenários & Estações")} <span className="tab-badge">{catalog?.scenes.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${projectTab === "story_scenes" ? "active" : ""}`}
             onClick={() => setProjectTab("story_scenes")}
           >
-            Cenas / Interações <span className="tab-badge">{catalog?.storyScenes.length ?? 0}</span>
+            {bi("Story Scenes / Interactions", "Cenas / Interações")}{" "}
+            <span className="tab-badge">{catalog?.storyScenes.length ?? 0}</span>
           </button>
           <button
             type="button"
             className={`proj-subtab ${projectTab === "exports_cleanup" ? "active" : ""}`}
             onClick={() => setProjectTab("exports_cleanup")}
           >
-            Exportações & Faxina
+            {bi("Exports & Cleanup", "Exportações & Faxina")}
             {catalog && catalog.pendingExportsCount > 0 && (
               <span className="tab-badge warn">{catalog.pendingExportsCount}</span>
             )}
@@ -617,8 +650,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhum personagem salvo no Estúdio Livre",
-              "Crie personagens pelo Portrait Master, Buscador ou Leitor de Imagens na aba Estúdio."
+              bi("No characters saved in Free Studio", "Nenhum personagem salvo no Estúdio Livre"),
+              bi(
+                "Create characters via Portrait Master, Search, or Image Reader in the Studio tab.",
+                "Crie personagens pelo Portrait Master, Buscador ou Leitor de Imagens na aba Estúdio."
+              )
             );
           }
           return (
@@ -645,58 +681,86 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                     </div>
                     <div className="lib-card-tags">
                       {[ch.hair?.tags, ch.face?.tags, ch.body?.tags].filter(Boolean).join(", ") || (
-                        <em>Sem tags</em>
+                        <em>{bi("No tags", "Sem tags")}</em>
                       )}
                     </div>
                     <div className="lib-card-meta">
-                      LoRAs: {ch.loras?.length ?? 0} · Rosto Ref: {ch.faceRefImage ? "Sim" : "Não"}
+                      LoRAs: {ch.loras?.length ?? 0} · {bi("Face Ref:", "Rosto Ref:")}{" "}
+                      {ch.faceRefImage ? bi("Yes", "Sim") : bi("No", "Não")}
                     </div>
                     <div className="lib-card-actions">
                       <div className="lib-card-actions-main">
-                        <StudioTooltip title="Editar ficha" text="Abre edição rápida de nome e tags do personagem.">
+                        <StudioTooltip
+                          title={bi("Edit profile", "Editar ficha")}
+                          text={bi(
+                            "Opens quick edit for the character's name and tags.",
+                            "Abre edição rápida de nome e tags do personagem."
+                          )}
+                        >
                           <button
                             type="button"
                             className="small btn-secondary"
                             onClick={() => openStudioQuickEdit("characters", ch)}
                           >
-                            Editar
+                            {bi("Edit", "Editar")}
                           </button>
                         </StudioTooltip>
-                        <StudioTooltip title="Exportar para Projeto" text="Envia este personagem para um Projeto Conectado e opcionalmente para o App Externo.">
+                        <StudioTooltip
+                          title={bi("Export to Project", "Exportar para Projeto")}
+                          text={bi(
+                            "Sends this character to a Connected Project and optionally to the External App.",
+                            "Envia este personagem para um Projeto Conectado e opcionalmente para o App Externo."
+                          )}
+                        >
                           <button
                             type="button"
                             className="small btn-ghost"
                             onClick={() => openExportToProjectModal("character", ch.id, ch.name)}
                           >
-                            Exportar
+                            {bi("Export", "Exportar")}
                           </button>
                         </StudioTooltip>
                       </div>
                       <div className="lib-card-actions-icons">
-                        <StudioTooltip title="Duplicar personagem" text="Cria uma cópia independente em runtime/data/characters/.">
+                        <StudioTooltip
+                          title={bi("Duplicate character", "Duplicar personagem")}
+                          text={bi(
+                            "Creates an independent copy in runtime/data/characters/.",
+                            "Cria uma cópia independente em runtime/data/characters/."
+                          )}
+                        >
                           <button
                             type="button"
                             className="btn-icon"
-                            aria-label={`Duplicar ${ch.name}`}
+                            aria-label={bi(`Duplicate ${ch.name}`, `Duplicar ${ch.name}`)}
                             onClick={() => void handleDuplicateStudio("characters", ch.id)}
                           >
                             ⧉
                           </button>
                         </StudioTooltip>
-                        <StudioTooltip title="Apagar personagem" text="Remove o arquivo JSON deste personagem do Estúdio Livre.">
+                        <StudioTooltip
+                          title={bi("Delete character", "Apagar personagem")}
+                          text={bi(
+                            "Removes this character's JSON file from Free Studio.",
+                            "Remove o arquivo JSON deste personagem do Estúdio Livre."
+                          )}
+                        >
                           <button
                             type="button"
                             className="btn-icon btn-icon-danger"
-                            aria-label={`Apagar ${ch.name}`}
+                            aria-label={bi(`Delete ${ch.name}`, `Apagar ${ch.name}`)}
                             onClick={() =>
                               setConfirmDelete({
-                                title: `Apagar personagem "${ch.name}"?`,
-                                description: `Removerá o arquivo runtime/data/characters/${ch.id}.json do Estúdio Livre.`,
+                                title: bi(`Delete character "${ch.name}"?`, `Apagar personagem "${ch.name}"?`),
+                                description: bi(
+                                  `This will remove runtime/data/characters/${ch.id}.json from Free Studio.`,
+                                  `Removerá o arquivo runtime/data/characters/${ch.id}.json do Estúdio Livre.`
+                                ),
                                 onConfirm: async () => {
                                   const res = await window.studioAPI.deleteEntity("characters", ch.id);
-                                  if (!res.ok) throw new Error(res.error || "Erro ao apagar.");
+                                  if (!res.ok) throw new Error(res.error || bi("Failed to delete.", "Erro ao apagar."));
                                   if (res.library) onLibraryUpdated(res.library);
-                                  onNotify(`Personagem "${ch.name}" apagado.`);
+                                  onNotify(bi(`Character "${ch.name}" deleted.`, `Personagem "${ch.name}" apagado.`));
                                 }
                               })
                             }
@@ -723,8 +787,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhuma roupa cadastrada no Estúdio Livre",
-              "Salve roupas independentes na aba Estúdio ou promova roupas de um Projeto Conectado."
+              bi("No outfits registered in Free Studio", "Nenhuma roupa cadastrada no Estúdio Livre"),
+              bi(
+                "Save standalone outfits in the Studio tab or promote outfits from a Connected Project.",
+                "Salve roupas independentes na aba Estúdio ou promova roupas de um Projeto Conectado."
+              )
             );
           }
           return (
@@ -741,20 +808,32 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                       <span className="lib-card-id" title={o.id}>{o.id}</span>
                     </div>
                   </div>
-                  <div className="lib-card-tags">{o.tags || <em>Sem tags</em>}</div>
+                  <div className="lib-card-tags">{o.tags || <em>{bi("No tags", "Sem tags")}</em>}</div>
                   <div className="lib-card-meta">LoRAs: {o.loras?.length ?? 0}</div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
-                      <StudioTooltip title="Editar roupa" text="Edita nome e tags desta roupa no Estúdio Livre.">
+                      <StudioTooltip
+                        title={bi("Edit outfit", "Editar roupa")}
+                        text={bi(
+                          "Edits the name and tags of this outfit in Free Studio.",
+                          "Edita nome e tags desta roupa no Estúdio Livre."
+                        )}
+                      >
                         <button
                           type="button"
                           className="small btn-secondary"
                           onClick={() => openStudioQuickEdit("outfits", o)}
                         >
-                          Editar
+                          {bi("Edit", "Editar")}
                         </button>
                       </StudioTooltip>
-                      <StudioTooltip title="Exportar para Projeto" text="Envia esta roupa para o catálogo de um Projeto Conectado.">
+                      <StudioTooltip
+                        title={bi("Export to Project", "Exportar para Projeto")}
+                        text={bi(
+                          "Sends this outfit to a Connected Project's catalog.",
+                          "Envia esta roupa para o catálogo de um Projeto Conectado."
+                        )}
+                      >
                         <button
                           type="button"
                           className="small btn-ghost"
@@ -770,35 +849,47 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                             )
                           }
                         >
-                          Exportar
+                          {bi("Export", "Exportar")}
                         </button>
                       </StudioTooltip>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Duplicar roupa" text="Cria uma cópia em runtime/data/outfits/.">
+                      <StudioTooltip
+                        title={bi("Duplicate outfit", "Duplicar roupa")}
+                        text={bi("Creates a copy in runtime/data/outfits/.", "Cria uma cópia em runtime/data/outfits/.")}
+                      >
                         <button
                           type="button"
                           className="btn-icon"
-                          aria-label={`Duplicar ${o.name}`}
+                          aria-label={bi(`Duplicate ${o.name}`, `Duplicar ${o.name}`)}
                           onClick={() => void handleDuplicateStudio("outfits", o.id)}
                         >
                           ⧉
                         </button>
                       </StudioTooltip>
-                      <StudioTooltip title="Apagar roupa" text="Remove o arquivo JSON desta roupa do Estúdio Livre.">
+                      <StudioTooltip
+                        title={bi("Delete outfit", "Apagar roupa")}
+                        text={bi(
+                          "Removes this outfit's JSON file from Free Studio.",
+                          "Remove o arquivo JSON desta roupa do Estúdio Livre."
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar ${o.name}`}
+                          aria-label={bi(`Delete ${o.name}`, `Apagar ${o.name}`)}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar roupa "${o.name}"?`,
-                              description: `Removerá runtime/data/outfits/${o.id}.json do Estúdio Livre.`,
+                              title: bi(`Delete outfit "${o.name}"?`, `Apagar roupa "${o.name}"?`),
+                              description: bi(
+                                `This will remove runtime/data/outfits/${o.id}.json from Free Studio.`,
+                                `Removerá runtime/data/outfits/${o.id}.json do Estúdio Livre.`
+                              ),
                               onConfirm: async () => {
                                 const res = await window.studioAPI.deleteEntity("outfits", o.id);
-                                if (!res.ok) throw new Error(res.error || "Erro ao apagar.");
+                                if (!res.ok) throw new Error(res.error || bi("Failed to delete.", "Erro ao apagar."));
                                 if (res.library) onLibraryUpdated(res.library);
-                                onNotify(`Roupa "${o.name}" apagada.`);
+                                onNotify(bi(`Outfit "${o.name}" deleted.`, `Roupa "${o.name}" apagada.`));
                               }
                             })
                           }
@@ -824,8 +915,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhum cenário cadastrado no Estúdio Livre",
-              "Crie cenários e ambientes na aba Estúdio para reutilizá-los em qualquer geração."
+              bi("No scenes registered in Free Studio", "Nenhum cenário cadastrado no Estúdio Livre"),
+              bi(
+                "Create scenes and environments in the Studio tab to reuse them in any generation.",
+                "Crie cenários e ambientes na aba Estúdio para reutilizá-los em qualquer geração."
+              )
             );
           }
           return (
@@ -842,53 +936,74 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                       <span className="lib-card-id" title={sc.id}>{sc.id}</span>
                     </div>
                   </div>
-                  <div className="lib-card-tags">{sc.tags || <em>Sem tags</em>}</div>
+                  <div className="lib-card-tags">{sc.tags || <em>{bi("No tags", "Sem tags")}</em>}</div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
-                      <StudioTooltip title="Editar cenário" text="Edita nome e tags deste cenário.">
+                      <StudioTooltip
+                        title={bi("Edit scene", "Editar cenário")}
+                        text={bi("Edits the name and tags of this scene.", "Edita nome e tags deste cenário.")}
+                      >
                         <button
                           type="button"
                           className="small btn-secondary"
                           onClick={() => openStudioQuickEdit("scenes", sc)}
                         >
-                          Editar
+                          {bi("Edit", "Editar")}
                         </button>
                       </StudioTooltip>
-                      <StudioTooltip title="Exportar para Projeto" text="Envia este cenário para um Projeto Conectado.">
+                      <StudioTooltip
+                        title={bi("Export to Project", "Exportar para Projeto")}
+                        text={bi(
+                          "Sends this scene to a Connected Project.",
+                          "Envia este cenário para um Projeto Conectado."
+                        )}
+                      >
                         <button
                           type="button"
                           className="small btn-ghost"
                           onClick={() => openExportToProjectModal("scene", sc.id, sc.name)}
                         >
-                          Exportar
+                          {bi("Export", "Exportar")}
                         </button>
                       </StudioTooltip>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Duplicar cenário" text="Cria uma cópia em runtime/data/scenes/.">
+                      <StudioTooltip
+                        title={bi("Duplicate scene", "Duplicar cenário")}
+                        text={bi("Creates a copy in runtime/data/scenes/.", "Cria uma cópia em runtime/data/scenes/.")}
+                      >
                         <button
                           type="button"
                           className="btn-icon"
-                          aria-label={`Duplicar ${sc.name}`}
+                          aria-label={bi(`Duplicate ${sc.name}`, `Duplicar ${sc.name}`)}
                           onClick={() => void handleDuplicateStudio("scenes", sc.id)}
                         >
                           ⧉
                         </button>
                       </StudioTooltip>
-                      <StudioTooltip title="Apagar cenário" text="Remove o arquivo JSON deste cenário do Estúdio Livre.">
+                      <StudioTooltip
+                        title={bi("Delete scene", "Apagar cenário")}
+                        text={bi(
+                          "Removes this scene's JSON file from Free Studio.",
+                          "Remove o arquivo JSON deste cenário do Estúdio Livre."
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar ${sc.name}`}
+                          aria-label={bi(`Delete ${sc.name}`, `Apagar ${sc.name}`)}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar cenário "${sc.name}"?`,
-                              description: `Removerá runtime/data/scenes/${sc.id}.json do Estúdio Livre.`,
+                              title: bi(`Delete scene "${sc.name}"?`, `Apagar cenário "${sc.name}"?`),
+                              description: bi(
+                                `This will remove runtime/data/scenes/${sc.id}.json from Free Studio.`,
+                                `Removerá runtime/data/scenes/${sc.id}.json do Estúdio Livre.`
+                              ),
                               onConfirm: async () => {
                                 const res = await window.studioAPI.deleteEntity("scenes", sc.id);
-                                if (!res.ok) throw new Error(res.error || "Erro ao apagar.");
+                                if (!res.ok) throw new Error(res.error || bi("Failed to delete.", "Erro ao apagar."));
                                 if (res.library) onLibraryUpdated(res.library);
-                                onNotify(`Cenário "${sc.name}" apagado.`);
+                                onNotify(bi(`Scene "${sc.name}" deleted.`, `Cenário "${sc.name}" apagado.`));
                               }
                             })
                           }
@@ -914,8 +1029,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhum estilo encontrado",
-              "Os perfis de estilo ficam em runtime/data/styles/."
+              bi("No styles found", "Nenhum estilo encontrado"),
+              bi(
+                "Style profiles are stored in runtime/data/styles/.",
+                "Os perfis de estilo ficam em runtime/data/styles/."
+              )
             );
           }
           return (
@@ -932,48 +1050,71 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                       <span className="lib-card-id" title={st.id}>{st.id}</span>
                     </div>
                   </div>
-                  <div className="lib-card-tags">{st.positivePrefix || <em>Sem prefixo</em>}</div>
+                  <div className="lib-card-tags">
+                    {st.positivePrefix || <em>{bi("No prefix", "Sem prefixo")}</em>}
+                  </div>
                   <div className="lib-card-meta">
                     {st.defaults.steps}st · CFG {st.defaults.cfg} · LoRAs: {st.loras?.length ?? 0}
                   </div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
-                      <StudioTooltip title="Editar estilo" text="Edita nome e prefixos positivo/negativo deste estilo.">
+                      <StudioTooltip
+                        title={bi("Edit style", "Editar estilo")}
+                        text={bi(
+                          "Edits the name and positive/negative prefixes of this style.",
+                          "Edita nome e prefixos positivo/negativo deste estilo."
+                        )}
+                      >
                         <button
                           type="button"
                           className="small btn-secondary"
                           onClick={() => openStudioQuickEdit("styles", st)}
                         >
-                          Editar
+                          {bi("Edit", "Editar")}
                         </button>
                       </StudioTooltip>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Duplicar estilo" text="Cria uma cópia editável em runtime/data/styles/.">
+                      <StudioTooltip
+                        title={bi("Duplicate style", "Duplicar estilo")}
+                        text={bi(
+                          "Creates an editable copy in runtime/data/styles/.",
+                          "Cria uma cópia editável em runtime/data/styles/."
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon"
-                          aria-label={`Duplicar ${st.name}`}
+                          aria-label={bi(`Duplicate ${st.name}`, `Duplicar ${st.name}`)}
                           onClick={() => void handleDuplicateStudio("styles", st.id)}
                         >
                           ⧉
                         </button>
                       </StudioTooltip>
-                      <StudioTooltip title="Apagar estilo" text="Remove este perfil de estilo (ao menos 1 deve permanecer).">
+                      <StudioTooltip
+                        title={bi("Delete style", "Apagar estilo")}
+                        text={bi(
+                          "Removes this style profile (at least 1 must remain).",
+                          "Remove este perfil de estilo (ao menos 1 deve permanecer)."
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar ${st.name}`}
+                          aria-label={bi(`Delete ${st.name}`, `Apagar ${st.name}`)}
                           disabled={(library?.styles.length ?? 0) <= 1}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar estilo "${st.name}"?`,
-                              description: `Removerá runtime/data/styles/${st.id}.json.`,
+                              title: bi(`Delete style "${st.name}"?`, `Apagar estilo "${st.name}"?`),
+                              description: bi(
+                                `This will remove runtime/data/styles/${st.id}.json.`,
+                                `Removerá runtime/data/styles/${st.id}.json.`
+                              ),
                               onConfirm: async () => {
                                 const res = await window.studioAPI.deleteEntity("styles", st.id);
-                                if (!res.ok) throw new Error(res.error || "Erro ao apagar.");
+                                if (!res.ok) throw new Error(res.error || bi("Failed to delete.", "Erro ao apagar."));
                                 if (res.library) onLibraryUpdated(res.library);
-                                onNotify(`Estilo "${st.name}" apagado.`);
+                                onNotify(bi(`Style "${st.name}" deleted.`, `Estilo "${st.name}" apagado.`));
                               }
                             })
                           }
@@ -993,8 +1134,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           const items = faceRefs.filter((r) => !q || r.fileName.toLowerCase().includes(q));
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhuma referência facial salva",
-              "Adicione fotos de rosto mestre em um personagem ou na aba Refs para vê-las listadas aqui."
+              bi("No face references saved", "Nenhuma referência facial salva"),
+              bi(
+                "Add master face photos to a character or in the Refs tab to see them listed here.",
+                "Adicione fotos de rosto mestre em um personagem ou na aba Refs para vê-las listadas aqui."
+              )
             );
           }
           return (
@@ -1019,34 +1163,56 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   </div>
                   <div className="lib-card-tags">
                     {ref.referencedByCharacters.length > 0
-                      ? `Usado por: ${ref.referencedByCharacters.map((c) => c.name).join(", ")}`
-                      : "Não referenciado por nenhuma ficha"}
+                      ? bi(
+                          `Used by: ${ref.referencedByCharacters.map((c) => c.name).join(", ")}`,
+                          `Usado por: ${ref.referencedByCharacters.map((c) => c.name).join(", ")}`
+                        )
+                      : bi("Not referenced by any profile", "Não referenciado por nenhuma ficha")}
                   </div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
                       <span className="lib-card-meta">runtime/data/refs/</span>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Apagar arquivo de referência" text="Remove permanentemente esta imagem de runtime/data/refs/.">
+                      <StudioTooltip
+                        title={bi("Delete reference file", "Apagar arquivo de referência")}
+                        text={bi(
+                          "Permanently removes this image from runtime/data/refs/.",
+                          "Remove permanentemente esta imagem de runtime/data/refs/."
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar ${ref.fileName}`}
+                          aria-label={bi(`Delete ${ref.fileName}`, `Apagar ${ref.fileName}`)}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar referência "${ref.fileName}"?`,
-                              description: `Removerá runtime/data/refs/${ref.fileName}.`,
+                              title: bi(`Delete reference "${ref.fileName}"?`, `Apagar referência "${ref.fileName}"?`),
+                              description: bi(
+                                `This will remove runtime/data/refs/${ref.fileName}.`,
+                                `Removerá runtime/data/refs/${ref.fileName}.`
+                              ),
                               warning:
                                 ref.referencedByCharacters.length > 0
-                                  ? `Atenção: referenciado por ${ref.referencedByCharacters
-                                      .map((c) => c.name)
-                                      .join(", ")}.`
+                                  ? bi(
+                                      `Warning: referenced by ${ref.referencedByCharacters
+                                        .map((c) => c.name)
+                                        .join(", ")}.`,
+                                      `Atenção: referenciado por ${ref.referencedByCharacters
+                                        .map((c) => c.name)
+                                        .join(", ")}.`
+                                    )
                                   : undefined,
                               onConfirm: async () => {
                                 const res = await window.studioAPI.deleteFaceRef(ref.fileName);
-                                if (!res.ok) throw new Error(res.error || "Erro ao apagar referência.");
+                                if (!res.ok)
+                                  throw new Error(
+                                    res.error || bi("Failed to delete reference.", "Erro ao apagar referência.")
+                                  );
                                 await loadFaceRefs();
-                                onNotify(`Referência "${ref.fileName}" apagada.`);
+                                onNotify(
+                                  bi(`Reference "${ref.fileName}" deleted.`, `Referência "${ref.fileName}" apagada.`)
+                                );
                               }
                             })
                           }
@@ -1065,8 +1231,13 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
         {/* ======================== ESCOPO: PROJETO CONECTADO ======================== */}
         {scope === "project" && !catalog && (
           <div className="lib-empty-state">
-            <strong>Nenhum projeto conectado selecionado</strong>
-            <p>Crie ou conecte um projeto na aba Projetos para gerenciar suas entidades, exportações e faxina.</p>
+            <strong>{bi("No connected project selected", "Nenhum projeto conectado selecionado")}</strong>
+            <p>
+              {bi(
+                "Create or connect a project in the Projects tab to manage its entities, exports, and cleanup.",
+                "Crie ou conecte um projeto na aba Projetos para gerenciar suas entidades, exportações e faxina."
+              )}
+            </p>
           </div>
         )}
 
@@ -1079,8 +1250,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhum personagem neste projeto",
-              "Sincronize o projeto via Bridge ou exporte personagens do Estúdio Livre."
+              bi("No characters in this project", "Nenhum personagem neste projeto"),
+              bi(
+                "Sync the project via Bridge or export characters from Free Studio.",
+                "Sincronize o projeto via Bridge ou exporte personagens do Estúdio Livre."
+              )
             );
           }
           return (
@@ -1101,16 +1275,24 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   </div>
                   <div className="lib-card-tags">
                     {[...ch.appState.identityTags, ...ch.appState.faceTags].join(", ") || (
-                      <em>Sem tags</em>
+                      <em>{bi("No tags", "Sem tags")}</em>
                     )}
                   </div>
                   <div className="lib-card-meta">
-                    {ch.appState.outfits.length} roupa(s) · {ch.appState.states.length} estado(s) ·{" "}
-                    {Object.keys(ch.slots).length} slot(s)
+                    {bi(
+                      `${ch.appState.outfits.length} outfit(s) · ${ch.appState.states.length} state(s) · ${Object.keys(ch.slots).length} slot(s)`,
+                      `${ch.appState.outfits.length} roupa(s) · ${ch.appState.states.length} estado(s) · ${Object.keys(ch.slots).length} slot(s)`
+                    )}
                   </div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
-                      <StudioTooltip title="Promover para Estúdio" text="Cria uma cópia editável deste personagem no Estúdio Livre.">
+                      <StudioTooltip
+                        title={bi("Promote to Studio", "Promover para Estúdio")}
+                        text={bi(
+                          "Creates an editable copy of this character in Free Studio.",
+                          "Cria uma cópia editável deste personagem no Estúdio Livre."
+                        )}
+                      >
                         <button
                           type="button"
                           className="small btn-secondary"
@@ -1122,16 +1304,27 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                 ch.id
                               );
                               onLibraryUpdated(res.library);
-                              onNotify(`Cópia de "${ch.appState.name}" promovida para o Estúdio Livre!`);
+                              onNotify(
+                                bi(
+                                  `Copy of "${ch.appState.name}" promoted to Free Studio!`,
+                                  `Cópia de "${ch.appState.name}" promovida para o Estúdio Livre!`
+                                )
+                              );
                             } catch (err: any) {
                               onError(err?.message ?? String(err));
                             }
                           }}
                         >
-                          Promover
+                          {bi("Promote", "Promover")}
                         </button>
                       </StudioTooltip>
-                      <StudioTooltip title="Enviar para App Externo" text="Enfileira este personagem em exports.json e notifica via WebSocket.">
+                      <StudioTooltip
+                        title={bi("Send to External App", "Enviar para App Externo")}
+                        text={bi(
+                          "Queues this character in exports.json and notifies via WebSocket.",
+                          "Enfileira este personagem em exports.json e notifica via WebSocket."
+                        )}
+                      >
                         <button
                           type="button"
                           className="small btn-ghost"
@@ -1145,28 +1338,47 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                 { id: ch.id, ...ch.appState }
                               );
                               await loadProjectData(catalog.project.id);
-                              onNotify(`"${ch.appState.name}" enfileirado para o App Externo!`);
+                              onNotify(
+                                bi(
+                                  `"${ch.appState.name}" queued for External App!`,
+                                  `"${ch.appState.name}" enfileirado para o App Externo!`
+                                )
+                              );
                             } catch (err: any) {
                               onError(err?.message ?? String(err));
                             }
                           }}
                         >
-                          Enviar p/ App
+                          {bi("Send to App", "Enviar p/ App")}
                         </button>
                       </StudioTooltip>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Apagar do projeto" text="Remove este personagem do projeto local.">
+                      <StudioTooltip
+                        title={bi("Delete from project", "Apagar do projeto")}
+                        text={bi(
+                          "Removes this character from the local project.",
+                          "Remove este personagem do projeto local."
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar ${ch.appState.name}`}
+                          aria-label={bi(`Delete ${ch.appState.name}`, `Apagar ${ch.appState.name}`)}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar "${ch.appState.name}" do projeto?`,
-                              description: `Remove characters/${ch.id}.json do projeto "${catalog.project.name}".`,
-                              warning:
-                                "Se este personagem vier de sync do App Externo, ele poderá ser recriado no próximo sync.",
+                              title: bi(
+                                `Delete "${ch.appState.name}" from project?`,
+                                `Apagar "${ch.appState.name}" do projeto?`
+                              ),
+                              description: bi(
+                                `Removes characters/${ch.id}.json from project "${catalog.project.name}".`,
+                                `Remove characters/${ch.id}.json do projeto "${catalog.project.name}".`
+                              ),
+                              warning: bi(
+                                "If this character comes from External App sync, it may be recreated on the next sync.",
+                                "Se este personagem vier de sync do App Externo, ele poderá ser recriado no próximo sync."
+                              ),
                               onConfirm: async () => {
                                 await window.studioAPI.projects.deleteCharacter(
                                   catalog.project.id,
@@ -1174,7 +1386,12 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                   false
                                 );
                                 await loadProjectData(catalog.project.id);
-                                onNotify(`Personagem "${ch.appState.name}" removido do projeto.`);
+                                onNotify(
+                                  bi(
+                                    `Character "${ch.appState.name}" removed from project.`,
+                                    `Personagem "${ch.appState.name}" removido do projeto.`
+                                  )
+                                );
                               }
                             })
                           }
@@ -1202,8 +1419,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhuma roupa no catálogo do projeto",
-              "Sincronize roupas do projeto ou exporte roupas do Estúdio Livre."
+              bi("No outfits in the project catalog", "Nenhuma roupa no catálogo do projeto"),
+              bi(
+                "Sync outfits from the project or export outfits from Free Studio.",
+                "Sincronize roupas do projeto ou exporte roupas do Estúdio Livre."
+              )
             );
           }
           return (
@@ -1236,13 +1456,12 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                         </div>
                       </div>
                     </div>
-                    <div className="lib-card-tags">{o.tags.join(", ") || <em>Sem tags</em>}</div>
+                    <div className="lib-card-tags">{o.tags.join(", ") || <em>{bi("No tags", "Sem tags")}</em>}</div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <StudioTooltip
-                        title={TOOLTIPS_PT_BR.proj_outfit_category.title}
-                        text={TOOLTIPS_PT_BR.proj_outfit_category.text}
-                      >
-                        <label style={{ fontSize: 11, color: "var(--text-secondary)" }}>Cat.:</label>
+                      <StudioTooltip tooltipKey="proj_outfit_category">
+                        <label style={{ fontSize: 11, color: "var(--text-secondary)" }}>
+                          {bi("Cat.:", "Cat.:")}
+                        </label>
                       </StudioTooltip>
                       <select
                         value={o.layer ?? ""}
@@ -1254,10 +1473,15 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                             layer: nextLayer || undefined
                           });
                           await loadProjectData(catalog.project.id);
-                          onNotify(`Categoria de "${o.name}" atualizada para "${nextLayer || "Padrão"}"!`);
+                          onNotify(
+                            bi(
+                              `Category for "${o.name}" updated to "${nextLayer || "Default"}"!`,
+                              `Categoria de "${o.name}" atualizada para "${nextLayer || "Padrão"}"!`
+                            )
+                          );
                         }}
                       >
-                        <option value="">Sem categoria</option>
+                        <option value="">{bi("No category", "Sem categoria")}</option>
                         {categories.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.label}
@@ -1267,7 +1491,13 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                     </div>
                     <div className="lib-card-actions">
                       <div className="lib-card-actions-main">
-                        <StudioTooltip title="Promover para Estúdio" text="Copia esta roupa para o Estúdio Livre.">
+                        <StudioTooltip
+                          title={bi("Promote to Studio", "Promover para Estúdio")}
+                          text={bi(
+                            "Copies this outfit to Free Studio.",
+                            "Copia esta roupa para o Estúdio Livre."
+                          )}
+                        >
                           <button
                             type="button"
                             className="small btn-secondary"
@@ -1279,16 +1509,27 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                   o.id
                                 );
                                 onLibraryUpdated(res.library);
-                                onNotify(`Roupa "${o.name}" promovida para o Estúdio Livre!`);
+                                onNotify(
+                                  bi(
+                                    `Outfit "${o.name}" promoted to Free Studio!`,
+                                    `Roupa "${o.name}" promovida para o Estúdio Livre!`
+                                  )
+                                );
                               } catch (err: any) {
                                 onError(err?.message ?? String(err));
                               }
                             }}
                           >
-                            Promover
+                            {bi("Promote", "Promover")}
                           </button>
                         </StudioTooltip>
-                        <StudioTooltip title="Enviar para App Externo" text="Enfileira esta roupa para importação no App Externo.">
+                        <StudioTooltip
+                          title={bi("Send to External App", "Enviar para App Externo")}
+                          text={bi(
+                            "Queues this outfit for import into the External App.",
+                            "Enfileira esta roupa para importação no App Externo."
+                          )}
+                        >
                           <button
                             type="button"
                             className="small btn-ghost"
@@ -1302,33 +1543,50 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                   { id: o.id, name: o.name, layer: o.layer, category: o.layer, tags: o.tags }
                                 );
                                 await loadProjectData(catalog.project.id);
-                                onNotify(`Roupa "${o.name}" enfileirada para o App Externo!`);
+                                onNotify(
+                                  bi(
+                                    `Outfit "${o.name}" queued for External App!`,
+                                    `Roupa "${o.name}" enfileirada para o App Externo!`
+                                  )
+                                );
                               } catch (err: any) {
                                 onError(err?.message ?? String(err));
                               }
                             }}
                           >
-                            Enviar p/ App
+                            {bi("Send to App", "Enviar p/ App")}
                           </button>
                         </StudioTooltip>
                       </div>
                       <div className="lib-card-actions-icons">
-                        <StudioTooltip title="Apagar roupa" text="Remove esta roupa de outfits.json do projeto.">
+                        <StudioTooltip
+                          title={bi("Delete outfit", "Apagar roupa")}
+                          text={bi(
+                            "Removes this outfit from the project's outfits.json.",
+                            "Remove esta roupa de outfits.json do projeto."
+                          )}
+                        >
                           <button
                             type="button"
                             className="btn-icon btn-icon-danger"
-                            aria-label={`Apagar ${o.name}`}
+                            aria-label={bi(`Delete ${o.name}`, `Apagar ${o.name}`)}
                             onClick={() =>
                               setConfirmDelete({
-                                title: `Apagar roupa "${o.name}" do catálogo do projeto?`,
-                                description: `Remove "${o.id}" de outfits.json.`,
+                                title: bi(
+                                  `Delete outfit "${o.name}" from project catalog?`,
+                                  `Apagar roupa "${o.name}" do catálogo do projeto?`
+                                ),
+                                description: bi(
+                                  `Removes "${o.id}" from outfits.json.`,
+                                  `Remove "${o.id}" de outfits.json.`
+                                ),
                                 onConfirm: async () => {
                                   await window.studioAPI.projects.deleteProjectOutfit(
                                     catalog.project.id,
                                     o.id
                                   );
                                   await loadProjectData(catalog.project.id);
-                                  onNotify(`Roupa "${o.name}" removida.`);
+                                  onNotify(bi(`Outfit "${o.name}" removed.`, `Roupa "${o.name}" removida.`));
                                 }
                               })
                             }
@@ -1358,8 +1616,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhum estado de personagem encontrado",
-              "Os estados e expressões dos personagens do projeto aparecem organizados aqui."
+              bi("No character states found", "Nenhum estado de personagem encontrado"),
+              bi(
+                "Character states and expressions from the project appear organized here.",
+                "Os estados e expressões dos personagens do projeto aparecem organizados aqui."
+              )
             );
           }
           return (
@@ -1379,23 +1640,37 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   </div>
                   <div className="lib-card-tags">
                     {[...(st.expressionTags ?? []), ...(st.effectTags ?? [])].join(", ") || (
-                      <em>Sem tags</em>
+                      <em>{bi("No tags", "Sem tags")}</em>
                     )}
                   </div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
-                      <span className="lib-card-meta">Estado de {ch.appState.name}</span>
+                      <span className="lib-card-meta">
+                        {bi(`State of ${ch.appState.name}`, `Estado de ${ch.appState.name}`)}
+                      </span>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Apagar estado" text="Remove este estado da ficha do personagem no projeto.">
+                      <StudioTooltip
+                        title={bi("Delete state", "Apagar estado")}
+                        text={bi(
+                          "Removes this state from the character's project profile.",
+                          "Remove este estado da ficha do personagem no projeto."
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar estado ${st.label}`}
+                          aria-label={bi(`Delete state ${st.label}`, `Apagar estado ${st.label}`)}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar estado "${st.label}" de ${ch.appState.name}?`,
-                              description: `Remove o estado "${st.id}" da ficha do personagem no projeto.`,
+                              title: bi(
+                                `Delete state "${st.label}" from ${ch.appState.name}?`,
+                                `Apagar estado "${st.label}" de ${ch.appState.name}?`
+                              ),
+                              description: bi(
+                                `Removes state "${st.id}" from the character's project profile.`,
+                                `Remove o estado "${st.id}" da ficha do personagem no projeto.`
+                              ),
                               onConfirm: async () => {
                                 await window.studioAPI.projects.deleteCharacterState(
                                   catalog.project.id,
@@ -1403,7 +1678,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                   st.id
                                 );
                                 await loadProjectData(catalog.project.id);
-                                onNotify(`Estado "${st.label}" removido.`);
+                                onNotify(bi(`State "${st.label}" removed.`, `Estado "${st.label}" removido.`));
                               }
                             })
                           }
@@ -1428,8 +1703,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhum cenário neste projeto",
-              "Sincronize cenários do projeto ou exporte cenários do Estúdio Livre."
+              bi("No scenes in this project", "Nenhum cenário neste projeto"),
+              bi(
+                "Sync project scenes or export scenes from Free Studio.",
+                "Sincronize cenários do projeto ou exporte cenários do Estúdio Livre."
+              )
             );
           }
           return (
@@ -1447,15 +1725,20 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                     </div>
                   </div>
                   <div className="lib-card-tags">
-                    {sc.appState.environmentTags.join(", ") || <em>Sem tags</em>}
+                    {sc.appState.environmentTags.join(", ") || <em>{bi("No tags", "Sem tags")}</em>}
                   </div>
                   <div className="lib-card-meta">
-                    {sc.appState.stations?.length ?? 0} estação(ões) · {sc.appState.states?.length ?? 0}{" "}
-                    estado(s)
+                    {bi(
+                      `${sc.appState.stations?.length ?? 0} station(s) · ${sc.appState.states?.length ?? 0} state(s)`,
+                      `${sc.appState.stations?.length ?? 0} estação(ões) · ${sc.appState.states?.length ?? 0} estado(s)`
+                    )}
                   </div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
-                      <StudioTooltip title="Promover para Estúdio" text="Copia este cenário para o Estúdio Livre.">
+                      <StudioTooltip
+                        title={bi("Promote to Studio", "Promover para Estúdio")}
+                        text={bi("Copies this scene to Free Studio.", "Copia este cenário para o Estúdio Livre.")}
+                      >
                         <button
                           type="button"
                           className="small btn-secondary"
@@ -1467,16 +1750,24 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                 sc.id
                               );
                               onLibraryUpdated(res.library);
-                              onNotify(`Cenário "${sc.appState.name}" promovido para o Estúdio Livre!`);
+                              onNotify(
+                                bi(
+                                  `Scene "${sc.appState.name}" promoted to Free Studio!`,
+                                  `Cenário "${sc.appState.name}" promovido para o Estúdio Livre!`
+                                )
+                              );
                             } catch (err: any) {
                               onError(err?.message ?? String(err));
                             }
                           }}
                         >
-                          Promover
+                          {bi("Promote", "Promover")}
                         </button>
                       </StudioTooltip>
-                      <StudioTooltip title="Enviar para App Externo" text="Enfileira este cenário para o App Externo.">
+                      <StudioTooltip
+                        title={bi("Send to External App", "Enviar para App Externo")}
+                        text={bi("Queues this scene for the External App.", "Enfileira este cenário para o App Externo.")}
+                      >
                         <button
                           type="button"
                           className="small btn-ghost"
@@ -1490,26 +1781,40 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                 { id: sc.id, ...sc.appState }
                               );
                               await loadProjectData(catalog.project.id);
-                              onNotify(`Cenário "${sc.appState.name}" enfileirado para o App Externo!`);
+                              onNotify(
+                                bi(
+                                  `Scene "${sc.appState.name}" queued for External App!`,
+                                  `Cenário "${sc.appState.name}" enfileirado para o App Externo!`
+                                )
+                              );
                             } catch (err: any) {
                               onError(err?.message ?? String(err));
                             }
                           }}
                         >
-                          Enviar p/ App
+                          {bi("Send to App", "Enviar p/ App")}
                         </button>
                       </StudioTooltip>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Apagar cenário" text={`Remove scenes/${sc.id}.json do projeto.`}>
+                      <StudioTooltip
+                        title={bi("Delete scene", "Apagar cenário")}
+                        text={bi(
+                          `Removes scenes/${sc.id}.json from the project.`,
+                          `Remove scenes/${sc.id}.json do projeto.`
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar ${sc.appState.name}`}
+                          aria-label={bi(`Delete ${sc.appState.name}`, `Apagar ${sc.appState.name}`)}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar cenário "${sc.appState.name}"?`,
-                              description: `Remove scenes/${sc.id}.json do projeto.`,
+                              title: bi(`Delete scene "${sc.appState.name}"?`, `Apagar cenário "${sc.appState.name}"?`),
+                              description: bi(
+                                `Removes scenes/${sc.id}.json from the project.`,
+                                `Remove scenes/${sc.id}.json do projeto.`
+                              ),
                               onConfirm: async () => {
                                 await window.studioAPI.projects.deleteScene(
                                   catalog.project.id,
@@ -1517,7 +1822,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                   false
                                 );
                                 await loadProjectData(catalog.project.id);
-                                onNotify(`Cenário "${sc.appState.name}" removido.`);
+                                onNotify(bi(`Scene "${sc.appState.name}" removed.`, `Cenário "${sc.appState.name}" removido.`));
                               }
                             })
                           }
@@ -1542,8 +1847,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
           );
           if (items.length === 0) {
             return renderEmptyState(
-              "Nenhuma cena / interação cadastrada",
-              "Cenas dinâmicas e interações criadas na aba Projetos aparecem aqui."
+              bi("No story scenes / interactions registered", "Nenhuma cena / interação cadastrada"),
+              bi(
+                "Dynamic scenes and interactions created in the Projects tab appear here.",
+                "Cenas dinâmicas e interações criadas na aba Projetos aparecem aqui."
+              )
             );
           }
           return (
@@ -1562,15 +1870,21 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   </div>
                   <div className="lib-card-tags">
                     {[...st.appState.poseTags, ...st.appState.contextTags].join(", ") || (
-                      <em>Sem tags</em>
+                      <em>{bi("No tags", "Sem tags")}</em>
                     )}
                   </div>
                   <div className="lib-card-meta">
-                    {st.appState.participantIds.length} participante(s) · {st.appState.recommendedMode}
+                    {bi(
+                      `${st.appState.participantIds.length} participant(s) · ${st.appState.recommendedMode}`,
+                      `${st.appState.participantIds.length} participante(s) · ${st.appState.recommendedMode}`
+                    )}
                   </div>
                   <div className="lib-card-actions">
                     <div className="lib-card-actions-main">
-                      <StudioTooltip title="Enviar para App Externo" text="Enfileira esta cena para o App Externo.">
+                      <StudioTooltip
+                        title={bi("Send to External App", "Enviar para App Externo")}
+                        text={bi("Queues this scene for the External App.", "Enfileira esta cena para o App Externo.")}
+                      >
                         <button
                           type="button"
                           className="small btn-ghost"
@@ -1584,26 +1898,40 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                 { id: st.id, ...st.appState }
                               );
                               await loadProjectData(catalog.project.id);
-                              onNotify(`Cena "${st.appState.title}" enfileirada para o App Externo!`);
+                              onNotify(
+                                bi(
+                                  `Scene "${st.appState.title}" queued for External App!`,
+                                  `Cena "${st.appState.title}" enfileirada para o App Externo!`
+                                )
+                              );
                             } catch (err: any) {
                               onError(err?.message ?? String(err));
                             }
                           }}
                         >
-                          Enviar p/ App
+                          {bi("Send to App", "Enviar p/ App")}
                         </button>
                       </StudioTooltip>
                     </div>
                     <div className="lib-card-actions-icons">
-                      <StudioTooltip title="Apagar cena" text={`Remove story_scenes/${st.id}.json do projeto.`}>
+                      <StudioTooltip
+                        title={bi("Delete scene", "Apagar cena")}
+                        text={bi(
+                          `Removes story_scenes/${st.id}.json from the project.`,
+                          `Remove story_scenes/${st.id}.json do projeto.`
+                        )}
+                      >
                         <button
                           type="button"
                           className="btn-icon btn-icon-danger"
-                          aria-label={`Apagar ${st.appState.title}`}
+                          aria-label={bi(`Delete ${st.appState.title}`, `Apagar ${st.appState.title}`)}
                           onClick={() =>
                             setConfirmDelete({
-                              title: `Apagar cena "${st.appState.title}"?`,
-                              description: `Remove story_scenes/${st.id}.json do projeto.`,
+                              title: bi(`Delete scene "${st.appState.title}"?`, `Apagar cena "${st.appState.title}"?`),
+                              description: bi(
+                                `Removes story_scenes/${st.id}.json from the project.`,
+                                `Remove story_scenes/${st.id}.json do projeto.`
+                              ),
                               onConfirm: async () => {
                                 await window.studioAPI.projects.deleteStoryScene(
                                   catalog.project.id,
@@ -1611,7 +1939,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                   false
                                 );
                                 await loadProjectData(catalog.project.id);
-                                onNotify(`Cena "${st.appState.title}" removida.`);
+                                onNotify(bi(`Scene "${st.appState.title}" removed.`, `Cena "${st.appState.title}" removida.`));
                               }
                             })
                           }
@@ -1632,20 +1960,35 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
             {/* Card 1: Faxina de Variantes Não-Oficiais */}
             <div className="section-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="section-header">
-                <span className="section-title">🧹 Faxina de Variantes Não-Oficiais</span>
+                <span className="section-title">
+                  {bi("🧹 Non-Official Variant Cleanup", "🧹 Faxina de Variantes Não-Oficiais")}
+                </span>
               </div>
               <p className="proj-muted-hint" style={{ margin: 0 }}>
-                Remove do disco (<code>assets/</code>) apenas variantes extras ou descartadas que não
-                são oficiais nem usadas como rosto mestre, preservando 100% das imagens{" "}
-                <strong>★ Oficiais</strong> e atualizando <code>studio_manifest.json</code>.
+                {bi(
+                  "Removes from disk (",
+                  "Remove do disco ("
+                )}
+                <code>assets/</code>
+                {bi(
+                  ") only extra or discarded variants that are neither official nor used as a master face, preserving 100% of ",
+                  ") apenas variantes extras ou descartadas que não são oficiais nem usadas como rosto mestre, preservando 100% das imagens "
+                )}
+                <strong>{bi("★ Official", "★ Oficiais")}</strong>
+                {bi(" images and updating ", " e atualizando ")}
+                <code>studio_manifest.json</code>.
               </p>
               <div className="proj-connect-kv">
                 <div>
-                  <span className="proj-sub-label">Slots ★ Oficiais Protegidos</span>
+                  <span className="proj-sub-label">
+                    {bi("Protected ★ Official Slots", "Slots ★ Oficiais Protegidos")}
+                  </span>
                   <strong>{cleanupStats.totalOfficial}</strong>
                 </div>
                 <div>
-                  <span className="proj-sub-label">Variantes Extras / Não-Oficiais</span>
+                  <span className="proj-sub-label">
+                    {bi("Extra / Non-Official Variants", "Variantes Extras / Não-Oficiais")}
+                  </span>
                   <strong>{cleanupStats.totalNonOfficial}</strong>
                 </div>
               </div>
@@ -1655,7 +1998,12 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   checked={keepLatestIfNoOfficial}
                   onChange={(e) => setKeepLatestIfNoOfficial(e.target.checked)}
                 />
-                <span>Manter a variante mais recente em slots que ainda não têm ★ Oficial</span>
+                <span>
+                  {bi(
+                    "Keep the latest variant in slots that don't have a ★ Official yet",
+                    "Manter a variante mais recente em slots que ainda não têm ★ Oficial"
+                  )}
+                </span>
               </label>
               <div>
                 <button
@@ -1665,8 +2013,11 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   onClick={() => void handleRunCleanup()}
                 >
                   {cleaningUp
-                    ? "Limpando..."
-                    : "🧹 Limpar Variantes Não-Oficiais (Preservar ★ Oficiais)"}
+                    ? bi("Cleaning up...", "Limpando...")
+                    : bi(
+                        "🧹 Clean Up Non-Official Variants (Keep ★ Officials)",
+                        "🧹 Limpar Variantes Não-Oficiais (Preservar ★ Oficiais)"
+                      )}
                 </button>
               </div>
             </div>
@@ -1674,12 +2025,12 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
             {/* Card 2: Fila de Exportações para App Externo */}
             <div className="section-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="section-header" style={{ flexWrap: "wrap", gap: 6 }}>
-                <StudioTooltip
-                  title={TOOLTIPS_PT_BR.proj_exports_queue.title}
-                  text={TOOLTIPS_PT_BR.proj_exports_queue.text}
-                >
+                <StudioTooltip tooltipKey="proj_exports_queue">
                   <span className="section-title">
-                    📤 Fila de Exportação para App Externo ({exportsList.length})
+                    {bi(
+                      `📤 External App Export Queue (${exportsList.length})`,
+                      `📤 Fila de Exportação para App Externo (${exportsList.length})`
+                    )}
                   </span>
                 </StudioTooltip>
                 <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
@@ -1689,21 +2040,21 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                       className={`mode-seg-btn ${exportsFilter === "all" ? "active" : ""}`}
                       onClick={() => setExportsFilter("all")}
                     >
-                      Todas
+                      {bi("All", "Todas")}
                     </button>
                     <button
                       type="button"
                       className={`mode-seg-btn ${exportsFilter === "pending" ? "active" : ""}`}
                       onClick={() => setExportsFilter("pending")}
                     >
-                      Pendentes ({exportsList.filter((e) => e.status === "pending").length})
+                      {bi("Pending", "Pendentes")} ({exportsList.filter((e) => e.status === "pending").length})
                     </button>
                     <button
                       type="button"
                       className={`mode-seg-btn ${exportsFilter === "acknowledged" ? "active" : ""}`}
                       onClick={() => setExportsFilter("acknowledged")}
                     >
-                      Salvos no Jogo ({exportsList.filter((e) => e.status === "acknowledged").length})
+                      {bi("Saved in Game", "Salvos no Jogo")} ({exportsList.filter((e) => e.status === "acknowledged").length})
                     </button>
                   </div>
                   {exportsList.some((e) => e.status === "acknowledged") && (
@@ -1715,10 +2066,15 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                           catalog.project.id
                         );
                         await loadProjectData(catalog.project.id);
-                        onNotify(`${res.removedCount} registro(s) já salvos limpos do histórico.`);
+                        onNotify(
+                          bi(
+                            `${res.removedCount} already-saved record(s) cleared from history.`,
+                            `${res.removedCount} registro(s) já salvos limpos do histórico.`
+                          )
+                        );
                       }}
                     >
-                      Limpar histórico de já salvos
+                      {bi("Clear saved history", "Limpar histórico de já salvos")}
                     </button>
                   )}
                 </div>
@@ -1730,7 +2086,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                 if (visibleExports.length === 0) {
                   return (
                     <div className="proj-muted-hint">
-                      Nenhuma exportação neste filtro.
+                      {bi("No exports in this filter.", "Nenhuma exportação neste filtro.")}
                     </div>
                   );
                 }
@@ -1754,8 +2110,8 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                                 }`}
                               >
                                 {exp.status === "pending"
-                                  ? "⏳ Pendente (aguardando app)"
-                                  : "✓ Salvo no Jogo"}
+                                  ? bi("⏳ Pending (waiting for app)", "⏳ Pendente (aguardando app)")
+                                  : bi("✓ Saved in Game", "✓ Salvo no Jogo")}
                               </span>
                               <strong>
                                 {exp.entityType} · {exp.entityId}
@@ -1765,12 +2121,16 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                               )}
                             </div>
                             <div className="proj-muted-hint">
-                              Enviado: {new Date(exp.createdAt).toLocaleString("pt-BR")}
+                              {bi("Sent:", "Enviado:")}{" "}
+                              {new Date(exp.createdAt).toLocaleString(lang === "en" ? "en-US" : "pt-BR")}
                               {exp.acknowledgedAt && (
-                                <> · Confirmado: {new Date(exp.acknowledgedAt).toLocaleTimeString("pt-BR")}</>
+                                <>
+                                  {" "}· {bi("Acknowledged:", "Confirmado:")}{" "}
+                                  {new Date(exp.acknowledgedAt).toLocaleTimeString(lang === "en" ? "en-US" : "pt-BR")}
+                                </>
                               )}
                               {exp.ackDetails?.savedTo && (
-                                <> · Arquivo: <code>{exp.ackDetails.savedTo}</code></>
+                                <> · {bi("File:", "Arquivo:")} <code>{exp.ackDetails.savedTo}</code></>
                               )}
                             </div>
                           </div>
@@ -1780,7 +2140,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                               className="small"
                               onClick={async () => {
                                 await navigator.clipboard.writeText(JSON.stringify(exp, null, 2));
-                                onNotify("JSON da exportação copiado!");
+                                onNotify(bi("Export JSON copied!", "JSON da exportação copiado!"));
                               }}
                             >
                               📋 JSON
@@ -1815,14 +2175,14 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
         <div className="modal-backdrop" onClick={() => setQuickEdit(null)}>
           <div className="modal-card" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>✏️ Editar — {quickEdit.name}</h3>
+              <h3>{bi(`✏️ Edit — ${quickEdit.name}`, `✏️ Editar — ${quickEdit.name}`)}</h3>
               <button type="button" className="small" onClick={() => setQuickEdit(null)}>
                 ✕
               </button>
             </div>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="field">
-                <label>Nome</label>
+                <label>{bi("Name", "Nome")}</label>
                 <input
                   type="text"
                   value={quickEdit.name}
@@ -1832,9 +2192,9 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
               <div className="field">
                 <label>
                   {quickEdit.category === "characters"
-                    ? "Cabelo / Identidade (Tags)"
+                    ? bi("Hair / Identity (Tags)", "Cabelo / Identidade (Tags)")
                     : quickEdit.category === "styles"
-                      ? "Prefixo Positivo"
+                      ? bi("Positive Prefix", "Prefixo Positivo")
                       : "Tags"}
                 </label>
                 <textarea
@@ -1846,7 +2206,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
               {quickEdit.category === "characters" && (
                 <>
                   <div className="field">
-                    <label>Rosto (Tags)</label>
+                    <label>{bi("Face (Tags)", "Rosto (Tags)")}</label>
                     <input
                       type="text"
                       value={quickEdit.field2}
@@ -1854,7 +2214,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                     />
                   </div>
                   <div className="field">
-                    <label>Corpo (Tags)</label>
+                    <label>{bi("Body (Tags)", "Corpo (Tags)")}</label>
                     <input
                       type="text"
                       value={quickEdit.field3}
@@ -1865,7 +2225,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
               )}
               {(quickEdit.category === "characters" || quickEdit.category === "styles") && (
                 <div className="field">
-                  <label>Negativo</label>
+                  <label>{bi("Negative", "Negativo")}</label>
                   <textarea
                     rows={2}
                     value={quickEdit.negative}
@@ -1876,14 +2236,14 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
             </div>
             <div className="modal-footer">
               <button type="button" onClick={() => setQuickEdit(null)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button
                 type="button"
                 className="primary"
                 onClick={() => void handleSaveQuickEdit()}
               >
-                Salvar Alterações
+                {bi("Save Changes", "Salvar Alterações")}
               </button>
             </div>
           </div>
@@ -1895,14 +2255,19 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
         <div className="modal-backdrop" onClick={() => setExportModal(null)}>
           <div className="modal-card" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>➡️ Exportar para Projeto — {exportModal.entityName}</h3>
+              <h3>
+                {bi(
+                  `➡️ Export to Project — ${exportModal.entityName}`,
+                  `➡️ Exportar para Projeto — ${exportModal.entityName}`
+                )}
+              </h3>
               <button type="button" className="small" onClick={() => setExportModal(null)}>
                 ✕
               </button>
             </div>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="field">
-                <label>Projeto Destino</label>
+                <label>{bi("Target Project", "Projeto Destino")}</label>
                 <select
                   value={exportTargetProjId}
                   onChange={(e) => setExportTargetProjId(e.target.value)}
@@ -1919,15 +2284,12 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                 <>
                   <div className="field">
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                      <StudioTooltip
-                        title={TOOLTIPS_PT_BR.proj_outfit_category.title}
-                        text={TOOLTIPS_PT_BR.proj_outfit_category.text}
-                      >
-                        <label>Categoria / Aba no Projeto</label>
+                      <StudioTooltip tooltipKey="proj_outfit_category">
+                        <label>{bi("Category / Tab in Project", "Categoria / Aba no Projeto")}</label>
                       </StudioTooltip>
                       {exportLayerSuggestedReason && (
                         <span className="proj-new-badge" title={`Match: ${exportLayerSuggestedReason}`}>
-                          Sugerido pelas tags
+                          {bi("Suggested from tags", "Sugerido pelas tags")}
                         </span>
                       )}
                     </div>
@@ -1947,7 +2309,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   </div>
 
                   <div className="field">
-                    <label>Vincular também aos personagens (opcional)</label>
+                    <label>{bi("Also link to characters (optional)", "Vincular também aos personagens (opcional)")}</label>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                       {exportTargetCatalog.characters.map((ch) => {
                         const active = exportTargetCharIds.includes(ch.id);
@@ -1985,12 +2347,17 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                   checked={exportQueueExternal}
                   onChange={(e) => setExportQueueExternal(e.target.checked)}
                 />
-                <span>Também enfileirar envio para o App Externo (exports.json + WS)</span>
+                <span>
+                  {bi(
+                    "Also queue for External App (exports.json + WS)",
+                    "Também enfileirar envio para o App Externo (exports.json + WS)"
+                  )}
+                </span>
               </label>
             </div>
             <div className="modal-footer">
               <button type="button" onClick={() => setExportModal(null)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button
                 type="button"
@@ -1998,7 +2365,9 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                 disabled={exporting || !exportTargetProjId}
                 onClick={() => void handleConfirmExportToProject()}
               >
-                {exporting ? "Exportando..." : "Confirmar Exportação"}
+                {exporting
+                  ? bi("Exporting...", "Exportando...")
+                  : bi("Confirm Export", "Confirmar Exportação")}
               </button>
             </div>
           </div>
@@ -2021,7 +2390,7 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
             </div>
             <div className="modal-footer">
               <button type="button" onClick={() => setConfirmDelete(null)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button
                 type="button"
@@ -2029,7 +2398,9 @@ export const LibraryManagerView: React.FC<LibraryManagerViewProps> = ({
                 disabled={deleting}
                 onClick={() => void executeConfirmedDelete()}
               >
-                {deleting ? "Apagando..." : "Confirmar Exclusão"}
+                {deleting
+                  ? bi("Deleting...", "Apagando...")
+                  : bi("Confirm Delete", "Confirmar Exclusão")}
               </button>
             </div>
           </div>

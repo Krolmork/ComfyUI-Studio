@@ -8,6 +8,7 @@ import {
   OutfitProfile,
   Wd14Info
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export interface ImageReaderScenePayload {
   characterName: string;
@@ -89,6 +90,7 @@ export const ImageReaderModal: React.FC<Props> = ({
   onApplyAllToScene,
   onMemoryFreed
 }) => {
+  const { bi } = useI18n();
   // Seletor de Motor (WD14 / Florence-2 / JoyCaption)
   const [engine, setEngine] = useState<ImageReadEngine>("wd14");
 
@@ -229,7 +231,12 @@ export const ImageReaderModal: React.FC<Props> = ({
     setErrorMsg(null);
     const valid = /\.(png|jpe?g|webp)$/i.test(file.name) || file.type.startsWith("image/");
     if (!valid) {
-      setErrorMsg("Formato inválido. Arraste uma imagem PNG, JPG, JPEG ou WEBP.");
+      setErrorMsg(
+        bi(
+          "Invalid format. Drag a PNG, JPG, JPEG, or WEBP image.",
+          "Formato inválido. Arraste uma imagem PNG, JPG, JPEG ou WEBP."
+        )
+      );
       return;
     }
 
@@ -237,7 +244,12 @@ export const ImageReaderModal: React.FC<Props> = ({
     reader.onload = () => {
       const dataUrl = typeof reader.result === "string" ? reader.result : null;
       if (!dataUrl) {
-        setErrorMsg("Não foi possível ler os bytes da imagem arrastada.");
+        setErrorMsg(
+          bi(
+            "Could not read the bytes of the dropped image.",
+            "Não foi possível ler os bytes da imagem arrastada."
+          )
+        );
         return;
       }
       setPickedFilePath(null);
@@ -248,25 +260,35 @@ export const ImageReaderModal: React.FC<Props> = ({
       setActionNotice(null);
     };
     reader.onerror = () => {
-      setErrorMsg("Erro ao ler o arquivo arrastado.");
+      setErrorMsg(bi("Error reading the dropped file.", "Erro ao ler o arquivo arrastado."));
     };
     reader.readAsDataURL(file);
   };
 
   const handleAnalyze = async () => {
     if (!comfyConnected) {
-      setErrorMsg("ComfyUI desconectado. Abra o ComfyUI local (127.0.0.1:8188) antes de analisar.");
+      setErrorMsg(
+        bi(
+          "ComfyUI disconnected. Open local ComfyUI (127.0.0.1:8188) before analyzing.",
+          "ComfyUI desconectado. Abra o ComfyUI local (127.0.0.1:8188) antes de analisar."
+        )
+      );
       return;
     }
     if (!pickedFilePath && !pickedBase64) {
-      setErrorMsg("Escolha ou arraste uma imagem primeiro.");
+      setErrorMsg(bi("Choose or drag an image first.", "Escolha ou arraste uma imagem primeiro."));
       return;
     }
 
     setErrorMsg(null);
     setActionNotice(null);
     setAnalyzing(true);
-    setProgressMsg(`Preparando leitura com ${engine.toUpperCase()}...`);
+    setProgressMsg(
+      bi(
+        `Preparing reading with ${engine.toUpperCase()}...`,
+        `Preparando leitura com ${engine.toUpperCase()}...`
+      )
+    );
 
     try {
       const res = await window.studioAPI.readImage({
@@ -300,8 +322,13 @@ export const ImageReaderModal: React.FC<Props> = ({
       }
 
       setFullNaturalDesc(res.rawNaturalDescription ?? "");
-      setCharName(res.suggested.characterName || "Personagem Extraído");
-      setOutfitName(`Roupa — ${res.suggested.characterName || "Extraída"}`);
+      setCharName(res.suggested.characterName || bi("Extracted Character", "Personagem Extraído"));
+      setOutfitName(
+        bi(
+          `Outfit — ${res.suggested.characterName || "Extracted"}`,
+          `Roupa — ${res.suggested.characterName || "Extraída"}`
+        )
+      );
       setIncludeCharTag(Boolean(res.suggested.characterTag));
 
       setBodyTags(res.suggested.body.tags ? res.suggested.body.tags : joinFormatted(res.groups.body, replaceUnderscore));
@@ -369,7 +396,10 @@ export const ImageReaderModal: React.FC<Props> = ({
 
   const handleSaveCharacterClick = async () => {
     if (!result) return;
-    const cleanName = charName.trim() || result.suggested.characterName || "Personagem Extraído";
+    const cleanName =
+      charName.trim() ||
+      result.suggested.characterName ||
+      bi("Extracted Character", "Personagem Extraído");
     setSavingChar(true);
     setErrorMsg(null);
     try {
@@ -394,7 +424,10 @@ export const ImageReaderModal: React.FC<Props> = ({
       };
       await onSaveCharacter(profile);
       setActionNotice(
-        `Personagem "${cleanName}" salvo em runtime/data/characters/ (tags + natural) e selecionado!`
+        bi(
+          `Character "${cleanName}" saved to runtime/data/characters/ (tags + natural) and selected!`,
+          `Personagem "${cleanName}" salvo em runtime/data/characters/ (tags + natural) e selecionado!`
+        )
       );
     } catch (err: any) {
       setErrorMsg(err?.message ?? String(err));
@@ -406,10 +439,17 @@ export const ImageReaderModal: React.FC<Props> = ({
   const handleSaveOutfitClick = async () => {
     if (!result) return;
     if (!outfitTags.trim() && !outfitNatural.trim()) {
-      setErrorMsg("O bloco de Roupa e Acessórios está vazio. Adicione ou mova tags antes de salvar.");
+      setErrorMsg(
+        bi(
+          "The Outfit & Accessories block is empty. Add or move tags before saving.",
+          "O bloco de Roupa e Acessórios está vazio. Adicione ou mova tags antes de salvar."
+        )
+      );
       return;
     }
-    const cleanName = outfitName.trim() || `Roupa — ${charName.trim() || "Extraída"}`;
+    const cleanName =
+      outfitName.trim() ||
+      bi(`Outfit — ${charName.trim() || "Extracted"}`, `Roupa — ${charName.trim() || "Extraída"}`);
     setSavingOutfit(true);
     setErrorMsg(null);
     try {
@@ -422,7 +462,10 @@ export const ImageReaderModal: React.FC<Props> = ({
       };
       await onSaveOutfit(outfit);
       setActionNotice(
-        `Roupa "${cleanName}" salva separadamente em runtime/data/outfits/ (tags + natural)!`
+        bi(
+          `Outfit "${cleanName}" saved separately to runtime/data/outfits/ (tags + natural)!`,
+          `Roupa "${cleanName}" salva separadamente em runtime/data/outfits/ (tags + natural)!`
+        )
       );
     } catch (err: any) {
       setErrorMsg(err?.message ?? String(err));
@@ -458,9 +501,14 @@ export const ImageReaderModal: React.FC<Props> = ({
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal ir-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <span>Leitor de Imagens VLM — WD14 · Florence-2 · JoyCaption</span>
+          <span>
+            {bi(
+              "VLM Image Reader — WD14 · Florence-2 · JoyCaption",
+              "Leitor de Imagens VLM — WD14 · Florence-2 · JoyCaption"
+            )}
+          </span>
           <button className="small" onClick={onClose}>
-            Fechar
+            {bi("Close", "Fechar")}
           </button>
         </div>
 
@@ -474,9 +522,14 @@ export const ImageReaderModal: React.FC<Props> = ({
           >
             <div className="vlm-engine-title">
               <strong>WD14 Tagger</strong>
-              <span className="guide-badge">Rápido · Leve</span>
+              <span className="guide-badge">{bi("Fast · Light", "Rápido · Leve")}</span>
             </div>
-            <div className="vlm-engine-desc">Ideal p/ Tags Danbooru (Anime &amp; 2.5D)</div>
+            <div className="vlm-engine-desc">
+              {bi(
+                "Ideal for Danbooru Tags (Anime & 2.5D)",
+                "Ideal p/ Tags Danbooru (Anime & 2.5D)"
+              )}
+            </div>
           </button>
 
           <button
@@ -486,17 +539,28 @@ export const ImageReaderModal: React.FC<Props> = ({
             onClick={() => setEngine("florence2")}
             title={
               florenceAvail
-                ? "DownloadAndLoadFlorence2Model + Florence2Run detectados"
-                : "Nós Florence-2 não detectados no ComfyUI"
+                ? bi(
+                    "DownloadAndLoadFlorence2Model + Florence2Run detected",
+                    "DownloadAndLoadFlorence2Model + Florence2Run detectados"
+                  )
+                : bi(
+                    "Florence-2 nodes not detected in ComfyUI",
+                    "Nós Florence-2 não detectados no ComfyUI"
+                  )
             }
           >
             <div className="vlm-engine-title">
               <strong>Florence-2</strong>
               <span className={`guide-badge ${florenceAvail ? "fam-illustrious" : ""}`}>
-                {florenceAvail ? "~2 GB VRAM" : "Indisponível"}
+                {florenceAvail ? "~2 GB VRAM" : bi("Unavailable", "Indisponível")}
               </span>
             </div>
-            <div className="vlm-engine-desc">Descrição Natural Rápida p/ 3D &amp; Fotos</div>
+            <div className="vlm-engine-desc">
+              {bi(
+                "Fast Natural Description for 3D & Photos",
+                "Descrição Natural Rápida p/ 3D & Fotos"
+              )}
+            </div>
           </button>
 
           <button
@@ -506,17 +570,28 @@ export const ImageReaderModal: React.FC<Props> = ({
             onClick={() => setEngine("joycaption")}
             title={
               joyAvail
-                ? "LayerUtility: LoadJoyCaptionBeta1Model (NF4 4-bit) + JoyCaptionBeta1 detectados"
-                : "Nós JoyCaption não detectados no ComfyUI"
+                ? bi(
+                    "LayerUtility: LoadJoyCaptionBeta1Model (NF4 4-bit) + JoyCaptionBeta1 detected",
+                    "LayerUtility: LoadJoyCaptionBeta1Model (NF4 4-bit) + JoyCaptionBeta1 detectados"
+                  )
+                : bi(
+                    "JoyCaption nodes not detected in ComfyUI",
+                    "Nós JoyCaption não detectados no ComfyUI"
+                  )
             }
           >
             <div className="vlm-engine-title">
               <strong>JoyCaption Beta 1</strong>
               <span className={`guide-badge ${joyAvail ? "fam-noobai" : ""}`}>
-                {joyAvail ? "~5-7 GB VRAM (NF4)" : "Indisponível"}
+                {joyAvail ? "~5-7 GB VRAM (NF4)" : bi("Unavailable", "Indisponível")}
               </span>
             </div>
-            <div className="vlm-engine-desc">Melhor p/ 3D Jogos, Realismo e Detalhes Completos</div>
+            <div className="vlm-engine-desc">
+              {bi(
+                "Best for 3D Games, Realism & Full Details",
+                "Melhor p/ 3D Jogos, Realismo e Detalhes Completos"
+              )}
+            </div>
           </button>
         </div>
 
@@ -526,7 +601,8 @@ export const ImageReaderModal: React.FC<Props> = ({
             <>
               <div className="ir-control-group">
                 <label>
-                  Threshold Geral: <strong>{threshold.toFixed(2)}</strong>
+                  {bi("General Threshold:", "Threshold Geral:")}{" "}
+                  <strong>{threshold.toFixed(2)}</strong>
                 </label>
                 <input
                   type="range"
@@ -540,7 +616,8 @@ export const ImageReaderModal: React.FC<Props> = ({
 
               <div className="ir-control-group">
                 <label>
-                  Threshold Personagem: <strong>{characterThreshold.toFixed(2)}</strong>
+                  {bi("Character Threshold:", "Threshold Personagem:")}{" "}
+                  <strong>{characterThreshold.toFixed(2)}</strong>
                 </label>
                 <input
                   type="range"
@@ -553,7 +630,7 @@ export const ImageReaderModal: React.FC<Props> = ({
               </div>
 
               <div className="ir-control-group" style={{ minWidth: 200 }}>
-                <label>Modelo WD14</label>
+                <label>{bi("WD14 Model", "Modelo WD14")}</label>
                 <select value={model} onChange={(e) => setModel(e.target.value)}>
                   {(wd14Info?.models ?? [model]).map((m) => (
                     <option key={m} value={m}>
@@ -568,7 +645,7 @@ export const ImageReaderModal: React.FC<Props> = ({
           {engine === "florence2" && (
             <>
               <div className="ir-control-group" style={{ minWidth: 240 }}>
-                <label>Modelo Florence-2</label>
+                <label>{bi("Florence-2 Model", "Modelo Florence-2")}</label>
                 <select value={florenceModel} onChange={(e) => setFlorenceModel(e.target.value)}>
                   {florenceModels.map((m) => (
                     <option key={m} value={m}>
@@ -578,7 +655,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                 </select>
               </div>
               <div className="ir-control-group" style={{ minWidth: 200 }}>
-                <label>Tarefa (Task)</label>
+                <label>{bi("Task", "Tarefa (Task)")}</label>
                 <select value={florenceTask} onChange={(e) => setFlorenceTask(e.target.value)}>
                   {florenceTasks.map((t) => (
                     <option key={t} value={t}>
@@ -593,7 +670,7 @@ export const ImageReaderModal: React.FC<Props> = ({
           {engine === "joycaption" && (
             <>
               <div className="ir-control-group" style={{ minWidth: 220 }}>
-                <label>Modelo JoyCaption</label>
+                <label>{bi("JoyCaption Model", "Modelo JoyCaption")}</label>
                 <select value={joyModel} onChange={(e) => setJoyModel(e.target.value)}>
                   {joyModels.map((m) => (
                     <option key={m} value={m}>
@@ -603,7 +680,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                 </select>
               </div>
               <div className="ir-control-group" style={{ minWidth: 110 }}>
-                <label>Quantização</label>
+                <label>{bi("Quantization", "Quantização")}</label>
                 <select value={joyQuantization} onChange={(e) => setJoyQuantization(e.target.value)}>
                   <option value="nf4">nf4 (4-bit · 12GB)</option>
                   <option value="int8">int8 (8-bit)</option>
@@ -611,7 +688,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                 </select>
               </div>
               <div className="ir-control-group" style={{ minWidth: 170 }}>
-                <label>Tipo de Caption</label>
+                <label>{bi("Caption Type", "Tipo de Caption")}</label>
                 <select value={joyCaptionType} onChange={(e) => setJoyCaptionType(e.target.value)}>
                   {joyTypes.map((ct) => (
                     <option key={ct} value={ct}>
@@ -621,12 +698,12 @@ export const ImageReaderModal: React.FC<Props> = ({
                 </select>
               </div>
               <div className="ir-control-group" style={{ minWidth: 120 }}>
-                <label>Tamanho</label>
+                <label>{bi("Length", "Tamanho")}</label>
                 <select value={joyCaptionLength} onChange={(e) => setJoyCaptionLength(e.target.value)}>
-                  <option value="short">Curta</option>
-                  <option value="medium-length">Média</option>
-                  <option value="long">Longa</option>
-                  <option value="very long">Muito Longa</option>
+                  <option value="short">{bi("Short", "Curta")}</option>
+                  <option value="medium-length">{bi("Medium", "Média")}</option>
+                  <option value="long">{bi("Long", "Longa")}</option>
+                  <option value="very long">{bi("Very Long", "Muito Longa")}</option>
                 </select>
               </div>
             </>
@@ -639,7 +716,12 @@ export const ImageReaderModal: React.FC<Props> = ({
                 checked={freeBeforeAndAfter}
                 onChange={(e) => setFreeBeforeAndAfter(e.target.checked)}
               />
-              <span>Limpar VRAM antes e depois da leitura (Recomendado 12 GB)</span>
+              <span>
+                {bi(
+                  "Clear VRAM before and after reading (Recommended 12 GB)",
+                  "Limpar VRAM antes e depois da leitura (Recomendado 12 GB)"
+                )}
+              </span>
             </label>
 
             {engine !== "wd14" && (
@@ -649,7 +731,12 @@ export const ImageReaderModal: React.FC<Props> = ({
                   checked={splitWithLocalLlm}
                   onChange={(e) => setSplitWithLocalLlm(e.target.checked)}
                 />
-                <span>Separar em blocos + gerar Tags com LLM Local (se aberto)</span>
+                <span>
+                  {bi(
+                    "Split into blocks + generate Tags with Local LLM (if open)",
+                    "Separar em blocos + gerar Tags com LLM Local (se aberto)"
+                  )}
+                </span>
               </label>
             )}
 
@@ -661,7 +748,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                     checked={joyIncludeLighting}
                     onChange={(e) => setJoyIncludeLighting(e.target.checked)}
                   />
-                  <span>Luz</span>
+                  <span>{bi("Lighting", "Luz")}</span>
                 </label>
                 <label className="checkbox-row">
                   <input
@@ -669,7 +756,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                     checked={joyIncludeCamera}
                     onChange={(e) => setJoyIncludeCamera(e.target.checked)}
                   />
-                  <span>Câmera</span>
+                  <span>{bi("Camera", "Câmera")}</span>
                 </label>
                 <label className="checkbox-row">
                   <input
@@ -677,7 +764,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                     checked={joyIncludeNsfw}
                     onChange={(e) => setJoyIncludeNsfw(e.target.checked)}
                   />
-                  <span>NSFW livre</span>
+                  <span>{bi("Unrestricted NSFW", "NSFW livre")}</span>
                 </label>
                 <label className="checkbox-row">
                   <input
@@ -685,7 +772,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                     checked={joyAvoidMeta}
                     onChange={(e) => setJoyAvoidMeta(e.target.checked)}
                   />
-                  <span>Sem meta-frases</span>
+                  <span>{bi("No meta-phrases", "Sem meta-frases")}</span>
                 </label>
               </div>
             )}
@@ -697,14 +784,16 @@ export const ImageReaderModal: React.FC<Props> = ({
             disabled={analyzing || !hasImage || !comfyConnected}
             style={{ padding: "8px 14px", marginLeft: "auto" }}
           >
-            {analyzing ? "Analisando..." : `Analisar com ${engine.toUpperCase()}`}
+            {analyzing
+              ? bi("Analyzing...", "Analisando...")
+              : bi(`Analyze with ${engine.toUpperCase()}`, `Analisar com ${engine.toUpperCase()}`)}
           </button>
         </div>
 
         {analyzing && (
           <div className="ir-progress-strip">
             <div className="ir-spinner" />
-            <span>{progressMsg || "Processando imagem no ComfyUI..."}</span>
+            <span>{progressMsg || bi("Processing image in ComfyUI...", "Processando imagem no ComfyUI...")}</span>
           </div>
         )}
 
@@ -739,21 +828,28 @@ export const ImageReaderModal: React.FC<Props> = ({
               onClick={() => void handlePickNativeFile()}
             >
               {previewUrl ? (
-                <img src={previewUrl} alt={fileName || "Prévia"} />
+                <img src={previewUrl} alt={fileName || bi("Preview", "Prévia")} />
               ) : (
                 <div className="ir-drop-placeholder">
-                  <strong>Arraste e solte uma imagem aqui</strong>
-                  <span>ou clique para escolher um arquivo (.png, .jpg, .jpeg, .webp)</span>
+                  <strong>{bi("Drag and drop an image here", "Arraste e solte uma imagem aqui")}</strong>
+                  <span>
+                    {bi(
+                      "or click to choose a file (.png, .jpg, .jpeg, .webp)",
+                      "ou clique para escolher um arquivo (.png, .jpg, .jpeg, .webp)"
+                    )}
+                  </span>
                 </div>
               )}
             </div>
 
             <div style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "space-between" }}>
               <span style={{ fontSize: 11, color: "#93a1b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {fileName ? `Arquivo: ${fileName}` : "Nenhuma imagem selecionada"}
+                {fileName
+                  ? bi(`File: ${fileName}`, `Arquivo: ${fileName}`)
+                  : bi("No image selected", "Nenhuma imagem selecionada")}
               </span>
               <button className="small" onClick={() => void handlePickNativeFile()}>
-                Escolher Arquivo...
+                {bi("Choose File...", "Escolher Arquivo...")}
               </button>
             </div>
 
@@ -761,22 +857,28 @@ export const ImageReaderModal: React.FC<Props> = ({
               <>
                 <div className="section-card" style={{ gap: 6 }}>
                   <div className="section-header">
-                    <span className="section-title">Resumo da Extração</span>
+                    <span className="section-title">
+                      {bi("Extraction Summary", "Resumo da Extração")}
+                    </span>
                     <span className={`badge ${result.memoryFreed ? "ok" : ""}`} style={{ fontSize: 10 }}>
-                      {result.memoryFreed ? "VRAM Liberada" : `${result.rawTags.length} tags`}
+                      {result.memoryFreed
+                        ? bi("VRAM Freed", "VRAM Liberada")
+                        : `${result.rawTags.length} tags`}
                     </span>
                   </div>
                   <div style={{ fontSize: 11, color: "#93a1b8" }}>
-                    Motor: <strong>{(result.engineUsed || engine).toUpperCase()}</strong> · Separação:{" "}
+                    {bi("Engine:", "Motor:")}{" "}
+                    <strong>{(result.engineUsed || engine).toUpperCase()}</strong> ·{" "}
+                    {bi("Split:", "Separação:")}{" "}
                     <strong>
                       {result.splitMethod === "local_llm"
-                        ? "LLM Local"
+                        ? bi("Local LLM", "LLM Local")
                         : result.splitMethod === "offline_heuristic"
-                          ? "Heurística Offline"
-                          : "Regras WD14"}
+                          ? bi("Offline Heuristic", "Heurística Offline")
+                          : bi("WD14 Rules", "Regras WD14")}
                     </strong>
                     <br />
-                    Modelo: <code>{result.modelUsed}</code>
+                    {bi("Model:", "Modelo:")} <code>{result.modelUsed}</code>
                   </div>
 
                   {result.groups.character.length > 0 && (
@@ -787,7 +889,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                         onChange={(e) => setIncludeCharTag(e.target.checked)}
                       />
                       <span>
-                        Personagem detectado:{" "}
+                        {bi("Detected character:", "Personagem detectado:")}{" "}
                         <strong>{formatTag(result.suggested.characterTag, replaceUnderscore)}</strong>
                       </span>
                     </label>
@@ -795,10 +897,14 @@ export const ImageReaderModal: React.FC<Props> = ({
 
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <button className="small" onClick={() => setShowRawTags((v) => !v)}>
-                      {showRawTags ? "Ocultar Tags Brutas" : `Tags Brutas (${result.rawTags.length})`}
+                      {showRawTags
+                        ? bi("Hide Raw Tags", "Ocultar Tags Brutas")
+                        : bi(`Raw Tags (${result.rawTags.length})`, `Tags Brutas (${result.rawTags.length})`)}
                     </button>
                     <button className="small" onClick={() => setShowNaturalFields((v) => !v)}>
-                      {showNaturalFields ? "Ocultar Campos Naturais" : "Mostrar Campos Naturais"}
+                      {showNaturalFields
+                        ? bi("Hide Natural Fields", "Ocultar Campos Naturais")
+                        : bi("Show Natural Fields", "Mostrar Campos Naturais")}
                     </button>
                   </div>
 
@@ -815,17 +921,20 @@ export const ImageReaderModal: React.FC<Props> = ({
                 {result.groups.other.length > 0 && (
                   <div className="section-card" style={{ gap: 6 }}>
                     <span className="section-title">
-                      Tags Extras / Não Classificadas ({result.groups.other.length})
+                      {bi(
+                        `Extra / Unclassified Tags (${result.groups.other.length})`,
+                        `Tags Extras / Não Classificadas (${result.groups.other.length})`
+                      )}
                     </span>
                     <div className="ir-other-chips">
                       {result.groups.other.map((tag) => (
                         <span key={tag} className="tag-rel-chip" style={{ cursor: "default" }} title={tag}>
                           <span>{formatTag(tag, replaceUnderscore)}</span>
-                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} onClick={() => appendTagToBlock("body", tag)}>+Co</button>
-                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} onClick={() => appendTagToBlock("face", tag)}>+Ro</button>
-                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} onClick={() => appendTagToBlock("hair", tag)}>+Ca</button>
-                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} onClick={() => appendTagToBlock("outfit", tag)}>+Rp</button>
-                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} onClick={() => appendTagToBlock("scene", tag)}>+Cn</button>
+                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} title={bi("Add to Body", "Adicionar em Corpo")} onClick={() => appendTagToBlock("body", tag)}>{bi("+Bd", "+Co")}</button>
+                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} title={bi("Add to Face", "Adicionar em Rosto")} onClick={() => appendTagToBlock("face", tag)}>{bi("+Fc", "+Ro")}</button>
+                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} title={bi("Add to Hair", "Adicionar em Cabelo")} onClick={() => appendTagToBlock("hair", tag)}>{bi("+Hr", "+Ca")}</button>
+                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} title={bi("Add to Outfit", "Adicionar em Roupa")} onClick={() => appendTagToBlock("outfit", tag)}>{bi("+Ot", "+Rp")}</button>
+                          <button type="button" className="small" style={{ padding: "1px 4px", fontSize: 10 }} title={bi("Add to Scenery", "Adicionar em Cenário")} onClick={() => appendTagToBlock("scene", tag)}>{bi("+Sc", "+Cn")}</button>
                         </span>
                       ))}
                     </div>
@@ -839,13 +948,27 @@ export const ImageReaderModal: React.FC<Props> = ({
           <div className="ir-right">
             {!result ? (
               <div className="ir-empty-right">
-                <strong>Leitor de Imagens Multi-Motor (V1.2)</strong>
+                <strong>
+                  {bi("Multi-Engine Image Reader (V1.2)", "Leitor de Imagens Multi-Motor (V1.2)")}
+                </strong>
                 <p>
-                  • <strong>WD14 Tagger</strong>: ultrarrápido para extrair tags Danbooru de anime/2.5D.
+                  • <strong>WD14 Tagger</strong>:{" "}
+                  {bi(
+                    "ultra-fast for extracting Danbooru tags from anime/2.5D.",
+                    "ultrarrápido para extrair tags Danbooru de anime/2.5D."
+                  )}
                   <br />
-                  • <strong>Florence-2</strong>: VLM leve (~2 GB VRAM) para descrição natural rápida de 3D e fotos.
+                  • <strong>Florence-2</strong>:{" "}
+                  {bi(
+                    "lightweight VLM (~2 GB VRAM) for fast natural descriptions of 3D and photos.",
+                    "VLM leve (~2 GB VRAM) para descrição natural rápida de 3D e fotos."
+                  )}
                   <br />
-                  • <strong>JoyCaption Beta 1 (NF4)</strong>: descrição detalhada sem censura para 3D jogos, realismo, iluminação e roupas complexas.
+                  • <strong>JoyCaption Beta 1 (NF4)</strong>:{" "}
+                  {bi(
+                    "detailed uncensored description for 3D games, realism, lighting, and complex outfits.",
+                    "descrição detalhada sem censura para 3D jogos, realismo, iluminação e roupas complexas."
+                  )}
                 </p>
               </div>
             ) : (
@@ -853,13 +976,15 @@ export const ImageReaderModal: React.FC<Props> = ({
                 {fullNaturalDesc && (
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">Descrição Natural Completa (VLM)</span>
+                      <span className="section-title">
+                        {bi("Full Natural Description (VLM)", "Descrição Natural Completa (VLM)")}
+                      </span>
                       <button
                         type="button"
                         className="small"
                         onClick={() => void navigator.clipboard?.writeText(fullNaturalDesc)}
                       >
-                        Copiar Texto
+                        {bi("Copy Text", "Copiar Texto")}
                       </button>
                     </div>
                     <textarea
@@ -873,21 +998,34 @@ export const ImageReaderModal: React.FC<Props> = ({
                 <div className="section-card">
                   <div className="row-2">
                     <div className="field">
-                      <label>Nome para Salvar o Personagem (Corpo + Rosto + Cabelo)</label>
+                      <label>
+                        {bi(
+                          "Name to Save Character (Body + Face + Hair)",
+                          "Nome para Salvar o Personagem (Corpo + Rosto + Cabelo)"
+                        )}
+                      </label>
                       <input
                         type="text"
                         value={charName}
                         onChange={(e) => setCharName(e.target.value)}
-                        placeholder="Ex.: Frieren / Personagem Referência"
+                        placeholder={bi(
+                          "E.g., Frieren / Reference Character",
+                          "Ex.: Frieren / Personagem Referência"
+                        )}
                       />
                     </div>
                     <div className="field">
-                      <label>Nome para Salvar a Roupa Separada</label>
+                      <label>
+                        {bi("Name to Save Separate Outfit", "Nome para Salvar a Roupa Separada")}
+                      </label>
                       <input
                         type="text"
                         value={outfitName}
                         onChange={(e) => setOutfitName(e.target.value)}
-                        placeholder="Ex.: Jaqueta Cyberpunk / Vestido Branco"
+                        placeholder={bi(
+                          "E.g., Cyberpunk Jacket / White Dress",
+                          "Ex.: Jaqueta Cyberpunk / Vestido Branco"
+                        )}
                       />
                     </div>
                   </div>
@@ -896,8 +1034,12 @@ export const ImageReaderModal: React.FC<Props> = ({
                 <div className="ir-blocks-grid">
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">1. Corpo / Fisionomia</span>
-                      <button className="small" onClick={() => { setBodyTags(""); setBodyNatural(""); }}>Limpar</button>
+                      <span className="section-title">
+                        1. {bi("Body / Physique", "Corpo / Fisionomia")}
+                      </span>
+                      <button className="small" onClick={() => { setBodyTags(""); setBodyNatural(""); }}>
+                        {bi("Clear", "Limpar")}
+                      </button>
                     </div>
                     <div className="field">
                       <label>Tags</label>
@@ -905,7 +1047,7 @@ export const ImageReaderModal: React.FC<Props> = ({
                     </div>
                     {showNaturalFields && (
                       <div className="field">
-                        <label>Natural (Realista / 3D)</label>
+                        <label>{bi("Natural (Realistic / 3D)", "Natural (Realista / 3D)")}</label>
                         <textarea value={bodyNatural} onChange={(e) => setBodyNatural(e.target.value)} style={{ minHeight: 46 }} />
                       </div>
                     )}
@@ -913,8 +1055,10 @@ export const ImageReaderModal: React.FC<Props> = ({
 
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">2. Rosto / Olhos</span>
-                      <button className="small" onClick={() => { setFaceTags(""); setFaceNatural(""); }}>Limpar</button>
+                      <span className="section-title">2. {bi("Face / Eyes", "Rosto / Olhos")}</span>
+                      <button className="small" onClick={() => { setFaceTags(""); setFaceNatural(""); }}>
+                        {bi("Clear", "Limpar")}
+                      </button>
                     </div>
                     <div className="field">
                       <label>Tags</label>
@@ -930,8 +1074,10 @@ export const ImageReaderModal: React.FC<Props> = ({
 
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">3. Cabelo</span>
-                      <button className="small" onClick={() => { setHairTags(""); setHairNatural(""); }}>Limpar</button>
+                      <span className="section-title">3. {bi("Hair", "Cabelo")}</span>
+                      <button className="small" onClick={() => { setHairTags(""); setHairNatural(""); }}>
+                        {bi("Clear", "Limpar")}
+                      </button>
                     </div>
                     <div className="field">
                       <label>Tags</label>
@@ -947,11 +1093,15 @@ export const ImageReaderModal: React.FC<Props> = ({
 
                   <div className="section-card ir-outfit-card">
                     <div className="section-header">
-                      <span className="section-title">4. Roupa e Acessórios</span>
-                      <button className="small" onClick={() => { setOutfitTags(""); setOutfitNatural(""); }}>Limpar</button>
+                      <span className="section-title">
+                        4. {bi("Outfit & Accessories", "Roupa e Acessórios")}
+                      </span>
+                      <button className="small" onClick={() => { setOutfitTags(""); setOutfitNatural(""); }}>
+                        {bi("Clear", "Limpar")}
+                      </button>
                     </div>
                     <div className="field">
-                      <label>Tags (separado do corpo)</label>
+                      <label>{bi("Tags (separate from body)", "Tags (separado do corpo)")}</label>
                       <textarea value={outfitTags} onChange={(e) => setOutfitTags(e.target.value)} style={{ minHeight: 54 }} />
                     </div>
                     {showNaturalFields && (
@@ -964,8 +1114,12 @@ export const ImageReaderModal: React.FC<Props> = ({
 
                   <div className="section-card ir-scene-card">
                     <div className="section-header">
-                      <span className="section-title">5. Cenário / Pose / Iluminação</span>
-                      <button className="small" onClick={() => { setSceneTags(""); setSceneNatural(""); }}>Limpar</button>
+                      <span className="section-title">
+                        5. {bi("Scenery / Pose / Lighting", "Cenário / Pose / Iluminação")}
+                      </span>
+                      <button className="small" onClick={() => { setSceneTags(""); setSceneNatural(""); }}>
+                        {bi("Clear", "Limpar")}
+                      </button>
                     </div>
                     <div className="field">
                       <label>Tags</label>
@@ -985,29 +1139,45 @@ export const ImageReaderModal: React.FC<Props> = ({
         </div>
 
         <div className="modal-footer ir-footer">
-          <button onClick={onClose}>Fechar</button>
+          <button onClick={onClose}>{bi("Close", "Fechar")}</button>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
             <button
               onClick={() => void handleSaveOutfitClick()}
               disabled={!result || savingOutfit}
-              title="Grava somente o bloco 4 (tags + natural) em runtime/data/outfits/"
+              title={bi(
+                "Saves only block 4 (tags + natural) to runtime/data/outfits/",
+                "Grava somente o bloco 4 (tags + natural) em runtime/data/outfits/"
+              )}
             >
-              {savingOutfit ? "Salvando Roupa..." : "Salvar Roupa Separada"}
+              {savingOutfit
+                ? bi("Saving Outfit...", "Salvando Roupa...")
+                : bi("Save Separate Outfit", "Salvar Roupa Separada")}
             </button>
             <button
               onClick={handleApplyAllClick}
               disabled={!result}
-              title="Preenche os campos da geração atual com todos os blocos extraídos"
+              title={bi(
+                "Fills the current generation fields with all extracted blocks",
+                "Preenche os campos da geração atual com todos os blocos extraídos"
+              )}
             >
-              Aplicar tudo na Cena Atual
+              {bi("Apply All to Current Scene", "Aplicar tudo na Cena Atual")}
             </button>
             <button
               className="primary"
               onClick={() => void handleSaveCharacterClick()}
               disabled={!result || savingChar}
-              title="Grava Corpo + Rosto + Cabelo (tags + natural) em runtime/data/characters/"
+              title={bi(
+                "Saves Body + Face + Hair (tags + natural) to runtime/data/characters/",
+                "Grava Corpo + Rosto + Cabelo (tags + natural) em runtime/data/characters/"
+              )}
             >
-              {savingChar ? "Salvando Personagem..." : "Salvar Personagem (Corpo + Rosto + Cabelo)"}
+              {savingChar
+                ? bi("Saving Character...", "Salvando Personagem...")
+                : bi(
+                    "Save Character (Body + Face + Hair)",
+                    "Salvar Personagem (Corpo + Rosto + Cabelo)"
+                  )}
             </button>
           </div>
         </div>

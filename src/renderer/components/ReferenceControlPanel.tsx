@@ -15,7 +15,8 @@ import {
   ModelPatchCatalogItem,
   WorkMode
 } from "../../shared/types";
-import { TOOLTIPS_PT_BR } from "../data/tooltipsPtBr";
+import { getTooltip } from "../data/tooltips";
+import { useI18n } from "../i18n";
 import { StudioTooltip } from "./common/StudioTooltip";
 
 export function suggestClipVisionForIpAdapter(
@@ -185,6 +186,27 @@ export const ReferenceControlPanel: React.FC<Props> = ({
   unionControlNetTypes,
   adetailerActive
 }) => {
+  const { lang, t } = useI18n();
+  const tip = (key: string) => getTooltip(key, lang);
+  const getPrepLabel = (prep: string) => {
+    const k = `refs.prep.${prep}`;
+    const res = t(k);
+    return res === k ? PREPROCESSOR_LABELS[prep] ?? prep : res;
+  };
+  const getUnionLabel = (ut: string) => {
+    const mapKey: Record<string, string> = {
+      auto: "refs.union.auto",
+      openpose: "refs.union.openpose",
+      depth: "refs.union.depth",
+      "canny/lineart/anime_lineart/mlsd": "refs.union.canny",
+      "hed/pidi/scribble/ted": "refs.union.hed",
+      normal: "refs.union.normal",
+      segment: "refs.union.segment",
+      tile: "refs.union.tile",
+      repaint: "refs.union.repaint"
+    };
+    return mapKey[ut] ? t(mapKey[ut]) : UNION_TYPE_LABELS[ut] ?? ut;
+  };
   const [ipaPreview, setIpaPreview] = useState<string | null>(null);
   const [cnPreview, setCnPreview] = useState<string | null>(null);
   const [cnDragging, setCnDragging] = useState(false);
@@ -466,26 +488,26 @@ export const ReferenceControlPanel: React.FC<Props> = ({
   };
 
   const controlSectionTitle = isZImageActive
-    ? "Controle de Cena — Z-Image Fun ControlNet"
+    ? t("refs.cn.titleZimage")
     : isAnimaActive
-      ? "Controle de Cena — Anima LLLite Patches"
+      ? t("refs.cn.titleAnima")
       : isQwenEditActive
-        ? "Controle de Cena — Qwen Edit"
-        : "Guia de Pose / Estrutura (ControlNet SDXL)";
+        ? t("refs.cn.titleQwen")
+        : t("refs.cn.titleSdxl");
 
   const controlHeaderBadge = isQwenEditActive
-    ? "Nativo por Referência"
+    ? t("refs.cn.badgeQwen")
     : isZImageActive
       ? isControlModeAvailable
         ? "8 Steps • Z-Image"
-        : "Patch ausente"
+        : t("refs.cn.badgePatchMissing")
       : isAnimaActive
         ? hasAnimaLLLiteApply
-          ? `${animaPatches.length} patches LLLite`
-          : "Nó ausente"
+          ? t("refs.cn.badgeAnimaPatches", { count: animaPatches.length })
+          : t("refs.cn.badgeNodeMissing")
         : controlNetAvailable
-          ? `${sdxlControlNetOptions.length} modelos`
-          : "Indisponível";
+          ? t("common.modelsCount", { count: sdxlControlNetOptions.length })
+          : t("common.unavailable");
 
   const activeControlValue = activeControlOptions.includes(controlNet.modelName)
     ? controlNet.modelName
@@ -493,15 +515,15 @@ export const ReferenceControlPanel: React.FC<Props> = ({
 
   const recommendationHint =
     activeFamily === "pony"
-      ? "Recomendado p/ Pony V6: [ProMax Union] (SDXL_ControlNet_Union_ProMax)"
+      ? t("refs.cn.recPony")
       : activeFamily === "noobai"
-        ? "Recomendado p/ NoobAI V-Pred: ControlNets NoobAI dedicados (Pose / Depth / Lineart / Canny)"
+        ? t("refs.cn.recNoob")
         : activeFamily === "illustrious"
-          ? "Recomendado p/ Illustrious: [ProMax Union] ou NoobAI dedicado conforme o pré-processador"
+          ? t("refs.cn.recIllustrious")
           : isZImageActive
-            ? "Patch oficial Z-Image Turbo (model_patches/) aplicado via ZImageFunControlnet"
+            ? t("refs.cn.recZimage")
             : isAnimaActive
-              ? "Patches Anima LLLite (model_patches/) aplicados via AnimaLLLiteApply"
+              ? t("refs.cn.recAnima")
               : "";
 
   return (
@@ -511,28 +533,26 @@ export const ReferenceControlPanel: React.FC<Props> = ({
          ============================================================ */}
       <div className="section-card">
         <div className="section-header">
-          <StudioTooltip title={TOOLTIPS_PT_BR.param_ipadapter.title} text={TOOLTIPS_PT_BR.param_ipadapter.text}>
-            <span className="section-title">Consistência Facial / Visual (IP-Adapter)</span>
+          <StudioTooltip title={tip("param_ipadapter").title} text={tip("param_ipadapter").text}>
+            <span className="section-title">{t("refs.ipa.title")}</span>
           </StudioTooltip>
           {isNonSdxlActive ? (
-            <span className="pp-node-pill off">Apenas SDXL</span>
+            <span className="pp-node-pill off">{t("refs.ipa.sdxlOnly")}</span>
           ) : (
             <span className={`pp-node-pill ${ipAdapterAvailable ? "" : "off"}`}>
-              {ipAdapterAvailable ? `${ipAdapters.length} modelos` : "Indisponível"}
+              {ipAdapterAvailable ? t("common.modelsCount", { count: ipAdapters.length }) : t("common.unavailable")}
             </span>
           )}
         </div>
 
         {isNonSdxlActive ? (
           <div className="ref-hint" style={{ padding: "4px 2px", lineHeight: 1.45 }}>
-            IP-Adapter SDXL não se aplica ao motor <strong>{activeNonSdxlName}</strong> e fica desativado automaticamente para evitar erro de compatibilidade. Suas configurações permanecem salvas ao voltar para Pony, Illustrious ou NoobAI.
+            {t("refs.ipa.nonSdxlHint", { engine: activeNonSdxlName })}
           </div>
         ) : (
           <>
             {!ipAdapterAvailable && (
-              <div className="pp-warning">
-                IPAdapterModelLoader / CLIPVisionLoader / IPAdapterAdvanced não detectados no ComfyUI.
-              </div>
+              <div className="pp-warning">{t("refs.ipa.nodesMissing")}</div>
             )}
 
             <label className={`checkbox-row ${!ipAdapterAvailable ? "disabled-label" : ""}`}>
@@ -542,16 +562,16 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                 checked={ipAdapterAvailable && ipAdapter.enabled}
                 onChange={(e) => onChangeIpAdapter({ ...ipAdapter, enabled: e.target.checked })}
               />
-              <span>Ativar IP-Adapter (Referência Facial / Visual)</span>
+              <span>{t("refs.ipa.enable")}</span>
             </label>
 
             {showVramWarning && (
               <div className="pp-warning">
-                Aviso de VRAM: IP-Adapter combinado com{" "}
-                {[controlNet.enabled ? "ControlNet" : "", adetailerActive ? "ADetailer" : ""]
-                  .filter(Boolean)
-                  .join(" + ")}{" "}
-                eleva o uso de GPU. Se houver lentidão ou OOM, clique em &quot;Limpar VRAM/RAM&quot; ou reduza a resolução.
+                {t("refs.ipa.vramWarn", {
+                  others: [controlNet.enabled ? "ControlNet" : "", adetailerActive ? "ADetailer" : ""]
+                    .filter(Boolean)
+                    .join(" + ")
+                })}
               </div>
             )}
 
@@ -559,9 +579,9 @@ export const ReferenceControlPanel: React.FC<Props> = ({
               <div className="pp-subbox">
                 <div className="field">
                   <div className="pm-field-head">
-                    <label>Modelo IP-Adapter</label>
-                    <span className="guide-badge" title={`CLIP Vision pareado: ${ipAdapter.clipVisionName}`}>
-                      Pareado auto: {pairedClipShort}
+                    <label>{t("refs.ipa.modelLabel")}</label>
+                    <span className="guide-badge" title={`CLIP Vision: ${ipAdapter.clipVisionName}`}>
+                      {t("refs.ipa.autoPaired", { clip: pairedClipShort })}
                     </span>
                   </div>
                   <select
@@ -596,20 +616,20 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                 <div className="guide-box">
                   <div className="guide-box-head">
                     <strong>{selectedIpCatalog?.label ?? ipaModelGuide.title}</strong>
-                    <span className="guide-badge">Pareado auto: {pairedClipShort}</span>
+                    <span className="guide-badge">{t("refs.ipa.autoPaired", { clip: pairedClipShort })}</span>
                   </div>
                   <div>
-                    <strong>Melhor para:</strong>{" "}
+                    <strong>{t("refs.ipa.bestFor")}</strong>{" "}
                     {selectedIpCatalog?.bestFor ?? ipaModelGuide.whenToUse}
                   </div>
                   <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
-                    <strong>CLIP Vision obrigatório:</strong>{" "}
+                    <strong>{t("refs.ipa.reqClip")}</strong>{" "}
                     <code>{selectedIpCatalog?.requiredClipVision ?? ipAdapter.clipVisionName}</code>
                   </div>
                 </div>
 
                 <div className="field">
-                  <label>CLIP Vision (pareamento automático blindado no envio)</label>
+                  <label>{t("refs.ipa.clipLabel")}</label>
                   <select
                     value={ipAdapter.clipVisionName}
                     onChange={(e) =>
@@ -625,8 +645,8 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                 </div>
 
                 <div className="field">
-                  <StudioTooltip title={TOOLTIPS_PT_BR.param_ipadapter_mode.title} text={TOOLTIPS_PT_BR.param_ipadapter_mode.text}>
-                    <label>Modo da Referência Facial (Anti-Zoom para Sprites)</label>
+                  <StudioTooltip title={tip("param_ipadapter_mode").title} text={tip("param_ipadapter_mode").text}>
+                    <label>{t("refs.ipa.modeLabel")}</label>
                   </StudioTooltip>
                   <select
                     value={ipAdapter.faceRefMode ?? "full_linear"}
@@ -666,22 +686,16 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                       }
                     }}
                   >
-                    <option value="sprite_safe">
-                      Sprite Seguro (Anti-Zoom — Recomendado p/ Corpo Inteiro)
-                    </option>
-                    <option value="face_detailer_only">
-                      Apenas no Rosto (FaceDetailer Cirúrgico — Corpo 100% Livre)
-                    </option>
-                    <option value="full_linear">
-                      Completo (Retrato / Estilo Clássico Linear)
-                    </option>
+                    <option value="sprite_safe">{t("refs.ipa.modeSpriteSafe")}</option>
+                    <option value="face_detailer_only">{t("refs.ipa.modeFaceOnly")}</option>
+                    <option value="full_linear">{t("refs.ipa.modeFullLinear")}</option>
                   </select>
                 </div>
 
                 {!ipaCompat.compatible && ipaCompat.warning && (
                   <div className="guide-box guide-warn">
                     <div className="guide-box-head">
-                      <strong>Aviso de Compatibilidade ({activeFamily.toUpperCase()})</strong>
+                      <strong>{t("refs.ipa.compatWarn", { family: activeFamily.toUpperCase() })}</strong>
                     </div>
                     <div>{ipaCompat.warning}</div>
                     <div style={{ marginTop: 4 }}>
@@ -690,7 +704,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                         className="small primary"
                         onClick={handleApplyRecommendedIpAdapter}
                       >
-                        Aplicar par recomendado para este motor
+                        {t("refs.ipa.applyRecommended")}
                       </button>
                     </div>
                   </div>
@@ -698,24 +712,27 @@ export const ReferenceControlPanel: React.FC<Props> = ({
 
                 {workMode === "stage2d" ? (
                   <div className="ref-stage-summary">
-                    <strong>Palco 2D (Máscara por Slot):</strong>{" "}
+                    <strong>{t("refs.ipa.stage2dLabel")}</strong>{" "}
                     {stageFaceRefCount > 0
-                      ? `${stageFaceRefCount} slot(s) com rosto vinculado receberão IP-Adapter com attn_mask isolada.`
-                      : "Nenhum slot marcado com referência facial. Ative nos slots do Palco 2D ou escolha uma imagem global abaixo."}
+                      ? t("refs.ipa.stage2dCount", { count: stageFaceRefCount })
+                      : t("refs.ipa.stage2dNone")}
                   </div>
                 ) : null}
 
                 <div className="ref-picker-row">
                   <div className="ref-thumb-box small">
-                    {ipaPreview ? <img src={ipaPreview} alt="Ref IP-Adapter" /> : <span>Sem img</span>}
+                    {ipaPreview ? <img src={ipaPreview} alt="Ref IP-Adapter" /> : <span>{t("common.noImage")}</span>}
                   </div>
                   <div className="ref-picker-meta">
                     <div className="ref-path-text">
                       {ipAdapter.imagePath
-                        ? `Manual: ${ipAdapter.imagePath}`
+                        ? t("refs.ipa.manualPath", { path: ipAdapter.imagePath })
                         : workMode === "solo" && characterFaceRef
-                          ? `Da ficha (${characterName || "Personagem"}): ${characterFaceRef}`
-                          : "Nenhuma imagem de referência selecionada"}
+                          ? t("refs.ipa.fromProfile", {
+                              name: characterName || "Character",
+                              path: characterFaceRef
+                            })
+                          : t("refs.ipa.noRefSelected")}
                     </div>
                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
                       <button
@@ -723,7 +740,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                         className="small"
                         onClick={() => void handlePickIpAdapterImage()}
                       >
-                        {effectiveIpaPath ? "Trocar Imagem" : "Carregar Imagem"}
+                        {effectiveIpaPath ? t("refs.ipa.changeImg") : t("refs.ipa.loadImg")}
                       </button>
                       {ipAdapter.imagePath && (
                         <button
@@ -731,7 +748,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                           className="small"
                           onClick={() => onChangeIpAdapter({ ...ipAdapter, imagePath: undefined })}
                         >
-                          {workMode === "solo" && characterFaceRef ? "Usar da Ficha" : "Limpar"}
+                          {workMode === "solo" && characterFaceRef ? t("refs.ipa.useFromProfile") : t("common.clear")}
                         </button>
                       )}
                     </div>
@@ -740,7 +757,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
 
                 <div className="field">
                   <div className="pm-field-head">
-                    <label>Peso (Weight)</label>
+                    <label>{t("refs.ipa.weight")}</label>
                     <span className="pm-val">{ipAdapter.weight.toFixed(2)}</span>
                   </div>
                   <input
@@ -756,7 +773,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                 </div>
 
                 <div className="field">
-                  <label>Weight Type</label>
+                  <label>{t("refs.ipa.weightType")}</label>
                   <select
                     value={ipAdapter.weightType}
                     onChange={(e) => onChangeIpAdapter({ ...ipAdapter, weightType: e.target.value })}
@@ -776,13 +793,13 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                         )}
                       </div>
                       <div>
-                        <strong>O que faz:</strong> {weightTypeGuide.whatItDoes}
+                        <strong>{t("refs.ipa.whatItDoes")}</strong> {weightTypeGuide.whatItDoes}
                       </div>
                       <div>
-                        <strong>Quando usar:</strong> {weightTypeGuide.whenToUse}
+                        <strong>{t("refs.ipa.whenToUse")}</strong> {weightTypeGuide.whenToUse}
                       </div>
                       <div>
-                        <strong>Compatibilidade:</strong> {weightTypeGuide.compatibility}
+                        <strong>{t("refs.ipa.compatibility")}</strong> {weightTypeGuide.compatibility}
                       </div>
                     </div>
                   )}
@@ -791,7 +808,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                 <div className="row-2">
                   <div className="field">
                     <div className="pm-field-head">
-                      <label>Início (startAt)</label>
+                      <label>{t("refs.ipa.startAt")}</label>
                       <span className="pm-val">{ipAdapter.startAt.toFixed(2)}</span>
                     </div>
                     <input
@@ -807,7 +824,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                   </div>
                   <div className="field">
                     <div className="pm-field-head">
-                      <label>Fim (endAt)</label>
+                      <label>{t("refs.ipa.endAt")}</label>
                       <span className="pm-val">{ipAdapter.endAt.toFixed(2)}</span>
                     </div>
                     <input
@@ -833,7 +850,9 @@ export const ReferenceControlPanel: React.FC<Props> = ({
          ============================================================ */}
       <div className="section-card">
         <div className="section-header">
-          <span className="section-title">{controlSectionTitle}</span>
+          <StudioTooltip title={tip("param_controlnet").title} text={tip("param_controlnet").text}>
+            <span className="section-title">{controlSectionTitle}</span>
+          </StudioTooltip>
           <span className={`pp-node-pill ${isControlModeAvailable ? "" : "off"}`}>
             {controlHeaderBadge}
           </span>
@@ -841,29 +860,25 @@ export const ReferenceControlPanel: React.FC<Props> = ({
 
         {isQwenEditActive ? (
           <div className="ref-hint" style={{ padding: "4px 2px", lineHeight: 1.45 }}>
-            O motor <strong>Qwen Edit</strong> já controla a composição e a cena diretamente pela{" "}
-            <strong>imagem de referência</strong> (aba IMG2IMG) combinada com sua instrução de texto — não precisa de ControlNet separado.
+            {t("refs.cn.qwenHint")}
           </div>
         ) : (
           <>
             {isAnimaActive && !hasAnimaLLLiteApply && (
               <div className="pp-warning">
-                Nó <code>AnimaLLLiteApply</code> não detectado — atualize o ComfyUI ou instale{" "}
-                <code>kohya-ss/ComfyUI-Anima-LLLite</code> no Manager.
+                <code>AnimaLLLiteApply</code> — kohya-ss/ComfyUI-Anima-LLLite
               </div>
             )}
 
             {isZImageActive && !isControlModeAvailable && (
               <div className="pp-warning">
-                Nó <code>ZImageFunControlnet</code> ou patch{" "}
-                <code>Z-Image-Turbo-Fun-Controlnet-Union-2.1</code> não detectado em{" "}
-                <code>models/model_patches/</code>.
+                <code>ZImageFunControlnet</code> / <code>models/model_patches/</code>
               </div>
             )}
 
             {!isNonSdxlActive && !controlNetAvailable && (
               <div className="pp-warning">
-                ControlNetLoader / ControlNetApplyAdvanced ou modelos ControlNet não detectados no ComfyUI.
+                ControlNetLoader / ControlNetApplyAdvanced ({t("common.unavailable")})
               </div>
             )}
 
@@ -881,13 +896,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                   onChangeControlNet({ ...controlNet, enabled: checked, modelName: nextModel });
                 }}
               />
-              <span>
-                {isZImageActive
-                  ? "Ativar Z-Image Fun ControlNet (Pose / Estrutura)"
-                  : isAnimaActive
-                    ? "Ativar Anima LLLite (Pose / Depth / Lineart / Scribble)"
-                    : "Ativar ControlNet (Pose / Contorno / Profundidade)"}
-              </span>
+              <span>{t("refs.cn.enable")}</span>
             </label>
 
             {isControlModeAvailable && controlNet.enabled && (
@@ -903,13 +912,13 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                   onDrop={(e) => void handleDropControlNet(e)}
                 >
                   <div className="ref-thumb-box small">
-                    {cnPreview ? <img src={cnPreview} alt="Guia ControlNet" /> : <span>Pose/Ref</span>}
+                    {cnPreview ? <img src={cnPreview} alt={t("refs.cn.guideImage")} /> : <span>Pose/Ref</span>}
                   </div>
                   <div className="ref-picker-meta">
                     <div className="ref-path-text">
-                      {controlNet.imagePath || "Clique ou arraste uma imagem guia aqui"}
+                      {controlNet.imagePath || t("refs.cn.dropHint")}
                     </div>
-                    <div className="ref-hint">Salva em runtime/data/refs/ e enviada ao ComfyUI na geração.</div>
+                    <div className="ref-hint">runtime/data/refs/</div>
                   </div>
                 </div>
 
@@ -922,27 +931,20 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                       onChangeControlNet({ ...controlNet, imagePath: undefined });
                     }}
                   >
-                    Remover Imagem Guia
+                    {t("common.remove")}
                   </button>
                 )}
 
                 <div className="field">
                   <div className="pm-field-head">
-                    <label>
-                      {isZImageActive
-                        ? "Model Patch (Z-Image Turbo)"
-                        : isAnimaActive
-                          ? "Model Patch (Anima LLLite)"
-                          : "Modelo ControlNet (SDXL)"}
-                    </label>
+                    <label>{t("refs.cn.modelLabel")}</label>
                     {!isZImageActive && (
                       <button
                         type="button"
                         className="small primary"
                         onClick={handleAutoSelectControlNet}
-                        title="Escolhe automaticamente o melhor modelo/patch para o motor e pré-processador ativos"
                       >
-                        Auto (Melhor para Estilo/Tipo)
+                        {t("refs.cn.autoPick")}
                       </button>
                     )}
                     {isZImageActive && <span className="guide-badge">8 Steps • Z-Image</span>}
@@ -1014,14 +1016,13 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                       </span>
                     </div>
                     <div>
-                      <strong>Melhor para:</strong>{" "}
+                      <strong>{t("refs.ipa.bestFor")}</strong>{" "}
                       {isZImageActive || isAnimaActive
                         ? selectedPatchCatalog?.bestFor
                         : selectedSdxlCatalog?.bestFor}
                     </div>
                     {!isNonSdxlActive && selectedSdxlCatalog?.recommendedEngines?.length ? (
                       <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
-                        <strong>Motores recomendados:</strong>{" "}
                         {selectedSdxlCatalog.recommendedEngines.join(" • ")}
                       </div>
                     ) : null}
@@ -1030,7 +1031,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
 
                 {unionControlNetAvailable && isUnionModel && (
                   <div className="field">
-                    <label>Tipo Union (ProMax)</label>
+                    <label>{t("refs.cn.unionType")}</label>
                     <select
                       value={controlNet.unionType}
                       onChange={(e) =>
@@ -1039,7 +1040,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                     >
                       {unionControlNetTypes.map((ut) => (
                         <option key={ut} value={ut}>
-                          {UNION_TYPE_LABELS[ut] ?? ut}
+                          {getUnionLabel(ut)}
                         </option>
                       ))}
                     </select>
@@ -1047,17 +1048,17 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                 )}
 
                 <div className="field">
-                  <label>Pré-processador</label>
+                  <label>{t("refs.cn.preprocessor")}</label>
                   <select
                     value={controlNet.preprocessor}
                     onChange={(e) =>
                       onChangeControlNet({ ...controlNet, preprocessor: e.target.value })
                     }
                   >
-                    <option value="none">{PREPROCESSOR_LABELS.none}</option>
+                    <option value="none">{getPrepLabel("none")}</option>
                     {controlNetPreprocessors.map((prep) => (
                       <option key={prep} value={prep}>
-                        {PREPROCESSOR_LABELS[prep] ?? prep}
+                        {getPrepLabel(prep)}
                       </option>
                     ))}
                   </select>
@@ -1070,10 +1071,10 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                         )}
                       </div>
                       <div>
-                        <strong>O que faz:</strong> {cnPrepGuide.whatItDoes}
+                        <strong>{t("refs.ipa.whatItDoes")}</strong> {cnPrepGuide.whatItDoes}
                       </div>
                       <div>
-                        <strong>Quando usar:</strong> {cnPrepGuide.whenToUse}
+                        <strong>{t("refs.ipa.whenToUse")}</strong> {cnPrepGuide.whenToUse}
                       </div>
                     </div>
                   )}
@@ -1081,7 +1082,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
 
                 <div className="field">
                   <div className="pm-field-head">
-                    <label>Força (Strength)</label>
+                    <label>{t("refs.cn.strength")}</label>
                     <span className="pm-val">{controlNet.strength.toFixed(2)}</span>
                   </div>
                   <input
@@ -1099,7 +1100,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                 <div className="row-2">
                   <div className="field">
                     <div className="pm-field-head">
-                      <label>Início</label>
+                      <label>{t("refs.cn.startPercent")}</label>
                       <span className="pm-val">{controlNet.startPercent.toFixed(2)}</span>
                     </div>
                     <input
@@ -1118,7 +1119,7 @@ export const ReferenceControlPanel: React.FC<Props> = ({
                   </div>
                   <div className="field">
                     <div className="pm-field-head">
-                      <label>Fim</label>
+                      <label>{t("refs.cn.endPercent")}</label>
                       <span className="pm-val">{controlNet.endPercent.toFixed(2)}</span>
                     </div>
                     <input

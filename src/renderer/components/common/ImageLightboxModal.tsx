@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "../../i18n";
 
 export interface LightboxImageItem {
   url: string;
@@ -34,6 +35,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
   onNotify,
   onError
 }) => {
+  const { bi } = useI18n();
   const safeInit = Math.max(0, Math.min(initialIndex, Math.max(0, items.length - 1)));
   const [index, setIndex] = useState(safeInit);
   const [zoom, setZoom] = useState(1);
@@ -135,8 +137,11 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
       } else if (res.saved) {
         onNotify?.(
           stripMetadata
-            ? `PNG limpo salvo sem metadados (${res.strippedChunks ?? 0} chunks removidos)!`
-            : "PNG original salvo com sucesso!"
+            ? bi(
+                `Clean PNG saved without metadata (${res.strippedChunks ?? 0} chunks removed)!`,
+                `PNG limpo salvo sem metadados (${res.strippedChunks ?? 0} chunks removidos)!`
+              )
+            : bi("Original PNG saved successfully!", "PNG original salvo com sucesso!")
         );
       }
     } catch (err: any) {
@@ -154,7 +159,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
       className="studio-lightbox-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Visualizador em Tela Cheia"
+      aria-label={bi("Fullscreen Viewer", "Visualizador em Tela Cheia")}
       onClick={onClose}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
@@ -169,7 +174,9 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
               {index + 1} / {items.length}
             </span>
           )}
-          {current.isOfficial && <span className="proj-status-badge official">★ Oficial</span>}
+          {current.isOfficial && (
+            <span className="proj-status-badge official">{bi("★ Official", "★ Oficial")}</span>
+          )}
         </div>
 
         <div className="studio-lightbox-controls">
@@ -189,7 +196,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
                 setPan({ x: 0, y: 0 });
               }}
             >
-              Ajustar ({Math.round(zoom * 100)}%)
+              {bi(`Fit (${Math.round(zoom * 100)}%)`, `Ajustar (${Math.round(zoom * 100)}%)`)}
             </button>
             <button
               type="button"
@@ -210,32 +217,37 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
             </button>
           </div>
 
-          <div className="studio-lightbox-group" title="Fundo">
+          <div className="studio-lightbox-group" title={bi("Background", "Fundo")}>
             <button
               type="button"
               className={`small ${bgMode === "checkerboard" ? "primary" : ""}`}
               onClick={() => setBgMode("checkerboard")}
             >
-              Quadriculado
+              {bi("Checkerboard", "Quadriculado")}
             </button>
             <button
               type="button"
               className={`small ${bgMode === "dark" ? "primary" : ""}`}
               onClick={() => setBgMode("dark")}
             >
-              Escuro
+              {bi("Dark", "Escuro")}
             </button>
             <button
               type="button"
               className={`small ${bgMode === "light" ? "primary" : ""}`}
               onClick={() => setBgMode("light")}
             >
-              Claro
+              {bi("Light", "Claro")}
             </button>
           </div>
 
-          <button type="button" className="small danger" onClick={onClose} title="Fechar (ESC)">
-            ✕ Fechar
+          <button
+            type="button"
+            className="small danger"
+            onClick={onClose}
+            title={bi("Close (ESC)", "Fechar (ESC)")}
+          >
+            {bi("✕ Close", "✕ Fechar")}
           </button>
         </div>
       </div>
@@ -257,7 +269,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
               e.stopPropagation();
               goPrev();
             }}
-            title="Anterior (←)"
+            title={bi("Previous (←)", "Anterior (←)")}
           >
             ◀
           </button>
@@ -286,7 +298,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
               e.stopPropagation();
               goNext();
             }}
-            title="Próxima (→)"
+            title={bi("Next (→)", "Próxima (→)")}
           >
             ▶
           </button>
@@ -303,12 +315,12 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
           )}
           {current.engine && (
             <span>
-              Motor: <strong>{current.engine}</strong>
+              {bi("Engine:", "Motor:")} <strong>{current.engine}</strong>
             </span>
           )}
           {dimsW && dimsH && (
             <span>
-              Dimensões: <strong>{dimsW}×{dimsH}</strong>
+              {bi("Dimensions:", "Dimensões:")} <strong>{dimsW}×{dimsH}</strong>
             </span>
           )}
         </div>
@@ -320,7 +332,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
             disabled={busyAction}
             onClick={() => void handleDownload(false)}
           >
-            💾 Baixar Original
+            {bi("💾 Download Original", "💾 Baixar Original")}
           </button>
           <button
             type="button"
@@ -328,7 +340,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
             disabled={busyAction}
             onClick={() => void handleDownload(true)}
           >
-            🧼 Baixar PNG Limpo
+            {bi("🧼 Download Clean PNG", "🧼 Baixar PNG Limpo")}
           </button>
           {current.canApprove && !current.isOfficial && current.onApprove && (
             <button
@@ -344,7 +356,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
                 }
               }}
             >
-              ★ Aprovar Oficial
+              {bi("★ Approve Official", "★ Aprovar Oficial")}
             </button>
           )}
           {current.onOpenInStudio && (
@@ -357,7 +369,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
                 onClose();
               }}
             >
-              🎨 Abrir no Estúdio
+              {bi("🎨 Open in Studio", "🎨 Abrir no Estúdio")}
             </button>
           )}
         </div>

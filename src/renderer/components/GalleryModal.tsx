@@ -6,6 +6,7 @@ import {
 } from "../../shared/types";
 import { ImageContextMenu } from "./common/ImageContextMenu";
 import { ImageLightboxModal, LightboxImageItem } from "./common/ImageLightboxModal";
+import { useI18n } from "../i18n";
 
 interface Props {
   onClose: () => void;
@@ -20,6 +21,7 @@ export const GalleryModal: React.FC<Props> = ({
   onSendToImg2Img,
   onGalleryChanged
 }) => {
+  const { lang, bi } = useI18n();
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [characterId, setCharacterId] = useState("");
   const [styleId, setStyleId] = useState("");
@@ -83,11 +85,17 @@ export const GalleryModal: React.FC<Props> = ({
       const res = await window.studioAPI.galleryScanOutput(300);
       if (!res.dirExists) {
         setErrorMsg(
-          `Pasta output do ComfyUI não encontrada: ${res.outputDir}. Ajuste em Rede / Configurações.`
+          bi(
+            `ComfyUI output folder not found: ${res.outputDir}. Adjust it in Network / Settings.`,
+            `Pasta output do ComfyUI não encontrada: ${res.outputDir}. Ajuste em Rede / Configurações.`
+          )
         );
       } else {
         setNotice(
-          `Varredura concluída: ${res.scannedFiles} PNG(s) verificados, ${res.importedCount} novo(s) importado(s)!`
+          bi(
+            `Scan complete: ${res.scannedFiles} PNG(s) checked, ${res.importedCount} new imported!`,
+            `Varredura concluída: ${res.scannedFiles} PNG(s) verificados, ${res.importedCount} novo(s) importado(s)!`
+          )
         );
         setPage(1);
         await loadPage(1);
@@ -124,8 +132,14 @@ export const GalleryModal: React.FC<Props> = ({
     if (res.removed) {
       setNotice(
         res.trashedFile
-          ? `"${entry.filename}" removido do histórico e movido para a Lixeira do Windows.`
-          : `"${entry.filename}" removido do histórico (arquivo mantido no disco).`
+          ? bi(
+              `"${entry.filename}" removed from history and moved to Windows Recycle Bin.`,
+              `"${entry.filename}" removido do histórico e movido para a Lixeira do Windows.`
+            )
+          : bi(
+              `"${entry.filename}" removed from history (file kept on disk).`,
+              `"${entry.filename}" removido do histórico (arquivo mantido no disco).`
+            )
       );
       await loadPage(page);
       onGalleryChanged();
@@ -147,8 +161,11 @@ export const GalleryModal: React.FC<Props> = ({
     if (res.saved) {
       setNotice(
         stripMetadata
-          ? `PNG limpo exportado sem metadados (${res.strippedChunks ?? 0} chunks removidos)!`
-          : "PNG original salvo com sucesso!"
+          ? bi(
+              `Clean PNG exported without metadata (${res.strippedChunks ?? 0} chunks removed)!`,
+              `PNG limpo exportado sem metadados (${res.strippedChunks ?? 0} chunks removidos)!`
+            )
+          : bi("Original PNG saved successfully!", "PNG original salvo com sucesso!")
       );
     }
   };
@@ -158,8 +175,12 @@ export const GalleryModal: React.FC<Props> = ({
       <div className="modal gallery-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span>Galeria Permanente (Histórico em Disco)</span>
-            {data && <span className="guide-badge">{data.total} imagem(ns)</span>}
+            <span>{bi("Permanent Gallery (Disk History)", "Galeria Permanente (Histórico em Disco)")}</span>
+            {data && (
+              <span className="guide-badge">
+                {bi(`${data.total} image(s)`, `${data.total} imagem(ns)`)}
+              </span>
+            )}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <button
@@ -167,12 +188,17 @@ export const GalleryModal: React.FC<Props> = ({
               className="small primary"
               disabled={scanning}
               onClick={() => void handleScanOutput()}
-              title="Lê apenas metadados PNG (tEXt/iTXt, zero pixels na RAM) dos últimos 300 arquivos da pasta output do ComfyUI"
+              title={bi(
+                "Reads only PNG metadata (tEXt/iTXt, zero pixels in RAM) from the last 300 files in ComfyUI's output folder",
+                "Lê apenas metadados PNG (tEXt/iTXt, zero pixels na RAM) dos últimos 300 arquivos da pasta output do ComfyUI"
+              )}
             >
-              {scanning ? "Importando..." : "Importar PNGs do ComfyUI (output/)"}
+              {scanning
+                ? bi("Importing...", "Importando...")
+                : bi("Import ComfyUI PNGs (output/)", "Importar PNGs do ComfyUI (output/)")}
             </button>
             <button className="small" onClick={onClose}>
-              Fechar
+              {bi("Close", "Fechar")}
             </button>
           </div>
         </div>
@@ -187,7 +213,9 @@ export const GalleryModal: React.FC<Props> = ({
               setPage(1);
             }}
           >
-            {favoritesOnly ? "★ Só Favoritas (ON)" : "☆ Só Favoritas"}
+            {favoritesOnly
+              ? bi("★ Favorites Only (ON)", "★ Só Favoritas (ON)")
+              : bi("☆ Favorites Only", "☆ Só Favoritas")}
           </button>
 
           <select
@@ -198,7 +226,7 @@ export const GalleryModal: React.FC<Props> = ({
             }}
             style={{ width: 165 }}
           >
-            <option value="">Todos Personagens</option>
+            <option value="">{bi("All Characters", "Todos Personagens")}</option>
             {(data?.availableCharacters ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -214,7 +242,7 @@ export const GalleryModal: React.FC<Props> = ({
             }}
             style={{ width: 185 }}
           >
-            <option value="">Todos Estilos</option>
+            <option value="">{bi("All Styles", "Todos Estilos")}</option>
             {(data?.availableStyles ?? []).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -230,7 +258,7 @@ export const GalleryModal: React.FC<Props> = ({
             }}
             style={{ width: 130 }}
           >
-            <option value="">Todas Famílias</option>
+            <option value="">{bi("All Families", "Todas Famílias")}</option>
             <option value="anima">Anima DiT</option>
             <option value="zimage">Z-Image Turbo</option>
             <option value="qwen_edit">Qwen Edit (GGUF)</option>
@@ -247,7 +275,10 @@ export const GalleryModal: React.FC<Props> = ({
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Buscar no prompt, checkpoint ou arquivo..."
+            placeholder={bi(
+              "Search prompt, checkpoint, or file...",
+              "Buscar no prompt, checkpoint ou arquivo..."
+            )}
             style={{ flex: 1, minWidth: 180 }}
           />
         </div>
@@ -267,12 +298,24 @@ export const GalleryModal: React.FC<Props> = ({
           {/* Grid Responsivo Paginado */}
           <div className="gallery-grid-col">
             {loading && !data ? (
-              <div className="gallery-empty">Carregando histórico...</div>
+              <div className="gallery-empty">{bi("Loading history...", "Carregando histórico...")}</div>
             ) : !data || data.items.length === 0 ? (
               <div className="gallery-empty">
-                <strong>Nenhuma imagem encontrada para os filtros atuais.</strong>
+                <strong>
+                  {bi(
+                    "No images found for the current filters.",
+                    "Nenhuma imagem encontrada para os filtros atuais."
+                  )}
+                </strong>
                 <span>
-                  Gere imagens no Studio ou clique em <em>&quot;Importar PNGs do ComfyUI (output/)&quot;</em> para importar suas gerações anteriores com metadados!
+                  {bi("Generate images in Studio or click ", "Gere imagens no Studio ou clique em ")}
+                  <em>
+                    &quot;{bi("Import ComfyUI PNGs (output/)", "Importar PNGs do ComfyUI (output/)")}&quot;
+                  </em>
+                  {bi(
+                    " to import your previous generations with metadata!",
+                    " para importar suas gerações anteriores com metadados!"
+                  )}
                 </span>
               </div>
             ) : (
@@ -295,7 +338,10 @@ export const GalleryModal: React.FC<Props> = ({
                       setSelected(entry);
                       setContextMenu({ x: e.clientX, y: e.clientY, entry, index: idx });
                     }}
-                    title="Duplo clique: Tela Cheia · Botão direito: Menu de ações"
+                    title={bi(
+                      "Double-click: Fullscreen · Right-click: Actions menu",
+                      "Duplo clique: Tela Cheia · Botão direito: Menu de ações"
+                    )}
                   >
                     <img
                       src={entry.previewUrl}
@@ -310,7 +356,11 @@ export const GalleryModal: React.FC<Props> = ({
                         e.stopPropagation();
                         void handleToggleFav(entry);
                       }}
-                      title={entry.favorite ? "Remover dos favoritos" : "Marcar como favorita"}
+                      title={
+                        entry.favorite
+                          ? bi("Remove from favorites", "Remover dos favoritos")
+                          : bi("Mark as favorite", "Marcar como favorita")
+                      }
                     >
                       {entry.favorite ? "★" : "☆"}
                     </button>
@@ -334,10 +384,11 @@ export const GalleryModal: React.FC<Props> = ({
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  ← Anterior
+                  {bi("← Previous", "← Anterior")}
                 </button>
                 <span style={{ fontSize: 11.5, color: "#94a3b8" }}>
-                  Página <strong>{data.page}</strong> de <strong>{data.totalPages}</strong> ({data.total} itens)
+                  {bi("Page", "Página")} <strong>{data.page}</strong> {bi("of", "de")}{" "}
+                  <strong>{data.totalPages}</strong> ({data.total} {bi("items", "itens")})
                 </span>
                 <button
                   type="button"
@@ -345,7 +396,7 @@ export const GalleryModal: React.FC<Props> = ({
                   disabled={page >= data.totalPages}
                   onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
                 >
-                  Próxima →
+                  {bi("Next →", "Próxima →")}
                 </button>
               </div>
             )}
@@ -354,7 +405,12 @@ export const GalleryModal: React.FC<Props> = ({
           {/* Painel Lateral de Detalhes */}
           <div className="gallery-detail-col">
             {!selected ? (
-              <div className="gallery-empty">Selecione uma imagem à esquerda para ver a ficha técnica.</div>
+              <div className="gallery-empty">
+                {bi(
+                  "Select an image on the left to view its technical sheet.",
+                  "Selecione uma imagem à esquerda para ver a ficha técnica."
+                )}
+              </div>
             ) : (
               <>
                 <div
@@ -370,14 +426,18 @@ export const GalleryModal: React.FC<Props> = ({
                     const idx = Math.max(0, data.items.findIndex((i) => i.id === selected.id));
                     setContextMenu({ x: e.clientX, y: e.clientY, entry: selected, index: idx });
                   }}
-                  title="Duplo clique: Tela Cheia · Botão direito: Menu de ações"
+                  title={bi(
+                    "Double-click: Fullscreen · Right-click: Actions menu",
+                    "Duplo clique: Tela Cheia · Botão direito: Menu de ações"
+                  )}
                 >
                   <button
                     type="button"
                     className={`small viewer-pill gallery-bg-toggle ${checkerboard ? "active" : ""}`}
                     onClick={() => setCheckerboard((v) => !v)}
                   >
-                    Fundo: {checkerboard ? "Xadrez" : "Escuro"}
+                    {bi("Background:", "Fundo:")}{" "}
+                    {checkerboard ? bi("Checkerboard", "Xadrez") : bi("Dark", "Escuro")}
                   </button>
                   <img src={selected.previewUrl} alt={selected.filename} />
                 </div>
@@ -392,7 +452,10 @@ export const GalleryModal: React.FC<Props> = ({
                       onClose();
                     }}
                   >
-                    1. Recarregar Prompt, Parâmetros &amp; Seed
+                    {bi(
+                      "1. Reload Prompt, Parameters & Seed",
+                      "1. Recarregar Prompt, Parâmetros & Seed"
+                    )}
                   </button>
 
                   <button
@@ -403,7 +466,7 @@ export const GalleryModal: React.FC<Props> = ({
                       onClose();
                     }}
                   >
-                    2. Enviar p/ IMG2IMG / Inpaint
+                    {bi("2. Send to IMG2IMG / Inpaint", "2. Enviar p/ IMG2IMG / Inpaint")}
                   </button>
 
                   <div className="row-2">
@@ -412,14 +475,14 @@ export const GalleryModal: React.FC<Props> = ({
                       className="small"
                       onClick={() => void handleExport(selected, false)}
                     >
-                      3. Salvar PNG Original
+                      {bi("3. Save Original PNG", "3. Salvar PNG Original")}
                     </button>
                     <button
                       type="button"
                       className="small"
                       onClick={() => void handleExport(selected, true)}
                     >
-                      Exportar PNG Limpo
+                      {bi("Export Clean PNG", "Exportar PNG Limpo")}
                     </button>
                   </div>
 
@@ -429,14 +492,17 @@ export const GalleryModal: React.FC<Props> = ({
                       className="small"
                       onClick={() => void handleToggleFav(selected)}
                     >
-                      4. {selected.favorite ? "★ Desfavoritar" : "☆ Favoritar"}
+                      4.{" "}
+                      {selected.favorite
+                        ? bi("★ Unfavorite", "★ Desfavoritar")
+                        : bi("☆ Favorite", "☆ Favoritar")}
                     </button>
                     <button
                       type="button"
                       className="small"
                       onClick={() => void handleDelete(selected, false)}
                     >
-                      5. Remover do Histórico
+                      {bi("5. Remove from History", "5. Remover do Histórico")}
                     </button>
                   </div>
 
@@ -444,7 +510,10 @@ export const GalleryModal: React.FC<Props> = ({
                     confirmTrashId === selected.id ? (
                       <div className="lora-missing-bar">
                         <span className="lora-missing-hint">
-                          Mover arquivo real para a Lixeira do Windows?
+                          {bi(
+                            "Move actual file to Windows Recycle Bin?",
+                            "Mover arquivo real para a Lixeira do Windows?"
+                          )}
                         </span>
                         <div style={{ display: "flex", gap: 4 }}>
                           <button
@@ -452,14 +521,14 @@ export const GalleryModal: React.FC<Props> = ({
                             className="small lora-clean-btn"
                             onClick={() => void handleDelete(selected, true)}
                           >
-                            Confirmar Lixeira
+                            {bi("Confirm Recycle Bin", "Confirmar Lixeira")}
                           </button>
                           <button
                             type="button"
                             className="small"
                             onClick={() => setConfirmTrashId(null)}
                           >
-                            Cancelar
+                            {bi("Cancel", "Cancelar")}
                           </button>
                         </div>
                       </div>
@@ -469,7 +538,7 @@ export const GalleryModal: React.FC<Props> = ({
                         className="small lora-clean-btn"
                         onClick={() => setConfirmTrashId(selected.id)}
                       >
-                        Mover Arquivo p/ Lixeira do Windows
+                        {bi("Move File to Windows Recycle Bin", "Mover Arquivo p/ Lixeira do Windows")}
                       </button>
                     )
                   )}
@@ -478,17 +547,21 @@ export const GalleryModal: React.FC<Props> = ({
                 {/* Ficha Técnica Completa */}
                 <div className="gallery-tech-sheet">
                   <div className="gallery-tech-row">
-                    <strong>Arquivo:</strong> {selected.subfolder ? `${selected.subfolder}/` : ""}
+                    <strong>{bi("File:", "Arquivo:")}</strong>{" "}
+                    {selected.subfolder ? `${selected.subfolder}/` : ""}
                     {selected.filename}
                   </div>
                   <div className="gallery-tech-row">
-                    <strong>Origem:</strong>{" "}
-                    {selected.source === "studio" ? "ComfyUI Studio" : "Importado (output/)"} ·{" "}
-                    {new Date(selected.createdAt).toLocaleString("pt-BR")}
+                    <strong>{bi("Source:", "Origem:")}</strong>{" "}
+                    {selected.source === "studio"
+                      ? "ComfyUI Studio"
+                      : bi("Imported (output/)", "Importado (output/)")}{" "}
+                    · {new Date(selected.createdAt).toLocaleString(lang === "en" ? "en-US" : "pt-BR")}
                   </div>
                   {selected.unetName && (
                     <div className="gallery-tech-row">
-                      <strong>Modelo Anima (UNET):</strong> {selected.unetName}
+                      <strong>{bi("Anima Model (UNET):", "Modelo Anima (UNET):")}</strong>{" "}
+                      {selected.unetName}
                     </div>
                   )}
                   {selected.textEncoderName && (
@@ -514,7 +587,7 @@ export const GalleryModal: React.FC<Props> = ({
                   </div>
                   {(selected.styleName || selected.characterName || selected.outfitName) && (
                     <div className="gallery-tech-row">
-                      <strong>Fichas:</strong>{" "}
+                      <strong>{bi("Profiles:", "Fichas:")}</strong>{" "}
                       {[selected.styleName, selected.characterName, selected.outfitName, selected.sceneName]
                         .filter(Boolean)
                         .join(" · ")}
@@ -528,26 +601,27 @@ export const GalleryModal: React.FC<Props> = ({
                   )}
                   {selected.filmGrain?.enabled && (
                     <div className="gallery-tech-row">
-                      <strong>Film Grain:</strong> Intensidade {selected.filmGrain.intensity.toFixed(2)}
+                      <strong>Film Grain:</strong> {bi("Intensity", "Intensidade")}{" "}
+                      {selected.filmGrain.intensity.toFixed(2)}
                     </div>
                   )}
                   {selected.crossEngineDetailer?.enabled && (
                     <div className="gallery-tech-row">
-                      <strong>Detailer Cross-Engine SDXL:</strong>{" "}
+                      <strong>{bi("Cross-Engine SDXL Detailer:", "Detailer Cross-Engine SDXL:")}</strong>{" "}
                       {selected.crossEngineDetailer.checkpointName}
-                      {selected.crossEngineDetailer.twoPass ? " · 2 Passes" : ""}
+                      {selected.crossEngineDetailer.twoPass ? bi(" · 2 Passes", " · 2 Passes") : ""}
                       {selected.crossEngineDetailer.useDmd2Lora ? " · DMD2 4-Step" : ""}
                     </div>
                   )}
                   {selected.positivePrompt && (
                     <div className="field" style={{ marginTop: 4 }}>
-                      <label>Prompt Positivo</label>
+                      <label>{bi("Positive Prompt", "Prompt Positivo")}</label>
                       <textarea className="mono" readOnly value={selected.positivePrompt} style={{ minHeight: 62 }} />
                     </div>
                   )}
                   {selected.negativePrompt && (
                     <div className="field">
-                      <label>Prompt Negativo</label>
+                      <label>{bi("Negative Prompt", "Prompt Negativo")}</label>
                       <textarea className="mono" readOnly value={selected.negativePrompt} style={{ minHeight: 46 }} />
                     </div>
                   )}

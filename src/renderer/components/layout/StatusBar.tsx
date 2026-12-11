@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BridgeStatus, ComfySystemInfo } from "../../../shared/types";
-import { TOOLTIPS_PT_BR } from "../../data/tooltipsPtBr";
+import { getTooltip } from "../../data/tooltips";
+import { useI18n } from "../../i18n";
 import {
   getTooltipSpeedMode,
   setTooltipSpeedMode,
@@ -34,9 +35,14 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   onFreeMemory,
   onToggleOffline
 }) => {
+  const { lang, setLang, t } = useI18n();
   const [freeState, setFreeState] = useState<"idle" | "loading" | "done">("idle");
   const [restartingBridge, setRestartingBridge] = useState(false);
   const [tooltipSpeed, setTooltipSpeed] = useState<TooltipSpeedMode>(() => getTooltipSpeedMode());
+
+  const tipBridge = getTooltip("topbar_bridge", lang);
+  const tipFreeVram = getTooltip("topbar_free_vram", lang);
+  const tipOffline = getTooltip("topbar_offline", lang);
 
   useEffect(() => {
     const sync = () => setTooltipSpeed(getTooltipSpeedMode());
@@ -79,15 +85,17 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   const ramSeverity = ramFree !== null && ramFree < 1.5 ? "warn" : "";
 
   return (
-    <footer className="studio-statusbar" role="status" aria-label="Barra de status do sistema">
+    <footer className="studio-statusbar" role="status" aria-label={t("statusbar.ariaLabel")}>
       {/* === GRUPO ESQUERDO: TELEMETRIA === */}
       <div className="statusbar-group">
         <StudioTooltip
-          title="ComfyUI Local"
+          title={t("statusbar.comfyLocal")}
           text={
             system?.connected
-              ? `Conectado a ${system.gpuName || "GPU local"}. Clique para atualizar status e lista de modelos.`
-              : `${system?.error || "ComfyUI desconectado em 127.0.0.1:8188."} Clique para tentar reconectar.`
+              ? t("statusbar.comfyConnectedText", { gpu: system.gpuName || t("statusbar.localGpu") })
+              : t("statusbar.comfyDisconnectedText", {
+                  error: system?.error || t("statusbar.comfyDefaultError")
+                })
           }
         >
           <button
@@ -97,7 +105,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
           >
             <span className={`status-dot ${system?.connected ? "online" : "offline"}`} />
             <span>
-              ComfyUI {system?.connected ? `v${system.comfyVersion ?? "Online"}` : "Offline"}
+              ComfyUI {system?.connected ? `v${system.comfyVersion ?? t("common.online")}` : t("common.offline")}
             </span>
           </button>
         </StudioTooltip>
@@ -107,9 +115,9 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         {bridgeStatus && (
           <>
             <StudioTooltip
-              title={TOOLTIPS_PT_BR.topbar_bridge.title}
-              text={TOOLTIPS_PT_BR.topbar_bridge.text}
-              tip="Clique esquerdo: abre Projetos · Botão direito: reinicia a Bridge"
+              title={tipBridge.title}
+              text={tipBridge.text}
+              tip={t("statusbar.bridgeTip")}
             >
               <button
                 type="button"
@@ -120,17 +128,19 @@ export const StatusBar: React.FC<StatusBarProps> = ({
                 <span className={`status-dot ${bridgeStatus.running ? "online" : "offline"}`} />
                 <span>
                   Bridge :{bridgeStatus.port} • {bridgeStatus.wsClients} WS
-                  {activeBridgeJobsCount > 0 ? ` • Fila ${activeBridgeJobsCount}` : ""}
+                  {activeBridgeJobsCount > 0
+                    ? ` • ${t("statusbar.bridgeQueue", { count: activeBridgeJobsCount })}`
+                    : ""}
                 </span>
               </button>
             </StudioTooltip>
-            <StudioTooltip title="Reiniciar Bridge API" text="Reinicia o servidor HTTP/WebSocket na porta local configurada.">
+            <StudioTooltip title={t("statusbar.restartBridgeTitle")} text={t("statusbar.restartBridgeText")}>
               <button
                 type="button"
                 className="statusbar-item clickable"
                 disabled={restartingBridge}
                 onClick={() => void handleRestartBridgeClick()}
-                aria-label="Reiniciar Bridge API"
+                aria-label={t("statusbar.restartBridgeTitle")}
               >
                 {restartingBridge ? "…" : "↻"}
               </button>
@@ -143,15 +153,15 @@ export const StatusBar: React.FC<StatusBarProps> = ({
             <span className="statusbar-sep" aria-hidden="true" />
             <span
               className={`statusbar-item tabular-nums ${vramSeverity}`}
-              title="VRAM livre / total reportada pela GPU no ComfyUI"
+              title={t("statusbar.vramTitle")}
             >
               VRAM {vramFree !== null ? vramFree.toFixed(2) : "?"}/{vramTotal !== null ? vramTotal.toFixed(0) : "?"}G
             </span>
             <span
               className={`statusbar-item tabular-nums ${ramSeverity}`}
-              title="Memória RAM livre do sistema reportada pelo ComfyUI"
+              title={t("statusbar.ramTitle")}
             >
-              RAM Livre {ramFree !== null ? ramFree.toFixed(2) : "?"}G
+              {t("statusbar.ramFree")} {ramFree !== null ? ramFree.toFixed(2) : "?"}G
             </span>
           </>
         )}
@@ -160,13 +170,13 @@ export const StatusBar: React.FC<StatusBarProps> = ({
           <>
             <span className="statusbar-sep" aria-hidden="true" />
             <StudioTooltip
-              title={`Carga Estimada (RTX 3060 12GB): ${pipelineLoad.label}`}
-              text={`Ativo agora: ${pipelineLoad.reasons.join(" · ")}.`}
+              title={t("statusbar.loadTitle", { label: pipelineLoad.label })}
+              text={t("statusbar.loadText", { reasons: pipelineLoad.reasons.join(" · ") })}
               tip={pipelineLoad.tip}
               alwaysShow={pipelineLoad.level === "heavy"}
             >
               <span className={`statusbar-item ${pipelineLoad.cssClass}`}>
-                Carga: {pipelineLoad.label}
+                {t("statusbar.loadPrefix")}: {pipelineLoad.label}
               </span>
             </StudioTooltip>
           </>
@@ -176,8 +186,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({
       {/* === GRUPO DIREITO: AÇÕES RÁPIDAS === */}
       <div className="statusbar-group">
         <StudioTooltip
-          title={TOOLTIPS_PT_BR.topbar_free_vram.title}
-          text={TOOLTIPS_PT_BR.topbar_free_vram.text}
+          title={tipFreeVram.title}
+          text={tipFreeVram.text}
           shortcut="Ctrl+Shift+F"
         >
           <button
@@ -187,24 +197,24 @@ export const StatusBar: React.FC<StatusBarProps> = ({
             onClick={() => void handleFreeClick()}
           >
             {freeState === "loading"
-              ? "Limpando VRAM…"
+              ? t("statusbar.clearingVram")
               : freeState === "done"
-                ? "✓ VRAM Livre"
-                : "Limpar VRAM"}
+                ? t("statusbar.vramCleared")
+                : t("statusbar.clearVram")}
           </button>
         </StudioTooltip>
 
         <span className="statusbar-sep" aria-hidden="true" />
 
         <StudioTooltip
-          title="Velocidade do Guia Mouse"
-          text="Controla quanto tempo o mouse precisa ficar parado sobre um botão para exibir a explicação didática."
+          title={t("statusbar.mouseGuideTitle")}
+          text={t("statusbar.mouseGuideText")}
           alwaysShow
         >
           <label style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
             <select
               className="statusbar-select"
-              aria-label="Velocidade do Guia Mouse"
+              aria-label={t("statusbar.mouseGuideTitle")}
               value={tooltipSpeed}
               onChange={(e) => {
                 const next = e.target.value as TooltipSpeedMode;
@@ -212,9 +222,9 @@ export const StatusBar: React.FC<StatusBarProps> = ({
                 setTooltipSpeedMode(next);
               }}
             >
-              <option value="fast">Guia Mouse: 0.6s</option>
-              <option value="normal">Guia Mouse: 1.5s</option>
-              <option value="off">Guia Mouse: Off</option>
+              <option value="fast">{t("statusbar.mouseGuideFast")}</option>
+              <option value="normal">{t("statusbar.mouseGuideNormal")}</option>
+              <option value="off">{t("statusbar.mouseGuideOff")}</option>
             </select>
           </label>
         </StudioTooltip>
@@ -222,15 +232,32 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         <span className="statusbar-sep" aria-hidden="true" />
 
         <StudioTooltip
-          title={TOOLTIPS_PT_BR.topbar_offline.title}
-          text={TOOLTIPS_PT_BR.topbar_offline.text}
+          title={t("statusbar.langTooltipTitle")}
+          text={t("statusbar.langTooltipText")}
+          alwaysShow
+        >
+          <button
+            type="button"
+            className="statusbar-item clickable"
+            aria-label={t("statusbar.langAria")}
+            onClick={() => setLang(lang === "en" ? "pt-BR" : "en")}
+          >
+            🌐 {lang === "en" ? "EN" : "PT-BR"}
+          </button>
+        </StudioTooltip>
+
+        <span className="statusbar-sep" aria-hidden="true" />
+
+        <StudioTooltip
+          title={tipOffline.title}
+          text={tipOffline.text}
         >
           <button
             type="button"
             className={`statusbar-item clickable ${offlineMode ? "ok" : "warn"}`}
             onClick={() => void onToggleOffline()}
           >
-            {offlineMode ? "Offline (Air-Gap)" : "Online (Whitelist)"}
+            {offlineMode ? t("statusbar.offlineMode") : t("statusbar.onlineMode")}
           </button>
         </StudioTooltip>
       </div>

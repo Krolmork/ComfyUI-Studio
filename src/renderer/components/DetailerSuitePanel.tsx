@@ -12,6 +12,7 @@ import {
   StyleProfile,
   TagEngineStatus
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 import { TagPromptInput } from "./TagPromptInput";
 
 export type StyleArtBucket = "anime" | "realistic_3d";
@@ -709,6 +710,7 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
   onToggleReplaceUnderscore,
   onRequestImportTags
 }) => {
+  const { lang, t } = useI18n();
   const [activeGroup, setActiveGroup] = useState<DetailerGroupKey>("head_face");
   const [expanded, setExpanded] = useState<Partial<Record<DetailerPassKey, boolean>>>({});
   const [calibrateNotice, setCalibrateNotice] = useState<string | null>(null);
@@ -756,8 +758,8 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
       detectorsCatalog
     );
     onChangeDetailer(calibrated);
-    const label = artBucket === "anime" ? "Anime 2D" : "3D / Realismo";
-    const msg = `24 slots calibrados para ${label} (modelos e denoise ajustados sem ativar todos).`;
+    const label = artBucket === "anime" ? t("detailers.styleAnime") : t("detailers.styleReal3d");
+    const msg = t("detailers.calibratedMsg", { style: label });
     setCalibrateNotice(msg);
     window.setTimeout(() => {
       setCalibrateNotice((curr) => (curr === msg ? null : curr));
@@ -870,7 +872,7 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                 })
               }
             />
-            <span className="adetailer-pass-name">{slot.label}</span>
+            <span className="adetailer-pass-name">{t(`detailers.slot.${slot.key}`)}</span>
           </label>
 
           <div className="adetailer-head-right">
@@ -923,7 +925,7 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
               onChange={(e) => handleDetectorChange(slot.key, e.target.value)}
             >
               {recommendedOptions.length > 0 && (
-                <optgroup label={`★ Recomendados — ${slot.label}`}>
+                <optgroup label={`★ ${t(`detailers.slot.${slot.key}`)}`}>
                   {recommendedOptions.map((opt) => (
                     <option key={opt.modelName} value={opt.modelName}>
                       {opt.label}
@@ -932,7 +934,7 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                 </optgroup>
               )}
               {otherOptions.length > 0 && (
-                <optgroup label="Outros detectores disponíveis">
+                <optgroup label={lang === "en" ? "Other available detectors" : "Outros detectores disponíveis"}>
                   {otherOptions.map((det) => {
                     const cat = getCatalogItem(det);
                     const prefix = cat ? `${formatArtStyleTag(cat.artStyle)} ` : "";
@@ -947,7 +949,7 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
               )}
               {modelMissing && (
                 <option value={pass.detector}>
-                  ⚠ {pass.detector} (ausente no ComfyUI — será ignorado)
+                  ⚠ {pass.detector} ({t("inspector.base.notDetected")})
                 </option>
               )}
             </select>
@@ -955,14 +957,14 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
             <div className="det-catalog-hint">
               {selectedCatalog ? (
                 <>
-                  <strong>Melhor para:</strong> {selectedCatalog.bestFor}{" "}
+                  <strong>{t("refs.ipa.bestFor")}</strong> {selectedCatalog.bestFor}{" "}
                   <span className="det-catalog-engines">
-                    <strong>· Motores:</strong> {selectedCatalog.recommendedEngines.join(", ")}
+                    · {selectedCatalog.recommendedEngines.join(", ")}
                   </span>
                 </>
               ) : (
                 <>
-                  <strong>Melhor para:</strong> {slot.fallbackTip}
+                  <strong>{t("refs.ipa.bestFor")}</strong> {slot.fallbackTip}
                 </>
               )}
             </div>
@@ -1051,7 +1053,7 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
 
             <div className="field">
               <div className="pm-field-head">
-                <label>Prompt específico do Detailer (opcional)</label>
+                <label>{t("detailers.promptOverride")}</label>
                 {selectedCatalog?.defaultPrompt && (
                   <button
                     type="button"
@@ -1059,9 +1061,9 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                     onClick={() =>
                       updatePass(slot.key, { promptOverride: selectedCatalog.defaultPrompt })
                     }
-                    title={`Preencher com: ${selectedCatalog.defaultPrompt}`}
+                    title={selectedCatalog.defaultPrompt}
                   >
-                    + Prompt sugerido
+                    + Prompt
                   </button>
                 )}
               </div>
@@ -1085,27 +1087,22 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
     <div className="section-card">
       <div className="section-header">
         <span className="section-title">
-          Suíte de Detailers ({activeCount}/{DETAILER_PASS_KEYS.length} ativos)
+          {t("detailers.title")} ({activeCount}/{DETAILER_PASS_KEYS.length})
         </span>
         <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
           {samAvailable && (
-            <span
-              className="pp-node-pill"
-              title="SAMLoader compartilhado para modelos BBOX (modelos SEGM usam máscara YOLO nativa)"
-            >
+            <span className="pp-node-pill" title="SAMLoader">
               SAM OK
             </span>
           )}
           <span className={`pp-node-pill ${detailerAvailable ? "" : "off"}`}>
-            {detailerAvailable ? `${detectors.length} modelos` : "Indisponível"}
+            {detailerAvailable ? t("common.modelsCount", { count: detectors.length }) : t("common.unavailable")}
           </span>
         </div>
       </div>
 
       {!detailerAvailable && (
-        <div className="pp-warning">
-          FaceDetailer / UltralyticsDetectorProvider não detectado no ComfyUI.
-        </div>
+        <div className="pp-warning">{t("detailers.nodesMissing")}</div>
       )}
 
       {/* 1. Cartão Motor dos Detailers (Cross-Engine SDXL) */}
@@ -1116,9 +1113,11 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
           }`}
         >
           <div className="cross-engine-head">
-            <span className="cross-engine-title">Motor dos Detailers (Cross-Engine SDXL)</span>
+            <span className="cross-engine-title">{t("detailers.crossEngineTitle")}</span>
             {recommendCrossEngine && (
-              <span className="guide-badge fam-zimage">Recomendado neste motor</span>
+              <span className="guide-badge fam-zimage">
+                {lang === "en" ? "Recommended" : "Recomendado"}
+              </span>
             )}
           </div>
 
@@ -1143,15 +1142,13 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                 });
               }}
             />
-            <span>
-              Usar Checkpoint SDXL dedicado nos Detailers (Recomendado p/ Z-Image, Anima e Qwen)
-            </span>
+            <span>{t("detailers.crossEngineEnable")}</span>
           </label>
 
           {crossEngine.enabled && (
             <div className="pp-subbox" style={{ marginTop: 4 }}>
               <div className="field">
-                <label>Checkpoint SDXL do Detailer ({checkpoints.length} detectados)</label>
+                <label>{t("detailers.crossEngineCheckpoint")} ({checkpoints.length})</label>
                 <select
                   value={crossEngine.checkpointName}
                   onChange={(e) =>
@@ -1166,16 +1163,13 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                   {crossEngine.checkpointName &&
                     !checkpoints.includes(crossEngine.checkpointName) && (
                       <option value={crossEngine.checkpointName}>
-                        {crossEngine.checkpointName} (não detectado)
+                        {crossEngine.checkpointName} {t("inspector.base.notDetected")}
                       </option>
                     )}
                 </select>
               </div>
 
-              <label
-                className="checkbox-row"
-                title="Encadeia 2 FaceDetailer em série para cada detalhe ativo (1º passe denoise 0.55 → 2º passe denoise 0.30, dilation 70, feather 35)."
-              >
+              <label className="checkbox-row">
                 <input
                   type="checkbox"
                   checked={crossEngine.twoPass !== false}
@@ -1183,17 +1177,10 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                     onChangeCrossEngine({ ...crossEngine, twoPass: e.target.checked })
                   }
                 />
-                <span>Refinamento em 2 Passes (0.55 → 0.30)</span>
+                <span>{t("detailers.crossEngineTwoPass")}</span>
               </label>
 
-              <label
-                className={`checkbox-row ${!hasDmd2Lora ? "disabled-label" : ""}`}
-                title={
-                  hasDmd2Lora
-                    ? `LoRA detectada: ${dmd2LoraName} (usa 8 steps / CFG 1.0 / lcm + exponential)`
-                    : "LoRA dmd2_sdxl_4step_lora_fp16.safetensors não encontrada em models/loras/ (usará 20 steps / CFG 5.0 / euler_ancestral)."
-                }
-              >
+              <label className={`checkbox-row ${!hasDmd2Lora ? "disabled-label" : ""}`}>
                 <input
                   type="checkbox"
                   disabled={!hasDmd2Lora}
@@ -1203,15 +1190,10 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                   }
                 />
                 <span>
-                  Acelerar com LoRA DMD2 4-Step (8 steps / CFG 1)
-                  {hasDmd2Lora ? " ✓" : " (não instalada)"}
+                  {t("detailers.crossEngineDmd2")}
+                  {hasDmd2Lora ? " ✓" : ` (${t("common.missing")})`}
                 </span>
               </label>
-
-              <div className="pp-warning" style={{ marginTop: 4 }}>
-                Aviso de VRAM (12 GB): Para evitar pico de RAM/VRAM ao trocar de motor no final,
-                feche programas pesados e use <strong>Limpar VRAM</strong> entre sessões.
-              </div>
             </div>
           )}
         </div>
@@ -1233,14 +1215,11 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
             : sams.includes("sam_vit_b_01ec64.pth")
               ? "sam_vit_b_01ec64.pth"
               : sams[0];
-        const autoEngineLabel = isHeavyEngine
-          ? "Z-Image / Qwen Edit → Base Leve (375 MB)"
-          : "SDXL / Anima → Large Equilibrado (1.25 GB)";
 
         return (
           <div className="sam-selector-box">
             <div className="sam-selector-head">
-              <span className="sam-selector-title">Máscara SAM (para detectores bbox/)</span>
+              <span className="sam-selector-title">{t("detailers.samLabel")}</span>
               <div className="sam-selector-head-actions">
                 {samMeta && (
                   <span className={`sam-tier-badge tier-${samMeta.tier}`}>
@@ -1251,9 +1230,8 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                   type="button"
                   className="small ghost sam-auto-btn"
                   onClick={() => onChangeSamModelName(autoTargetSam)}
-                  title={`Seleciona automaticamente o SAM ideal para o motor atual: ${autoEngineLabel}`}
                 >
-                  Auto (Motor Atual)
+                  {t("common.auto")}
                 </button>
               </div>
             </div>
@@ -1261,7 +1239,6 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
               <select
                 value={activeSam}
                 onChange={(e) => onChangeSamModelName(e.target.value)}
-                title="Modelo SAM usado pelo SAMLoader para refinar detectores bbox/"
               >
                 {sams.map((s) => {
                   const meta = samsCatalog.find(
@@ -1274,14 +1251,16 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
                   );
                 })}
                 {activeSam && !sams.includes(activeSam) && (
-                  <option value={activeSam}>{activeSam} (não detectado)</option>
+                  <option value={activeSam}>
+                    {activeSam} {t("inspector.base.notDetected")}
+                  </option>
                 )}
               </select>
               <select
                 className="sam-device-select"
                 value={samDeviceMode || "AUTO"}
                 onChange={(e) => onChangeSamDeviceMode(e.target.value)}
-                title="Modo de dispositivo do SAMLoader (AUTO recomendado)"
+                aria-label={t("detailers.samDevice")}
               >
                 {samDeviceModes.map((dm) => (
                   <option key={dm} value={dm}>
@@ -1292,13 +1271,9 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
             </div>
             {samMeta && (
               <div className="sam-meta-tip">
-                <strong>Uso:</strong> {samMeta.bestFor} <span>· {samMeta.ramTip}</span>
+                {samMeta.bestFor} <span>· {samMeta.ramTip}</span>
               </div>
             )}
-            <div className="sam-static-hint">
-              Detectores <code>segm/</code> já usam máscara nativa; o SAM refina apenas os detectores{" "}
-              <code>bbox/</code>.
-            </div>
           </div>
         );
       })()}
@@ -1310,19 +1285,18 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
             type="button"
             className="small primary det-auto-btn"
             onClick={handleAutoSelectForStyle}
-            title="Calibra automaticamente o melhor detector e denoise de todos os 24 slots conforme o estilo ativo (Anime vs 3D/Realismo), sem ligar todos ao mesmo tempo."
           >
-            Auto-Selecionar Melhores para Estilo Atual (
-            {artBucket === "anime" ? "Anime" : "3D/Real"})
+            {t("detailers.autoCalibrate", {
+              style: artBucket === "anime" ? "Anime" : "3D/Real"
+            })}
           </button>
           <button
             type="button"
             className="small det-disable-all-btn"
             disabled={activeCount === 0}
             onClick={handleDisableAll}
-            title="Desliga todos os detailers ativos em 1 clique"
           >
-            Desligar Todos
+            {t("detailers.disableAll")}
           </button>
         </div>
       )}
@@ -1346,11 +1320,8 @@ export const DetailerSuitePanel: React.FC<DetailerSuitePanelProps> = ({
               }`}
               onClick={() => setActiveGroup(grp.key)}
             >
-              <span className="det-region-tab-label">{grp.label}</span>
-              <span
-                className={`det-region-count ${activeInGrp > 0 ? "has-active" : ""}`}
-                title={`${activeInGrp} ativo(s) de ${totalInGrp} nesta região`}
-              >
+              <span className="det-region-tab-label">{t(`detailers.group.${grp.key}`)}</span>
+              <span className={`det-region-count ${activeInGrp > 0 ? "has-active" : ""}`}>
                 {activeInGrp > 0 ? `${activeInGrp}/${totalInGrp}` : `${totalInGrp}`}
               </span>
             </button>

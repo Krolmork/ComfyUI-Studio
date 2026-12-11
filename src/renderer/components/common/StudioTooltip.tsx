@@ -1,5 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { getTooltip } from "../../data/tooltips";
+import { useI18n } from "../../i18n";
 
 export type TooltipSpeedMode = "fast" | "normal" | "off";
 
@@ -32,8 +34,9 @@ export function resolveTooltipDelayMs(mode: TooltipSpeedMode, explicitDelayMs?: 
 }
 
 interface StudioTooltipProps {
+  tooltipKey?: string;
   title?: string;
-  text: string;
+  text?: string;
   tip?: string;
   shortcut?: string;
   alwaysShow?: boolean;
@@ -43,6 +46,7 @@ interface StudioTooltipProps {
 }
 
 export const StudioTooltip: React.FC<StudioTooltipProps> = ({
+  tooltipKey,
   title,
   text,
   tip,
@@ -52,6 +56,12 @@ export const StudioTooltip: React.FC<StudioTooltipProps> = ({
   children,
   className
 }) => {
+  const { lang } = useI18n();
+  const resolved = tooltipKey ? getTooltip(tooltipKey, lang) : null;
+  const effTitle = title ?? resolved?.title;
+  const effText = text ?? resolved?.text ?? "";
+  const effTip = tip ?? resolved?.tip;
+  const effShortcut = shortcut ?? resolved?.shortcut;
   const triggerRef = useRef<HTMLSpanElement | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -100,9 +110,9 @@ export const StudioTooltip: React.FC<StudioTooltipProps> = ({
     top = Math.max(pad, Math.min(top, window.innerHeight - tipRect.height - pad));
 
     setCoords({ left, top });
-  }, [visible, title, text, tip, shortcut]);
+  }, [visible, effTitle, effText, effTip, effShortcut]);
 
-  if (!text?.trim()) {
+  if (!effText?.trim()) {
     return <>{children}</>;
   }
 
@@ -146,14 +156,14 @@ export const StudioTooltip: React.FC<StudioTooltipProps> = ({
             role="tooltip"
             style={{ left: coords.left, top: coords.top }}
           >
-            {(title || shortcut) && (
+            {(effTitle || effShortcut) && (
               <div className="studio-tooltip-head">
-                {title && <div className="studio-tooltip-title">{title}</div>}
-                {shortcut && <kbd className="studio-tooltip-shortcut">{shortcut}</kbd>}
+                {effTitle && <div className="studio-tooltip-title">{effTitle}</div>}
+                {effShortcut && <kbd className="studio-tooltip-shortcut">{effShortcut}</kbd>}
               </div>
             )}
-            <div className="studio-tooltip-text">{text}</div>
-            {tip && <div className="studio-tooltip-tip">{tip}</div>}
+            <div className="studio-tooltip-text">{effText}</div>
+            {effTip && <div className="studio-tooltip-tip">{effTip}</div>}
           </div>,
           document.body
         )}

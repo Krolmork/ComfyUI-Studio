@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { AppConfig, BackupInspectResult, LibraryData } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 interface Props {
   onClose: () => void;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
+  const { lang, bi } = useI18n();
   const [includeHistory, setIncludeHistory] = useState(true);
   const [includeTagCsvs, setIncludeTagCsvs] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -32,7 +34,10 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
         setErrorMsg(res.error);
       } else if (res.saved) {
         setNotice(
-          `Backup exportado com sucesso (${res.fileCount ?? 0} arquivo(s)) em: ${res.filePath}`
+          bi(
+            `Backup exported successfully (${res.fileCount ?? 0} file(s)) to: ${res.filePath}`,
+            `Backup exportado com sucesso (${res.fileCount ?? 0} arquivo(s)) em: ${res.filePath}`
+          )
         );
       }
     } finally {
@@ -46,7 +51,9 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
     const res = await window.studioAPI.backupInspect();
     if (res.canceled) return;
     if (res.error) {
-      setErrorMsg(`Erro ao inspecionar backup: ${res.error}`);
+      setErrorMsg(
+        bi(`Error inspecting backup: ${res.error}`, `Erro ao inspecionar backup: ${res.error}`)
+      );
       return;
     }
     setInspected(res);
@@ -60,16 +67,21 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
     try {
       const res = await window.studioAPI.backupRestore(inspected.zipPath, restoreMode);
       if (!res.ok) {
-        setErrorMsg(res.error ?? "Falha ao restaurar backup.");
+        setErrorMsg(res.error ?? bi("Failed to restore backup.", "Falha ao restaurar backup."));
         return;
       }
       if (res.library && res.config) {
         onRestored(res.library, res.config);
       }
       setNotice(
-        `Restauração concluída (${res.restoredFiles ?? 0} arquivo(s) no modo ${
-          restoreMode === "merge" ? "Mesclar" : "Substituir"
-        }). Snapshot de segurança salvo em: ${res.safetyBackupPath}`
+        bi(
+          `Restore completed (${res.restoredFiles ?? 0} file(s) in ${
+            restoreMode === "merge" ? "Merge" : "Replace"
+          } mode). Safety snapshot saved to: ${res.safetyBackupPath}`,
+          `Restauração concluída (${res.restoredFiles ?? 0} arquivo(s) no modo ${
+            restoreMode === "merge" ? "Mesclar" : "Substituir"
+          }). Snapshot de segurança salvo em: ${res.safetyBackupPath}`
+        )
       );
       setInspected(null);
     } finally {
@@ -84,9 +96,17 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
     try {
       const res = await window.studioAPI.createDesktopShortcut();
       if (!res.ok) {
-        setErrorMsg(res.error ?? "Falha ao criar atalho na Área de Trabalho.");
+        setErrorMsg(
+          res.error ??
+            bi("Failed to create Desktop shortcut.", "Falha ao criar atalho na Área de Trabalho.")
+        );
       } else {
-        setNotice(`Atalho criado na Área de Trabalho: ${res.shortcutPath}`);
+        setNotice(
+          bi(
+            `Desktop shortcut created: ${res.shortcutPath}`,
+            `Atalho criado na Área de Trabalho: ${res.shortcutPath}`
+          )
+        );
       }
     } finally {
       setCreatingShortcut(false);
@@ -97,9 +117,14 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <span>Backup, Restauração das Fichas &amp; Atalho do Windows</span>
+          <span>
+            {bi(
+              "Backup, Profile Restore & Windows Shortcut",
+              "Backup, Restauração das Fichas & Atalho do Windows"
+            )}
+          </span>
           <button className="small" onClick={onClose}>
-            Fechar
+            {bi("Close", "Fechar")}
           </button>
         </div>
 
@@ -109,9 +134,16 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
 
           {/* 1. Exportar Backup */}
           <div className="section-card">
-            <span className="section-title">1. Exportar Backup Completo (.zip)</span>
+            <span className="section-title">
+              {bi("1. Export Full Backup (.zip)", "1. Exportar Backup Completo (.zip)")}
+            </span>
             <div style={{ fontSize: 11.5, color: "#94a3b8", lineHeight: 1.4 }}>
-              Compacta <code>config.json</code>, workflows, estilos, personagens, roupas, cenários, imagens de referência, dicionários editáveis (poses/PT-BR) e catálogo de LoRAs.
+              {bi("Compresses ", "Compacta ")}
+              <code>config.json</code>
+              {bi(
+                ", workflows, styles, characters, outfits, scenes, reference images, editable dictionaries (poses/PT-BR), and LoRA catalog.",
+                ", workflows, estilos, personagens, roupas, cenários, imagens de referência, dicionários editáveis (poses/PT-BR) e catálogo de LoRAs."
+              )}
             </div>
 
             <label className="checkbox-row">
@@ -120,7 +152,10 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
                 checked={includeHistory}
                 onChange={(e) => setIncludeHistory(e.target.checked)}
               />
-              <span>Incluir Histórico da Galeria (<code>gallery_index.json</code>)</span>
+              <span>
+                {bi("Include Gallery History (", "Incluir Histórico da Galeria (")}
+                <code>gallery_index.json</code>)
+              </span>
             </label>
 
             <label className="checkbox-row">
@@ -129,7 +164,12 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
                 checked={includeTagCsvs}
                 onChange={(e) => setIncludeTagCsvs(e.target.checked)}
               />
-              <span>Incluir CSVs pesados de Tags Danbooru (~100 MB — desmarcado mantém backup leve)</span>
+              <span>
+                {bi(
+                  "Include heavy Danbooru Tag CSVs (~100 MB — unchecked keeps backup lightweight)",
+                  "Incluir CSVs pesados de Tags Danbooru (~100 MB — desmarcado mantém backup leve)"
+                )}
+              </span>
             </label>
 
             <div>
@@ -139,39 +179,61 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
                 disabled={exporting}
                 onClick={() => void handleExport()}
               >
-                {exporting ? "Gerando .zip..." : "Exportar Backup (.zip)"}
+                {exporting
+                  ? bi("Generating .zip...", "Gerando .zip...")
+                  : bi("Export Backup (.zip)", "Exportar Backup (.zip)")}
               </button>
             </div>
           </div>
 
           {/* 2. Restaurar Backup */}
           <div className="section-card">
-            <span className="section-title">2. Restaurar Backup (.zip)</span>
+            <span className="section-title">
+              {bi("2. Restore Backup (.zip)", "2. Restaurar Backup (.zip)")}
+            </span>
             <div>
               <button type="button" onClick={() => void handleInspect()}>
-                Selecionar Arquivo .zip...
+                {bi("Select .zip File...", "Selecionar Arquivo .zip...")}
               </button>
             </div>
 
             {inspected?.counts && (
               <div className="pp-subbox">
                 <div style={{ fontSize: 11.5, color: "#e2e8f0" }}>
-                  <strong>Arquivo selecionado:</strong> <code>{inspected.zipPath}</code>
+                  <strong>{bi("Selected file:", "Arquivo selecionado:")}</strong>{" "}
+                  <code>{inspected.zipPath}</code>
                 </div>
                 {inspected.createdAt && (
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                    Criado em: {new Date(inspected.createdAt).toLocaleString("pt-BR")}
+                    {bi("Created at:", "Criado em:")}{" "}
+                    {new Date(inspected.createdAt).toLocaleString(
+                      lang === "pt-BR" ? "pt-BR" : "en-US"
+                    )}
                     {inspected.appVersion ? ` (v${inspected.appVersion})` : ""}
                   </div>
                 )}
                 <div className="backup-counts-grid">
-                  <span><strong>{inspected.counts.characters}</strong> Personagens</span>
-                  <span><strong>{inspected.counts.outfits}</strong> Roupas</span>
-                  <span><strong>{inspected.counts.scenes}</strong> Cenários</span>
-                  <span><strong>{inspected.counts.styles}</strong> Estilos</span>
-                  <span><strong>{inspected.counts.workflows}</strong> Workflows</span>
-                  <span><strong>{inspected.counts.refs}</strong> Imagens Ref</span>
-                  <span><strong>{inspected.counts.history}</strong> Histórico</span>
+                  <span>
+                    <strong>{inspected.counts.characters}</strong> {bi("Characters", "Personagens")}
+                  </span>
+                  <span>
+                    <strong>{inspected.counts.outfits}</strong> {bi("Outfits", "Roupas")}
+                  </span>
+                  <span>
+                    <strong>{inspected.counts.scenes}</strong> {bi("Scenes", "Cenários")}
+                  </span>
+                  <span>
+                    <strong>{inspected.counts.styles}</strong> {bi("Styles", "Estilos")}
+                  </span>
+                  <span>
+                    <strong>{inspected.counts.workflows}</strong> {bi("Workflows", "Workflows")}
+                  </span>
+                  <span>
+                    <strong>{inspected.counts.refs}</strong> {bi("Ref Images", "Imagens Ref")}
+                  </span>
+                  <span>
+                    <strong>{inspected.counts.history}</strong> {bi("History", "Histórico")}
+                  </span>
                 </div>
 
                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 4 }}>
@@ -182,7 +244,10 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
                       checked={restoreMode === "merge"}
                       onChange={() => setRestoreMode("merge")}
                     />
-                    <span><strong>Mesclar (Recomendado)</strong> — mantém fichas extras deste PC</span>
+                    <span>
+                      <strong>{bi("Merge (Recommended)", "Mesclar (Recomendado)")}</strong>
+                      {bi(" — keeps extra profiles on this PC", " — mantém fichas extras deste PC")}
+                    </span>
                   </label>
                   <label className="checkbox-row">
                     <input
@@ -191,18 +256,28 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
                       checked={restoreMode === "replace"}
                       onChange={() => setRestoreMode("replace")}
                     />
-                    <span><strong>Substituir</strong> — sobrescreve pastas de dados pelo backup</span>
+                    <span>
+                      <strong>{bi("Replace", "Substituir")}</strong>
+                      {bi(
+                        " — overwrites data folders with the backup",
+                        " — sobrescreve pastas de dados pelo backup"
+                      )}
+                    </span>
                   </label>
                 </div>
 
                 <div className="guide-box guide-warn">
-                  <strong>Proteção Automática:</strong> Antes de extrair qualquer arquivo, um snapshot de segurança automático será salvo em{" "}
+                  <strong>{bi("Automatic Protection:", "Proteção Automática:")}</strong>{" "}
+                  {bi(
+                    "Before extracting any files, an automatic safety snapshot will be saved to ",
+                    "Antes de extrair qualquer arquivo, um snapshot de segurança automático será salvo em "
+                  )}
                   <code>runtime/data/backups/pre_restore_*.zip</code>.
                 </div>
 
                 <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
                   <button type="button" className="small" onClick={() => setInspected(null)}>
-                    Cancelar
+                    {bi("Cancel", "Cancelar")}
                   </button>
                   <button
                     type="button"
@@ -210,7 +285,9 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
                     disabled={restoring}
                     onClick={() => void handleConfirmRestore()}
                   >
-                    {restoring ? "Restaurando..." : "Confirmar Restauração"}
+                    {restoring
+                      ? bi("Restoring...", "Restaurando...")
+                      : bi("Confirm Restore", "Confirmar Restauração")}
                   </button>
                 </div>
               </div>
@@ -219,9 +296,16 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
 
           {/* 3. Atalho do Windows */}
           <div className="section-card">
-            <span className="section-title">3. Atalho do Windows</span>
+            <span className="section-title">
+              {bi("3. Windows Shortcut", "3. Atalho do Windows")}
+            </span>
             <div style={{ fontSize: 11.5, color: "#94a3b8" }}>
-              Cria o atalho <code>ComfyUI Studio.lnk</code> com o ícone oficial na sua Área de Trabalho apontando para o executável portátil.
+              {bi("Creates the ", "Cria o atalho ")}
+              <code>ComfyUI Studio.lnk</code>
+              {bi(
+                " shortcut with the official icon on your Desktop pointing to the portable executable.",
+                " com o ícone oficial na sua Área de Trabalho apontando para o executável portátil."
+              )}
             </div>
             <div>
               <button
@@ -230,14 +314,16 @@ export const BackupModal: React.FC<Props> = ({ onClose, onRestored }) => {
                 disabled={creatingShortcut}
                 onClick={() => void handleCreateShortcut()}
               >
-                {creatingShortcut ? "Criando atalho..." : "Criar Atalho na Área de Trabalho"}
+                {creatingShortcut
+                  ? bi("Creating shortcut...", "Criando atalho...")
+                  : bi("Create Desktop Shortcut", "Criar Atalho na Área de Trabalho")}
               </button>
             </div>
           </div>
         </div>
 
         <div className="modal-footer">
-          <button onClick={onClose}>Fechar</button>
+          <button onClick={onClose}>{bi("Close", "Fechar")}</button>
         </div>
       </div>
     </div>

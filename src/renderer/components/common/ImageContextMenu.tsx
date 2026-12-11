@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useI18n } from "../../i18n";
 
 export type ImageContextKind = "studio" | "gallery" | "project_slot";
 
@@ -43,6 +44,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
   onNotify,
   onError
 }) => {
+  const { bi } = useI18n();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState({ left: x, top: y });
 
@@ -93,8 +95,11 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
       } else if (res.saved) {
         onNotify?.(
           stripMetadata
-            ? `PNG limpo salvo sem metadados (${res.strippedChunks ?? 0} chunks removidos)!`
-            : "PNG original salvo com sucesso!"
+            ? bi(
+                `Clean PNG saved without metadata (${res.strippedChunks ?? 0} chunks removed)!`,
+                `PNG limpo salvo sem metadados (${res.strippedChunks ?? 0} chunks removidos)!`
+              )
+            : bi("Original PNG saved successfully!", "PNG original salvo com sucesso!")
         );
       }
     } catch (err: any) {
@@ -109,14 +114,23 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
     if (seed !== undefined) parts.push(`Seed: ${seed}`);
     const text = parts.join("\n");
     if (!text) {
-      onNotify?.("Sem prompt/seed registrados nesta imagem.");
+      onNotify?.(
+        bi("No prompt/seed recorded in this image.", "Sem prompt/seed registrados nesta imagem.")
+      );
       return;
     }
     try {
       await navigator.clipboard.writeText(text);
-      onNotify?.("Prompt & Seed copiados para a área de transferência!");
+      onNotify?.(
+        bi(
+          "Prompt & Seed copied to clipboard!",
+          "Prompt & Seed copiados para a área de transferência!"
+        )
+      );
     } catch {
-      onError?.("Falha ao copiar para a área de transferência.");
+      onError?.(
+        bi("Failed to copy to clipboard.", "Falha ao copiar para a área de transferência.")
+      );
     }
   };
 
@@ -125,7 +139,13 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
     try {
       const res = await window.studioAPI.revealFileInExplorer(localPathOrUrl || imageUrl);
       if (!res.ok) {
-        onError?.(res.error || "Não foi possível localizar o arquivo no Windows Explorer.");
+        onError?.(
+          res.error ||
+            bi(
+              "Could not locate the file in Windows Explorer.",
+              "Não foi possível localizar o arquivo no Windows Explorer."
+            )
+        );
       }
     } catch (err: any) {
       onError?.(err?.message ?? String(err));
@@ -150,7 +170,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
         }}
       >
         <span>🔍</span>
-        <span>Ver em Tela Cheia</span>
+        <span>{bi("View Fullscreen", "Ver em Tela Cheia")}</span>
       </button>
 
       <div className="studio-ctx-sep" />
@@ -162,7 +182,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
         onClick={() => void handleSave(false)}
       >
         <span>💾</span>
-        <span>Baixar / Salvar PNG Original</span>
+        <span>{bi("Download / Save Original PNG", "Baixar / Salvar PNG Original")}</span>
       </button>
 
       <button
@@ -172,7 +192,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
         onClick={() => void handleSave(true)}
       >
         <span>🧼</span>
-        <span>Baixar PNG Limpo (Sem Metadados)</span>
+        <span>{bi("Download Clean PNG (No Metadata)", "Baixar PNG Limpo (Sem Metadados)")}</span>
       </button>
 
       {(onOpenInStudio || onSendToImg2Img || onDeriveState || (onApproveOfficial && !isOfficial)) && (
@@ -190,7 +210,12 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
           }}
         >
           <span>🎨</span>
-          <span>Abrir no Estúdio Completo (vinculado a este Slot)</span>
+          <span>
+            {bi(
+              "Open in Full Studio (linked to this Slot)",
+              "Abrir no Estúdio Completo (vinculado a este Slot)"
+            )}
+          </span>
         </button>
       )}
 
@@ -205,7 +230,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
           }}
         >
           <span>🖌️</span>
-          <span>Enviar para IMG2IMG / Inpaint</span>
+          <span>{bi("Send to IMG2IMG / Inpaint", "Enviar para IMG2IMG / Inpaint")}</span>
         </button>
       )}
 
@@ -220,7 +245,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
           }}
         >
           <span>✨</span>
-          <span>Derivar Estado a partir desta imagem</span>
+          <span>{bi("Derive State from this image", "Derivar Estado a partir desta imagem")}</span>
         </button>
       )}
 
@@ -235,7 +260,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
           }}
         >
           <span>★</span>
-          <span>Aprovar como Oficial</span>
+          <span>{bi("Approve as Official", "Aprovar como Oficial")}</span>
         </button>
       )}
 
@@ -249,7 +274,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
           onClick={() => void handleCopyPromptSeed()}
         >
           <span>📋</span>
-          <span>Copiar Prompt &amp; Seed</span>
+          <span>{bi("Copy Prompt & Seed", "Copiar Prompt & Seed")}</span>
         </button>
       )}
 
@@ -260,7 +285,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
         onClick={() => void handleRevealInExplorer()}
       >
         <span>📂</span>
-        <span>Mostrar arquivo na pasta do Windows</span>
+        <span>{bi("Reveal file in Windows Explorer", "Mostrar arquivo na pasta do Windows")}</span>
       </button>
 
       {onDelete && (
@@ -276,7 +301,11 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
             }}
           >
             <span>🗑️</span>
-            <span>{context === "project_slot" ? "Descartar variante" : "Apagar imagem"}</span>
+            <span>
+              {context === "project_slot"
+                ? bi("Discard variant", "Descartar variante")
+                : bi("Delete image", "Apagar imagem")}
+            </span>
           </button>
         </>
       )}

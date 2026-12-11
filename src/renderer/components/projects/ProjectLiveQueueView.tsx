@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import type { BridgeJobRecord } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 
 interface ProjectLiveQueueViewProps {
   jobs: BridgeJobRecord[];
@@ -20,8 +21,27 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
   activeProjectId,
   onRefreshJobs
 }) => {
+  const { lang, bi } = useI18n();
   const [sourceFilter, setSourceFilter] = useState<"all" | "external_api" | "studio_ui">("all");
   const [onlyCurrentProject, setOnlyCurrentProject] = useState(false);
+
+  const statusLabel = (st: BridgeJobRecord["status"]) => {
+    switch (st) {
+      case "queued":
+        return bi("Queued", "Na fila");
+      case "running":
+        return bi("Running", "Executando");
+      case "completed":
+        return bi("Completed", "Concluído");
+      case "failed":
+        return bi("Failed", "Falhou");
+      case "cancelled":
+        return bi("Cancelled", "Cancelado");
+      default:
+        return st;
+    }
+  };
+  const locale = lang === "pt-BR" ? "pt-BR" : "en-US";
 
   const filtered = useMemo(() => {
     return jobs.filter((job) => {
@@ -51,20 +71,20 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
   return (
     <div className="proj-queue-view">
       <div className="proj-queue-toolbar">
-        <div className="mode-segmented" role="tablist" aria-label="Filtro de origem da fila">
+        <div className="mode-segmented" role="tablist" aria-label={bi("Queue source filter", "Filtro de origem da fila")}>
           <button
             type="button"
             className={`mode-seg-btn ${sourceFilter === "all" ? "active" : ""}`}
             onClick={() => setSourceFilter("all")}
           >
-            Todos ({jobs.length})
+            {bi("All", "Todos")} ({jobs.length})
           </button>
           <button
             type="button"
             className={`mode-seg-btn ${sourceFilter === "external_api" ? "active" : ""}`}
             onClick={() => setSourceFilter("external_api")}
           >
-            API Externa ({jobs.filter((j) => j.source === "external_api").length})
+            {bi("External API", "API Externa")} ({jobs.filter((j) => j.source === "external_api").length})
           </button>
           <button
             type="button"
@@ -82,10 +102,10 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
               checked={onlyCurrentProject}
               onChange={(e) => setOnlyCurrentProject(e.target.checked)}
             />
-            <span>Apenas projeto selecionado</span>
+            <span>{bi("Selected project only", "Apenas projeto selecionado")}</span>
           </label>
           <button type="button" className="small" onClick={() => void onRefreshJobs()}>
-            ↻ Atualizar Fila
+            {bi("↻ Refresh Queue", "↻ Atualizar Fila")}
           </button>
         </div>
       </div>
@@ -93,10 +113,12 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
       {/* === EM EXECUÇÃO === */}
       <div className="section-card">
         <div className="section-header">
-          <span className="section-title">Em Execução Agora ({runningJobs.length})</span>
+          <span className="section-title">{bi("Running Now", "Em Execução Agora")} ({runningJobs.length})</span>
         </div>
         {runningJobs.length === 0 ? (
-          <div className="proj-muted-hint">Nenhuma geração em execução no ComfyUI neste momento.</div>
+          <div className="proj-muted-hint">
+            {bi("No generation currently running in ComfyUI.", "Nenhuma geração em execução no ComfyUI neste momento.")}
+          </div>
         ) : (
           <div className="proj-queue-cards">
             {runningJobs.map((job) => (
@@ -110,7 +132,7 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
                     <span className="proj-pill">{job.mode}</span>
                   </div>
                   <span className={`proj-source-badge ${job.source}`}>
-                    {job.source === "external_api" ? "API Externa" : "Studio UI"}
+                    {job.source === "external_api" ? bi("External API", "API Externa") : "Studio UI"}
                   </span>
                 </div>
                 <div className="proj-progress-track">
@@ -120,7 +142,7 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
                   />
                 </div>
                 <div className="proj-job-active-foot">
-                  <span>{job.stage || "Processando..."}</span>
+                  <span>{job.stage || bi("Processing...", "Processando...")}</span>
                   <strong>{job.progress}%</strong>
                 </div>
               </div>
@@ -133,17 +155,17 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
       {queuedJobs.length > 0 && (
         <div className="section-card">
           <div className="section-header">
-            <span className="section-title">Aguardando na Fila ({queuedJobs.length})</span>
+            <span className="section-title">{bi("Waiting in Queue", "Aguardando na Fila")} ({queuedJobs.length})</span>
           </div>
           <div className="proj-queue-table-wrap">
             <table className="proj-queue-table">
               <thead>
                 <tr>
-                  <th>Origem</th>
-                  <th>Projeto</th>
-                  <th>Entidade / Slot</th>
-                  <th>Modo</th>
-                  <th>Solicitado</th>
+                  <th>{bi("Source", "Origem")}</th>
+                  <th>{bi("Project", "Projeto")}</th>
+                  <th>{bi("Entity / Slot", "Entidade / Slot")}</th>
+                  <th>{bi("Mode", "Modo")}</th>
+                  <th>{bi("Requested", "Solicitado")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -151,7 +173,7 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
                   <tr key={job.jobId}>
                     <td>
                       <span className={`proj-source-badge ${job.source}`}>
-                        {job.source === "external_api" ? "API Externa" : "Studio UI"}
+                        {job.source === "external_api" ? bi("External API", "API Externa") : "Studio UI"}
                       </span>
                     </td>
                     <td><code>{job.projectId}</code></td>
@@ -159,7 +181,7 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
                       <strong>{job.entityId}</strong> · <code>{job.slotKey}</code>
                     </td>
                     <td>{job.mode}</td>
-                    <td>{new Date(job.requestedAt).toLocaleTimeString("pt-BR")}</td>
+                    <td>{new Date(job.requestedAt).toLocaleTimeString(locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -171,11 +193,14 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
       {/* === HISTÓRICO RECENTE === */}
       <div className="section-card" style={{ flex: 1, minHeight: 0 }}>
         <div className="section-header">
-          <span className="section-title">Histórico Recente ({historyJobs.length})</span>
+          <span className="section-title">{bi("Recent History", "Histórico Recente")} ({historyJobs.length})</span>
         </div>
         {historyJobs.length === 0 ? (
           <div className="proj-muted-hint">
-            Nenhum job finalizado ainda nesta sessão. Os pedidos da API externa e da aba Projetos aparecerão aqui em tempo real.
+            {bi(
+              "No completed jobs yet in this session. Requests from the external API and Projects tab will appear here in real time.",
+              "Nenhum job finalizado ainda nesta sessão. Os pedidos da API externa e da aba Projetos aparecerão aqui em tempo real."
+            )}
           </div>
         ) : (
           <div className="proj-queue-table-wrap">
@@ -183,12 +208,12 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
               <thead>
                 <tr>
                   <th>Status</th>
-                  <th>Origem</th>
-                  <th>Projeto</th>
-                  <th>Entidade / Slot</th>
-                  <th>Modo</th>
-                  <th>Horário</th>
-                  <th>Detalhes / Erro</th>
+                  <th>{bi("Source", "Origem")}</th>
+                  <th>{bi("Project", "Projeto")}</th>
+                  <th>{bi("Entity / Slot", "Entidade / Slot")}</th>
+                  <th>{bi("Mode", "Modo")}</th>
+                  <th>{bi("Time", "Horário")}</th>
+                  <th>{bi("Details / Error", "Detalhes / Erro")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -196,12 +221,12 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
                   <tr key={job.jobId}>
                     <td>
                       <span className={`proj-job-status ${job.status}`}>
-                        {STATUS_LABELS[job.status] || job.status}
+                        {statusLabel(job.status)}
                       </span>
                     </td>
                     <td>
                       <span className={`proj-source-badge ${job.source}`}>
-                        {job.source === "external_api" ? "API Externa" : "Studio UI"}
+                        {job.source === "external_api" ? bi("External API", "API Externa") : "Studio UI"}
                       </span>
                     </td>
                     <td><code>{job.projectId}</code></td>
@@ -210,7 +235,7 @@ export const ProjectLiveQueueView: React.FC<ProjectLiveQueueViewProps> = ({
                     </td>
                     <td>{job.mode}</td>
                     <td>
-                      {new Date(job.finishedAt || job.requestedAt).toLocaleTimeString("pt-BR")}
+                      {new Date(job.finishedAt || job.requestedAt).toLocaleTimeString(locale)}
                     </td>
                     <td className="proj-job-detail-cell">
                       {job.error ? (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { CharacterProfile, LoraEntry, OutfitProfile, SceneProfile } from "../../shared/types";
 import { EntityLoraEditor } from "./LoraStackPanel";
+import { useI18n } from "../i18n";
 
 export type EditableKind = "characters" | "outfits" | "scenes";
 
@@ -22,6 +23,7 @@ function slugify(name: string): string {
 }
 
 export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [], onClose, onSave }) => {
+  const { bi } = useI18n();
   const isChar = kind === "characters";
   const isOutfit = kind === "outfits";
   const charInit = isChar ? (initial as CharacterProfile | null) : null;
@@ -79,9 +81,12 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
   const [saving, setSaving] = useState(false);
 
   const titles: Record<EditableKind, string> = {
-    characters: "Ficha de Personagem (Corpo / Rosto / Cabelo Separados)",
-    outfits: "Roupa / Traje Independente",
-    scenes: "Cenário / Iluminação"
+    characters: bi(
+      "Character Profile (Separate Body / Face / Hair)",
+      "Ficha de Personagem (Corpo / Rosto / Cabelo Separados)"
+    ),
+    outfits: bi("Standalone Outfit / Costume", "Roupa / Traje Independente"),
+    scenes: bi("Scene / Lighting", "Cenário / Iluminação")
   };
 
   const handleSave = async () => {
@@ -131,28 +136,37 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <span>{initial ? `Editar: ${titles[kind]}` : `Novo: ${titles[kind]}`}</span>
-          <button className="small" onClick={onClose}>Fechar</button>
+          <span>
+            {initial
+              ? bi(`Edit: ${titles[kind]}`, `Editar: ${titles[kind]}`)
+              : bi(`New: ${titles[kind]}`, `Novo: ${titles[kind]}`)}
+          </span>
+          <button className="small" onClick={onClose}>
+            {bi("Close", "Fechar")}
+          </button>
         </div>
 
         <div className="modal-body">
           <div className="row-2">
             <div className="field">
-              <label>Nome Exibido</label>
+              <label>{bi("Display Name", "Nome Exibido")}</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ex.: Elena, Armadura Medieval, Biblioteca Antiga"
+                placeholder={bi(
+                  "e.g., Elena, Medieval Armor, Ancient Library",
+                  "Ex.: Elena, Armadura Medieval, Biblioteca Antiga"
+                )}
               />
             </div>
             <div className="field">
-              <label>ID do Arquivo JSON (opcional)</label>
+              <label>{bi("JSON File ID (optional)", "ID do Arquivo JSON (opcional)")}</label>
               <input
                 type="text"
                 value={id}
                 onChange={(e) => setId(e.target.value)}
-                placeholder="Gerado automaticamente se vazio"
+                placeholder={bi("Auto-generated if empty", "Gerado automaticamente se vazio")}
                 disabled={Boolean(initial)}
               />
             </div>
@@ -161,78 +175,101 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
           {isChar ? (
             <>
               <div className="section-card">
-                <div className="section-title">1. Fisionomia e Corpo</div>
+                <div className="section-title">{bi("1. Physique & Body", "1. Fisionomia e Corpo")}</div>
                 <div className="field">
-                  <label>Tags (Anime / Illustrious / Pony)</label>
+                  <label>{bi("Tags (Anime / Illustrious / Pony)", "Tags (Anime / Illustrious / Pony)")}</label>
                   <input
                     type="text"
                     value={bodyTags}
                     onChange={(e) => setBodyTags(e.target.value)}
-                    placeholder="Ex.: 1girl, solo, athletic build, pale skin"
+                    placeholder={bi(
+                      "e.g., 1girl, solo, athletic build, pale skin",
+                      "Ex.: 1girl, solo, athletic build, pale skin"
+                    )}
                   />
                 </div>
                 <div className="field">
-                  <label>Linguagem Natural (Realista / 3D)</label>
+                  <label>{bi("Natural Language (Realistic / 3D)", "Linguagem Natural (Realista / 3D)")}</label>
                   <input
                     type="text"
                     value={bodyNatural}
                     onChange={(e) => setBodyNatural(e.target.value)}
-                    placeholder="Ex.: A young woman with athletic build and pale skin"
+                    placeholder={bi(
+                      "e.g., A young woman with athletic build and pale skin",
+                      "Ex.: A young woman with athletic build and pale skin"
+                    )}
                   />
                 </div>
               </div>
 
               <div className="section-card">
-                <div className="section-title">2. Rosto e Olhos</div>
+                <div className="section-title">{bi("2. Face & Eyes", "2. Rosto e Olhos")}</div>
                 <div className="field">
                   <label>Tags</label>
                   <input
                     type="text"
                     value={faceTags}
                     onChange={(e) => setFaceTags(e.target.value)}
-                    placeholder="Ex.: amber eyes, sharp gaze, scar on cheek"
+                    placeholder={bi(
+                      "e.g., amber eyes, sharp gaze, scar on cheek",
+                      "Ex.: amber eyes, sharp gaze, scar on cheek"
+                    )}
                   />
                 </div>
                 <div className="field">
-                  <label>Linguagem Natural</label>
+                  <label>{bi("Natural Language", "Linguagem Natural")}</label>
                   <input
                     type="text"
                     value={faceNatural}
                     onChange={(e) => setFaceNatural(e.target.value)}
-                    placeholder="Ex.: piercing amber eyes and a small scar on her cheek"
+                    placeholder={bi(
+                      "e.g., piercing amber eyes and a small scar on her cheek",
+                      "Ex.: piercing amber eyes and a small scar on her cheek"
+                    )}
                   />
                 </div>
               </div>
 
               <div className="section-card">
-                <div className="section-title">3. Cabelo</div>
+                <div className="section-title">{bi("3. Hair", "3. Cabelo")}</div>
                 <div className="field">
                   <label>Tags</label>
                   <input
                     type="text"
                     value={hairTags}
                     onChange={(e) => setHairTags(e.target.value)}
-                    placeholder="Ex.: long wavy black hair, side bangs"
+                    placeholder={bi(
+                      "e.g., long wavy black hair, side bangs",
+                      "Ex.: long wavy black hair, side bangs"
+                    )}
                   />
                 </div>
                 <div className="field">
-                  <label>Linguagem Natural</label>
+                  <label>{bi("Natural Language", "Linguagem Natural")}</label>
                   <input
                     type="text"
                     value={hairNatural}
                     onChange={(e) => setHairNatural(e.target.value)}
-                    placeholder="Ex.: long wavy black hair with side bangs"
+                    placeholder={bi(
+                      "e.g., long wavy black hair with side bangs",
+                      "Ex.: long wavy black hair with side bangs"
+                    )}
                   />
                 </div>
               </div>
 
               <div className="field">
-                <label>Negativos Fixos do Personagem (traços que a IA não deve inventar)</label>
+                <label>
+                  {bi(
+                    "Fixed Character Negatives (traits the AI must not invent)",
+                    "Negativos Fixos do Personagem (traços que a IA não deve inventar)"
+                  )}
+                </label>
                 <input
                   type="text"
                   value={fixedNegative}
                   onChange={(e) => setFixedNegative(e.target.value)}
-                  placeholder="Ex.: blonde hair, blue eyes, glasses"
+                  placeholder={bi("e.g., blonde hair, blue eyes, glasses", "Ex.: blonde hair, blue eyes, glasses")}
                 />
               </div>
 
@@ -240,15 +277,25 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
                 availableLoras={availableLoras}
                 value={linkedLoras}
                 onChange={setLinkedLoras}
-                title="4. LoRAs Vinculadas ao Personagem (Opcional)"
+                title={bi(
+                  "4. Character-Linked LoRAs (Optional)",
+                  "4. LoRAs Vinculadas ao Personagem (Opcional)"
+                )}
               />
 
               <div className="section-card">
                 <div className="section-header">
-                  <span className="section-title">5. Referência Facial (IP-Adapter — Opcional)</span>
+                  <span className="section-title">
+                    {bi(
+                      "5. Face Reference (IP-Adapter — Optional)",
+                      "5. Referência Facial (IP-Adapter — Opcional)"
+                    )}
+                  </span>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button type="button" className="small primary" onClick={() => void handlePickFaceRef()}>
-                      {faceRefImage ? "Trocar Imagem" : "Escolher Rosto"}
+                      {faceRefImage
+                        ? bi("Change Image", "Trocar Imagem")
+                        : bi("Choose Face", "Escolher Rosto")}
                     </button>
                     {faceRefImage && (
                       <button
@@ -259,7 +306,7 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
                           setFaceRefPreview(null);
                         }}
                       >
-                        Remover
+                        {bi("Remove", "Remover")}
                       </button>
                     )}
                   </div>
@@ -267,17 +314,24 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
                 <div className="ref-picker-row">
                   <div className="ref-thumb-box">
                     {faceRefPreview ? (
-                      <img src={faceRefPreview} alt="Referência Facial" />
+                      <img src={faceRefPreview} alt={bi("Face Reference", "Referência Facial")} />
                     ) : (
-                      <span>Sem rosto</span>
+                      <span>{bi("No face", "Sem rosto")}</span>
                     )}
                   </div>
                   <div className="ref-picker-meta">
                     <div className="ref-path-text">
-                      {faceRefImage || "Nenhuma imagem vinculada (salva em runtime/data/refs/)"}
+                      {faceRefImage ||
+                        bi(
+                          "No image linked (saved in runtime/data/refs/)",
+                          "Nenhuma imagem vinculada (salva em runtime/data/refs/)"
+                        )}
                     </div>
                     <div className="ref-hint">
-                      Usada automaticamente pelo IP-Adapter no Modo Solo e nos slots do Palco 2D.
+                      {bi(
+                        "Automatically used by IP-Adapter in Solo Mode and 2D Stage slots.",
+                        "Usada automaticamente pelo IP-Adapter no Modo Solo e nos slots do Palco 2D."
+                      )}
                     </div>
                   </div>
                 </div>
@@ -286,19 +340,29 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
           ) : (
             <>
               <div className="field">
-                <label>Tags (para estilos Anime / Illustrious / Pony)</label>
+                <label>
+                  {bi(
+                    "Tags (for Anime / Illustrious / Pony styles)",
+                    "Tags (para estilos Anime / Illustrious / Pony)"
+                  )}
+                </label>
                 <textarea
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
-                  placeholder="Separado por vírgulas..."
+                  placeholder={bi("Comma-separated...", "Separado por vírgulas...")}
                 />
               </div>
               <div className="field">
-                <label>Descrição em Linguagem Natural (para Realista / 3D)</label>
+                <label>
+                  {bi(
+                    "Natural Language Description (for Realistic / 3D)",
+                    "Descrição em Linguagem Natural (para Realista / 3D)"
+                  )}
+                </label>
                 <textarea
                   value={natural}
                   onChange={(e) => setNatural(e.target.value)}
-                  placeholder="Frase descritiva em inglês..."
+                  placeholder={bi("Descriptive sentence in English...", "Frase descritiva em inglês...")}
                 />
               </div>
 
@@ -307,7 +371,7 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
                   availableLoras={availableLoras}
                   value={linkedLoras}
                   onChange={setLinkedLoras}
-                  title="LoRAs Vinculadas à Roupa (Opcional)"
+                  title={bi("Outfit-Linked LoRAs (Optional)", "LoRAs Vinculadas à Roupa (Opcional)")}
                 />
               )}
             </>
@@ -315,9 +379,11 @@ export const EntityModal: React.FC<Props> = ({ kind, initial, availableLoras = [
         </div>
 
         <div className="modal-footer">
-          <button onClick={onClose}>Cancelar</button>
+          <button onClick={onClose}>{bi("Cancel", "Cancelar")}</button>
           <button className="primary" onClick={handleSave} disabled={saving || !name.trim()}>
-            {saving ? "Salvando JSON..." : "Salvar em runtime/data/"}
+            {saving
+              ? bi("Saving JSON...", "Salvando JSON...")
+              : bi("Save to runtime/data/", "Salvar em runtime/data/")}
           </button>
         </div>
       </div>

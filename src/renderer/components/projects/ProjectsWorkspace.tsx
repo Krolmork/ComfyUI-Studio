@@ -22,7 +22,7 @@ import {
   TagEngineStatus,
   UpscalerCatalogItem
 } from "../../../shared/types";
-import { TOOLTIPS_PT_BR } from "../../data/tooltipsPtBr";
+import { useI18n } from "../../i18n";
 import { StudioTooltip } from "../common/StudioTooltip";
 import { ProjectCharactersView } from "./ProjectCharactersView";
 import { ProjectLiveQueueView } from "./ProjectLiveQueueView";
@@ -81,6 +81,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
   onPendingCountChange,
   onOpenSlotInFreeStudio
 }) => {
+  const { bi } = useI18n();
   const [projects, setProjects] = useState<ConnectedProjectConfig[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [catalog, setCatalog] = useState<ProjectCatalog | null>(null);
@@ -240,9 +241,19 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
     try {
       const res = await window.studioAPI.projects.requestExternalSync(activeProject.id);
       if (res.wsClients > 0) {
-        onNotify(`Pedido de sincronização enviado via WebSocket para ${res.wsClients} cliente(s)!`);
+        onNotify(
+          bi(
+            `Sync request sent via WebSocket to ${res.wsClients} client(s)!`,
+            `Pedido de sincronização enviado via WebSocket para ${res.wsClients} cliente(s)!`
+          )
+        );
       } else {
-        onNotify("Pedido de sync emitido (nenhum cliente WS conectado no momento).");
+        onNotify(
+          bi(
+            "Sync request emitted (no WS client connected right now).",
+            "Pedido de sync emitido (nenhum cliente WS conectado no momento)."
+          )
+        );
       }
     } catch (err: any) {
       onError(err?.message ?? String(err));
@@ -255,13 +266,21 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
     try {
       const res = await window.studioAPI.projects.syncMirror(activeProject.id);
       if (res.skipped) {
-        onNotify("Defina a pasta 'mirrorDir' em Configurações & Conexão para ativar o Espelho 0ms.");
+        onNotify(
+          bi(
+            "Set the 'mirrorDir' folder in Settings & Connection to enable 0ms Mirror.",
+            "Defina a pasta 'mirrorDir' em Configurações & Conexão para ativar o Espelho 0ms."
+          )
+        );
       } else if (res.ok) {
         onNotify(
-          `Espelho 0ms sincronizado: ${res.mirroredCount} slot(s) oficiais (${res.copiedFiles} arquivo(s) copiado(s)).`
+          bi(
+            `0ms Mirror synced: ${res.mirroredCount} official slot(s) (${res.copiedFiles} file(s) copied).`,
+            `Espelho 0ms sincronizado: ${res.mirroredCount} slot(s) oficiais (${res.copiedFiles} arquivo(s) copiado(s)).`
+          )
         );
       } else {
-        onError(res.error || "Falha ao sincronizar Espelho 0ms.");
+        onError(res.error || bi("Failed to sync 0ms Mirror.", "Falha ao sincronizar Espelho 0ms."));
       }
     } catch (err: any) {
       onError(err?.message ?? String(err));
@@ -291,7 +310,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
       setSlugTouched(false);
       setNewMirrorDir("");
       await loadProjects(created.id);
-      onNotify(`Projeto "${created.name}" criado!`);
+      onNotify(bi(`Project "${created.name}" created!`, `Projeto "${created.name}" criado!`));
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -349,8 +368,11 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
       await loadProjects(res.project.id);
       onNotify(
         res.manifestPath
-          ? `Projeto "${res.project.name}" conectado e comfyui-studio.project.json salvo!`
-          : `Projeto "${res.project.name}" conectado!`
+          ? bi(
+              `Project "${res.project.name}" connected and comfyui-studio.project.json saved!`,
+              `Projeto "${res.project.name}" conectado e comfyui-studio.project.json salvo!`
+            )
+          : bi(`Project "${res.project.name}" connected!`, `Projeto "${res.project.name}" conectado!`)
       );
     } catch (err: any) {
       onError(err?.message ?? String(err));
@@ -379,7 +401,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
       <div className="proj-topbar">
         <div className="proj-topbar-left">
           <label className="proj-sub-label" htmlFor="proj-select">
-            Projeto:
+            {bi("Project:", "Projeto:")}
           </label>
           <select
             id="proj-select"
@@ -389,7 +411,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
             disabled={projects.length === 0}
           >
             {projects.length === 0 ? (
-              <option value="">Nenhum projeto cadastrado</option>
+              <option value="">{bi("No projects registered", "Nenhum projeto cadastrado")}</option>
             ) : (
               projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -411,28 +433,26 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
               setShowNewModal(true);
             }}
           >
-            + Novo Projeto
+            {bi("+ New Project", "+ Novo Projeto")}
           </button>
 
-          <StudioTooltip
-            title={TOOLTIPS_PT_BR.proj_connect_folder.title}
-            text={TOOLTIPS_PT_BR.proj_connect_folder.text}
-          >
+          <StudioTooltip tooltipKey="proj_connect_folder">
             <button
               type="button"
               className="small btn-secondary"
               onClick={() => void handleOpenConnectFolderWizard()}
             >
-              🔌 Conectar Pasta de Jogo / App
+              {bi("🔌 Connect Game / App Folder", "🔌 Conectar Pasta de Jogo / App")}
             </button>
           </StudioTooltip>
 
           {catalog && (
             <span className="proj-stats-pill">
-              {catalog.stats.characterCount} pers. · {catalog.stats.sceneCount} cen. ·{" "}
-              {catalog.stats.officialSlots}/{catalog.stats.totalSlots} oficiais
+              {catalog.stats.characterCount} {bi("chars", "pers.")} · {catalog.stats.sceneCount}{" "}
+              {bi("scenes", "cen.")} · {catalog.stats.officialSlots}/{catalog.stats.totalSlots}{" "}
+              {bi("official", "oficiais")}
               {catalog.stats.pendingReviewSlots > 0
-                ? ` · ${catalog.stats.pendingReviewSlots} pend.`
+                ? ` · ${catalog.stats.pendingReviewSlots} ${bi("pend.", "pend.")}`
                 : ""}
             </span>
           )}
@@ -442,7 +462,10 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
           <span className={`studio-pill ${bridgeStatus?.running ? "ok" : "danger"}`}>
             <span className={`status-dot ${bridgeStatus?.running ? "online" : "offline"}`} />
             {bridgeStatus?.running
-              ? `Online :${bridgePort} · ${bridgeStatus.wsClients} cliente(s) WS`
+              ? bi(
+                  `Online :${bridgePort} · ${bridgeStatus.wsClients} WS client(s)`,
+                  `Online :${bridgePort} · ${bridgeStatus.wsClients} cliente(s) WS`
+                )
               : `Bridge Offline :${bridgePort}`}
           </span>
 
@@ -451,34 +474,33 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
               {catalog && catalog.pendingExportsCount > 0 && (
                 <span
                   className="studio-pill warn"
-                  title="Itens criados ou editados no Studio aguardando importação pelo App Externo"
+                  title={bi(
+                    "Items created or edited in Studio awaiting import by the External App",
+                    "Itens criados ou editados no Studio aguardando importação pelo App Externo"
+                  )}
                 >
-                  📤 {catalog.pendingExportsCount} pend. p/ App
+                  📤 {catalog.pendingExportsCount} {bi("pending for App", "pend. p/ App")}
                 </span>
               )}
-              <StudioTooltip
-                title={TOOLTIPS_PT_BR.proj_request_sync.title}
-                text={TOOLTIPS_PT_BR.proj_request_sync.text}
-              >
+              <StudioTooltip tooltipKey="proj_request_sync">
                 <button
                   type="button"
                   className="small btn-ghost"
                   onClick={() => void handleRequestExternalSync()}
                 >
-                  🔄 Pedir Sync
+                  {bi("🔄 Request Sync", "🔄 Pedir Sync")}
                 </button>
               </StudioTooltip>
-              <StudioTooltip
-                title={TOOLTIPS_PT_BR.proj_sync_mirror.title}
-                text={TOOLTIPS_PT_BR.proj_sync_mirror.text}
-              >
+              <StudioTooltip tooltipKey="proj_sync_mirror">
                 <button
                   type="button"
                   className="small btn-secondary"
                   disabled={syncingMirror}
                   onClick={() => void handleSyncMirror()}
                 >
-                  {syncingMirror ? "Sincronizando..." : "Sincronizar Espelho 0ms"}
+                  {syncingMirror
+                    ? bi("Syncing...", "Sincronizando...")
+                    : bi("Sync 0ms Mirror", "Sincronizar Espelho 0ms")}
                 </button>
               </StudioTooltip>
             </>
@@ -489,7 +511,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
             className="small"
             disabled={loading}
             onClick={() => void loadProjects(selectedProjectId)}
-            title="Recarregar projetos e catálogo do disco"
+            title={bi("Reload projects and catalog from disk", "Recarregar projetos e catálogo do disco")}
           >
             ↻
           </button>
@@ -504,7 +526,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
             className={`proj-subtab ${activeTab === "characters" ? "active" : ""}`}
             onClick={() => setActiveTab("characters")}
           >
-            Personagens
+            {bi("Characters", "Personagens")}
             {catalog && <span className="tab-badge">{catalog.characters.length}</span>}
           </button>
           <button
@@ -512,7 +534,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
             className={`proj-subtab ${activeTab === "scenes" ? "active" : ""}`}
             onClick={() => setActiveTab("scenes")}
           >
-            Cenários & Estações
+            {bi("Environments & Stations", "Cenários & Estações")}
             {catalog && <span className="tab-badge">{catalog.scenes.length}</span>}
           </button>
           <button
@@ -520,7 +542,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
             className={`proj-subtab ${activeTab === "story_scenes" ? "active" : ""}`}
             onClick={() => setActiveTab("story_scenes")}
           >
-            Cenas & Interações
+            {bi("Scenes & Interactions", "Cenas & Interações")}
             {catalog && <span className="tab-badge">{catalog.storyScenes.length}</span>}
           </button>
           <button
@@ -528,7 +550,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
             className={`proj-subtab ${activeTab === "queue" ? "active" : ""}`}
             onClick={() => setActiveTab("queue")}
           >
-            Fila ao Vivo
+            {bi("Live Queue", "Fila ao Vivo")}
             {activeQueueCount > 0 && (
               <span className="tab-badge warn">{activeQueueCount}</span>
             )}
@@ -538,7 +560,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
             className={`proj-subtab ${activeTab === "settings" ? "active" : ""}`}
             onClick={() => setActiveTab("settings")}
           >
-            Configurações & Conexão
+            {bi("Settings & Connection", "Configurações & Conexão")}
           </button>
         </div>
       )}
@@ -547,9 +569,12 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
       <div className="proj-body">
         {!activeProject ? (
           <div className="proj-empty-canvas">
-            <h2>Projetos Conectados & Studio Bridge</h2>
+            <h2>{bi("Connected Projects & Studio Bridge", "Projetos Conectados & Studio Bridge")}</h2>
             <p>
-              Crie um projeto conectado para organizar personagens (Roupas × Estados), cenários, direção de arte isolada e espelhamento local em 0ms sem misturar com o Estúdio Livre.
+              {bi(
+                "Create a connected project to organize characters (Outfits × States), environments, isolated art direction, and local 0ms mirroring without mixing with Free Studio.",
+                "Crie um projeto conectado para organizar personagens (Roupas × Estados), cenários, direção de arte isolada e espelhamento local em 0ms sem misturar com o Estúdio Livre."
+              )}
             </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
               <button
@@ -557,13 +582,13 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                 className="primary"
                 onClick={() => void handleOpenConnectFolderWizard()}
               >
-                🔌 Conectar Pasta de Jogo / App
+                {bi("🔌 Connect Game / App Folder", "🔌 Conectar Pasta de Jogo / App")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowNewModal(true)}
               >
-                + Criar Projeto Manualmente
+                {bi("+ Create Project Manually", "+ Criar Projeto Manualmente")}
               </button>
             </div>
           </div>
@@ -678,7 +703,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
         <div className="modal-backdrop" onClick={() => setShowNewModal(false)}>
           <div className="modal-card" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>+ Novo Projeto Conectado</h3>
+              <h3>{bi("+ New Connected Project", "+ Novo Projeto Conectado")}</h3>
               <button type="button" className="small" onClick={() => setShowNewModal(false)}>
                 ✕
               </button>
@@ -687,7 +712,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
               <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <div className="row-2">
                   <div className="field">
-                    <label>Nome do Projeto</label>
+                    <label>{bi("Project Name", "Nome do Projeto")}</label>
                     <input
                       type="text"
                       value={newName}
@@ -698,12 +723,12 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                           setNewSlug(sanitizeProjectSlug(val));
                         }
                       }}
-                      placeholder="Ex.: Dark Ages Chronicle"
+                      placeholder={bi("e.g., Dark Ages Chronicle", "Ex.: Dark Ages Chronicle")}
                       required
                     />
                   </div>
                   <div className="field">
-                    <label>ID / Slug (URL & Pasta)</label>
+                    <label>{bi("ID / Slug (URL & Folder)", "ID / Slug (URL & Pasta)")}</label>
                     <input
                       type="text"
                       value={newSlug}
@@ -719,7 +744,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
 
                 <div className="row-2">
                   <div className="field">
-                    <label>Tipo de App</label>
+                    <label>{bi("App Type", "Tipo de App")}</label>
                     <select
                       value={newAppType}
                       onChange={(e) => setNewAppType(e.target.value as ProjectAppType)}
@@ -728,11 +753,11 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                       <option value="renpy">Ren'Py</option>
                       <option value="rpgmaker">RPG Maker</option>
                       <option value="godot">Godot</option>
-                      <option value="custom">Outro</option>
+                      <option value="custom">{bi("Other", "Outro")}</option>
                     </select>
                   </div>
                   <div className="field">
-                    <label>Estilo Padrão</label>
+                    <label>{bi("Default Style", "Estilo Padrão")}</label>
                     <select
                       value={newDefaultStyleId}
                       onChange={(e) => setNewDefaultStyleId(e.target.value)}
@@ -747,42 +772,51 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                 </div>
 
                 <div className="field">
-                  <label>Política de Resolução</label>
+                  <label>{bi("Resolution Policy", "Política de Resolução")}</label>
                   <select
                     value={newPolicy}
                     onChange={(e) => setNewPolicy(e.target.value as ProjectResolutionPolicy)}
                   >
-                    <option value="fallback_and_queue">Fallback 0ms + Fila em Background</option>
-                    <option value="on_demand">Sob Demanda (Gera Imediatamente)</option>
-                    <option value="approved_only">Somente Aprovados (Sem GPU Automática)</option>
+                    <option value="fallback_and_queue">
+                      {bi("0ms Fallback + Background Queue", "Fallback 0ms + Fila em Background")}
+                    </option>
+                    <option value="on_demand">
+                      {bi("On Demand (Generate Immediately)", "Sob Demanda (Gera Imediatamente)")}
+                    </option>
+                    <option value="approved_only">
+                      {bi("Approved Only (No Automatic GPU)", "Somente Aprovados (Sem GPU Automática)")}
+                    </option>
                   </select>
                 </div>
 
                 <div className="field">
-                  <label>Pasta de Espelhamento 0ms (Opcional)</label>
+                  <label>{bi("0ms Mirror Folder (Optional)", "Pasta de Espelhamento 0ms (Opcional)")}</label>
                   <div className="proj-mirror-row">
                     <input
                       type="text"
                       value={newMirrorDir}
                       onChange={(e) => setNewMirrorDir(e.target.value)}
-                      placeholder="Ex.: C:\Path\To\YourGame\assets\studio_mirror"
+                      placeholder={bi(
+                        "e.g., C:\\Path\\To\\YourGame\\assets\\studio_mirror",
+                        "Ex.: C:\\Path\\To\\YourGame\\assets\\studio_mirror"
+                      )}
                     />
                     <button
                       type="button"
                       className="small"
                       onClick={() => void handlePickNewMirrorDir()}
                     >
-                      Escolher Pasta
+                      {bi("Choose Folder", "Escolher Pasta")}
                     </button>
                   </div>
                 </div>
               </div>
               <div className="modal-footer">
                 <button type="button" onClick={() => setShowNewModal(false)}>
-                  Cancelar
+                  {bi("Cancel", "Cancelar")}
                 </button>
                 <button type="submit" className="primary" disabled={creatingProject}>
-                  {creatingProject ? "Criando..." : "Criar Projeto"}
+                  {creatingProject ? bi("Creating...", "Criando...") : bi("Create Project", "Criar Projeto")}
                 </button>
               </div>
             </form>
@@ -794,25 +828,27 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
         <div className="modal-backdrop" onClick={() => setDetectedProject(null)}>
           <div className="modal-card" style={{ maxWidth: 580 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>🔌 Conectar Pasta de Jogo / App</h3>
+              <h3>{bi("🔌 Connect Game / App Folder", "🔌 Conectar Pasta de Jogo / App")}</h3>
               <button type="button" className="small" onClick={() => setDetectedProject(null)}>
                 ✕
               </button>
             </div>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="ok-banner" style={{ margin: 0 }}>
-                <strong>Engine Detectada:</strong> {detectedProject.engineLabel}{" "}
-                ({detectedProject.detectedSource === "manifest"
-                  ? "via comfyui-studio.project.json"
-                  : "detecção automática da estrutura"})
+                <strong>{bi("Detected Engine:", "Engine Detectada:")}</strong> {detectedProject.engineLabel}{" "}
+                (
+                {detectedProject.detectedSource === "manifest"
+                  ? bi("via comfyui-studio.project.json", "via comfyui-studio.project.json")
+                  : bi("automatic folder structure detection", "detecção automática da estrutura")}
+                )
               </div>
               <div className="proj-muted-hint">
-                Pasta: <code>{detectedProject.projectRootDir}</code>
+                {bi("Folder:", "Pasta:")} <code>{detectedProject.projectRootDir}</code>
               </div>
 
               <div className="row-2">
                 <div className="field">
-                  <label>Nome do Projeto</label>
+                  <label>{bi("Project Name", "Nome do Projeto")}</label>
                   <input
                     type="text"
                     value={detectedProject.name}
@@ -822,7 +858,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                   />
                 </div>
                 <div className="field">
-                  <label>Modo de Conexão</label>
+                  <label>{bi("Connection Mode", "Modo de Conexão")}</label>
                   <select
                     value={detectedProject.connectionMode}
                     onChange={(e) =>
@@ -832,15 +868,25 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                       })
                     }
                   >
-                    <option value="api_bridge">API em Tempo Real (REST + WebSocket :18189)</option>
-                    <option value="folder_sync">Pasta Direta (Ren'Py / RPG Maker / Godot / Unity)</option>
+                    <option value="api_bridge">
+                      {bi(
+                        "Real-Time API (REST + WebSocket :18189)",
+                        "API em Tempo Real (REST + WebSocket :18189)"
+                      )}
+                    </option>
+                    <option value="folder_sync">
+                      {bi(
+                        "Direct Folder (Ren'Py / RPG Maker / Godot / Unity)",
+                        "Pasta Direta (Ren'Py / RPG Maker / Godot / Unity)"
+                      )}
+                    </option>
                   </select>
                 </div>
               </div>
 
               <div className="row-2">
                 <div className="field">
-                  <label>Pasta de Sprites (relativa à raiz)</label>
+                  <label>{bi("Sprites Folder (relative to root)", "Pasta de Sprites (relativa à raiz)")}</label>
                   <input
                     type="text"
                     value={detectedProject.paths.spritesDir ?? ""}
@@ -853,7 +899,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                   />
                 </div>
                 <div className="field">
-                  <label>Pasta de Cenários / Fundos</label>
+                  <label>{bi("Scenery / Backgrounds Folder", "Pasta de Cenários / Fundos")}</label>
                   <input
                     type="text"
                     value={detectedProject.paths.sceneryDir ?? ""}
@@ -868,7 +914,7 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
               </div>
 
               <div className="field">
-                <label>Categorias de Roupas Detectadas</label>
+                <label>{bi("Detected Outfit Categories", "Categorias de Roupas Detectadas")}</label>
                 <div className="chips">
                   {detectedProject.taxonomy.outfitCategories.map((c) => (
                     <span
@@ -889,13 +935,15 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                   onChange={(e) => setWriteManifestOnConnect(e.target.checked)}
                 />
                 <span>
-                  Salvar manifesto portátil <code>comfyui-studio.project.json</code> na raiz do projeto
+                  {bi("Save portable manifest", "Salvar manifesto portátil")}{" "}
+                  <code>comfyui-studio.project.json</code>{" "}
+                  {bi("at the project root", "na raiz do projeto")}
                 </span>
               </label>
             </div>
             <div className="modal-footer">
               <button type="button" onClick={() => setDetectedProject(null)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button
                 type="button"
@@ -903,7 +951,9 @@ export const ProjectsWorkspace: React.FC<ProjectsWorkspaceProps> = ({
                 disabled={connectingDetected}
                 onClick={() => void handleConfirmConnectDetected()}
               >
-                {connectingDetected ? "Conectando..." : "Conectar & Salvar Manifesto"}
+                {connectingDetected
+                  ? bi("Connecting...", "Conectando...")
+                  : bi("Connect & Save Manifest", "Conectar & Salvar Manifesto")}
               </button>
             </div>
           </div>

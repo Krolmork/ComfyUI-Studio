@@ -4,7 +4,7 @@ import type {
   ProjectFinishingConfig,
   UpscalerCatalogItem
 } from "../../../shared/types";
-import { TOOLTIPS_PT_BR } from "../../data/tooltipsPtBr";
+import { useI18n } from "../../i18n";
 import { StudioTooltip } from "../common/StudioTooltip";
 
 interface ProjectFinishingControlsProps {
@@ -43,6 +43,7 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
   isEntityOverride = false,
   projectDefaults
 }) => {
+  const { bi } = useI18n();
   const samOptions = Array.from(new Set([...DEFAULT_SAMS, ...availableSams])).filter(Boolean);
   const upscalerOptions = Array.from(
     new Set([
@@ -76,17 +77,26 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
       <div className="proj-finishing-head">
         <strong>
           {isEntityOverride
-            ? "Acabamento Override (Opcional — Detailers / Upscaler / LUT)"
-            : "Acabamento Padrão do Projeto (Detailers / HiRes Upscaler / LUT)"}
+            ? bi(
+                "Finishing Override (Optional — Detailers / Upscaler / LUT)",
+                "Acabamento Override (Opcional — Detailers / Upscaler / LUT)"
+              )
+            : bi(
+                "Project Default Finishing (Detailers / HiRes Upscaler / LUT)",
+                "Acabamento Padrão do Projeto (Detailers / HiRes Upscaler / LUT)"
+              )}
         </strong>
         {isEntityOverride && (
           <button
             type="button"
             className="small"
             onClick={() => onChange({})}
-            title="Limpar overrides e herdar o acabamento padrão do projeto"
+            title={bi(
+              "Clear overrides and inherit project default finishing",
+              "Limpar overrides e herdar o acabamento padrão do projeto"
+            )}
           >
-            Herdar do Projeto
+            {bi("Inherit from Project", "Herdar do Projeto")}
           </button>
         )}
       </div>
@@ -98,7 +108,7 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
             checked={Boolean(value.enableFaceDetailer ?? projectDefaults?.enableFaceDetailer ?? true)}
             onChange={(e) => update({ enableFaceDetailer: e.target.checked })}
           />
-          <span>FaceDetailer (Rosto)</span>
+          <span>{bi("FaceDetailer (Face)", "FaceDetailer (Rosto)")}</span>
         </label>
 
         <label className="checkbox-row">
@@ -107,7 +117,7 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
             checked={Boolean(value.enableEyeDetailer ?? projectDefaults?.enableEyeDetailer ?? false)}
             onChange={(e) => update({ enableEyeDetailer: e.target.checked })}
           />
-          <span>EyeDetailer (Olhos)</span>
+          <span>{bi("EyeDetailer (Eyes)", "EyeDetailer (Olhos)")}</span>
         </label>
 
         <label className="checkbox-row">
@@ -116,7 +126,7 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
             checked={Boolean(value.enableHandDetailer ?? projectDefaults?.enableHandDetailer ?? false)}
             onChange={(e) => update({ enableHandDetailer: e.target.checked })}
           />
-          <span>HandDetailer (Mãos)</span>
+          <span>{bi("HandDetailer (Hands)", "HandDetailer (Mãos)")}</span>
         </label>
 
         <label className="checkbox-row">
@@ -131,12 +141,8 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
 
       <div className="row-3">
         <div className="field">
-          <StudioTooltip
-            title={TOOLTIPS_PT_BR.param_sam.title}
-            text={TOOLTIPS_PT_BR.param_sam.text}
-            tip={TOOLTIPS_PT_BR.param_sam.tip}
-          >
-            <label>SAM Loader (p/ BBOX)</label>
+          <StudioTooltip tooltipKey="param_sam">
+            <label>{bi("SAM Loader (for BBOX)", "SAM Loader (p/ BBOX)")}</label>
           </StudioTooltip>
           <select
             value={value.samModel ?? ""}
@@ -144,8 +150,8 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
           >
             <option value="">
               {isEntityOverride && projectDefaults?.samModel
-                ? `Herdar (${projectDefaults.samModel})`
-                : "Padrão Seguro (sam_vit_b_01ec64.pth)"}
+                ? `${bi("Inherit", "Herdar")} (${projectDefaults.samModel})`
+                : bi("Safe Default (sam_vit_b_01ec64.pth)", "Padrão Seguro (sam_vit_b_01ec64.pth)")}
             </option>
             {samOptions.map((s) => (
               <option key={s} value={s}>
@@ -156,12 +162,8 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
         </div>
 
         <div className="field">
-          <StudioTooltip
-            title={TOOLTIPS_PT_BR.param_hires.title}
-            text={TOOLTIPS_PT_BR.param_hires.text}
-            tip={TOOLTIPS_PT_BR.param_hires.tip}
-          >
-            <label>Modelo Upscaler</label>
+          <StudioTooltip tooltipKey="param_hires">
+            <label>{bi("Upscaler Model", "Modelo Upscaler")}</label>
           </StudioTooltip>
           <select
             value={value.upscalerModel ?? ""}
@@ -169,8 +171,8 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
           >
             <option value="">
               {isEntityOverride && projectDefaults?.upscalerModel
-                ? `Herdar (${projectDefaults.upscalerModel})`
-                : "Automático do Estilo"}
+                ? `${bi("Inherit", "Herdar")} (${projectDefaults.upscalerModel})`
+                : bi("Style Default", "Automático do Estilo")}
             </option>
             {upscalerOptions.map((u) => (
               <option key={u} value={u}>
@@ -182,7 +184,7 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
 
         <div className="field">
           <label>
-            Fator Upscale ({(value.upscaleBy ?? projectDefaults?.upscaleBy ?? 1.5).toFixed(2)}x)
+            {bi("Upscale Factor", "Fator Upscale")} ({(value.upscaleBy ?? projectDefaults?.upscaleBy ?? 1.5).toFixed(2)}x)
           </label>
           <input
             type="range"
@@ -197,12 +199,8 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
 
       <div className="row-2">
         <div className="field">
-          <StudioTooltip
-            title={TOOLTIPS_PT_BR.param_lut.title}
-            text={TOOLTIPS_PT_BR.param_lut.text}
-            tip={TOOLTIPS_PT_BR.param_lut.tip}
-          >
-            <label>LUT .cube (Cenários / Retratos)</label>
+          <StudioTooltip tooltipKey="param_lut">
+            <label>{bi(".cube LUT (Scenery / Portraits)", "LUT .cube (Cenários / Retratos)")}</label>
           </StudioTooltip>
           <select
             value={value.lutName ?? ""}
@@ -210,8 +208,8 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
           >
             <option value="">
               {isEntityOverride && projectDefaults?.lutName
-                ? `Herdar (${projectDefaults.lutName})`
-                : "Sem LUT"}
+                ? `${bi("Inherit", "Herdar")} (${projectDefaults.lutName})`
+                : bi("No LUT", "Sem LUT")}
             </option>
             {lutOptions.map((item) => (
               <option key={item.fileName} value={item.fileName}>
@@ -223,7 +221,7 @@ export const ProjectFinishingControls: React.FC<ProjectFinishingControlsProps> =
 
         <div className="field">
           <label>
-            Força da LUT ({Math.round((value.lutStrength ?? projectDefaults?.lutStrength ?? 0.55) * 100)}%)
+            {bi("LUT Strength", "Força da LUT")} ({Math.round((value.lutStrength ?? projectDefaults?.lutStrength ?? 0.55) * 100)}%)
           </label>
           <input
             type="range"

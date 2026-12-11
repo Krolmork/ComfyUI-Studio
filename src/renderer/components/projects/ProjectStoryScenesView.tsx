@@ -22,6 +22,7 @@ import {
   TagEngineStatus,
   UpscalerCatalogItem
 } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 import { ImageContextMenu } from "../common/ImageContextMenu";
 import { ImageLightboxModal, LightboxImageItem } from "../common/ImageLightboxModal";
 import { buildProjectFileUrl } from "./projectAssetUrl";
@@ -91,6 +92,16 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
   onError,
   onOpenSlotInFreeStudio
 }) => {
+  const { bi } = useI18n();
+  const formatCategoryLabel = (cat: string) => {
+    const key = cat.toLowerCase();
+    if (key === "evento") return bi("Event", "Evento");
+    if (key === "corte") return bi("Court", "Corte");
+    if (key === "intima") return bi("Intimate", "Íntima");
+    if (key === "interacao") return bi("Interaction", "Interação");
+    if (key === "combate") return bi("Combat", "Combate");
+    return cat.charAt(0).toUpperCase() + cat.slice(1);
+  };
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string>(storyScenes[0]?.id ?? "");
@@ -273,7 +284,9 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
       setNewPoseTags("");
       setNewContextTags("");
       setShowCreateForm(false);
-      onNotify(`Cena "${created.appState.title}" criada!`);
+      onNotify(
+        bi(`Scene "${created.appState.title}" created!`, `Cena "${created.appState.title}" criada!`)
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -298,7 +311,12 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
       };
       await window.studioAPI.projects.updateStorySceneDirection(project.id, selected.id, patch);
       await onRefreshCatalog();
-      onNotify(`Direção de arte da cena "${selected.appState.title}" salva!`);
+      onNotify(
+        bi(
+          `Art direction for scene "${selected.appState.title}" saved!`,
+          `Direção de arte da cena "${selected.appState.title}" salva!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -347,7 +365,12 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
         stateId: "main",
         forceRegenerate: true
       });
-      onNotify(`Cena "${selected.appState.title}" enfileirada (${selected.appState.recommendedMode})!`);
+      onNotify(
+        bi(
+          `Scene "${selected.appState.title}" queued (${selected.appState.recommendedMode})!`,
+          `Cena "${selected.appState.title}" enfileirada (${selected.appState.recommendedMode})!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -366,7 +389,12 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
         variantId
       });
       await onRefreshCatalog();
-      onNotify("Cena aprovada como ★ Oficial e espelho 0ms atualizado!");
+      onNotify(
+        bi(
+          "Scene approved as ★ Official and 0ms mirror updated!",
+          "Cena aprovada como ★ Oficial e espelho 0ms atualizado!"
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -387,7 +415,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
       });
       setVariantIdx(0);
       await onRefreshCatalog();
-      onNotify("Variante descartada.");
+      onNotify(bi("Variant discarded.", "Variante descartada."));
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -434,7 +462,12 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
         }
       );
       await onRefreshCatalog();
-      onNotify(`Cena "${selected.appState.title}" enfileirada para o App Externo (WS emitido)!`);
+      onNotify(
+        bi(
+          `Scene "${selected.appState.title}" queued for External App (WS emitted)!`,
+          `Cena "${selected.appState.title}" enfileirada para o App Externo (WS emitido)!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     }
@@ -472,13 +505,16 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Buscar cena (${storyScenes.length})...`}
+            placeholder={bi(
+              `Search scene (${storyScenes.length})...`,
+              `Buscar cena (${storyScenes.length})...`
+            )}
           />
           <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-            <option value="all">Todas Categorias</option>
+            <option value="all">{bi("All Categories", "Todas Categorias")}</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
-                {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                {formatCategoryLabel(cat)}
               </option>
             ))}
           </select>
@@ -487,25 +523,27 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
             className="small primary"
             onClick={() => setShowCreateForm((v) => !v)}
           >
-            + Nova Cena
+            {bi("+ New Scene", "+ Nova Cena")}
           </button>
         </div>
 
         {showCreateForm && (
           <form className="proj-inline-create-box" onSubmit={(e) => void handleCreateStoryScene(e)}>
-            <strong style={{ fontSize: 12 }}>Nova Cena / Interação</strong>
+            <strong style={{ fontSize: 12 }}>
+              {bi("New Scene / Interaction", "Nova Cena / Interação")}
+            </strong>
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Título (ex.: Audiência na Corte)"
+              placeholder={bi("Title (e.g., Court Audience)", "Título (ex.: Audiência na Corte)")}
               required
             />
             <div className="row-2">
               <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)}>
                 {DEFAULT_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {c.charAt(0).toUpperCase() + c.slice(1)}
+                    {formatCategoryLabel(c)}
                   </option>
                 ))}
               </select>
@@ -513,12 +551,12 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                 value={newMode}
                 onChange={(e) => setNewMode(e.target.value as "scene_solo" | "stage_multi")}
               >
-                <option value="scene_solo">Solo</option>
-                <option value="stage_multi">Multi-Personagem</option>
+                <option value="scene_solo">{bi("Solo", "Solo")}</option>
+                <option value="stage_multi">{bi("Multi-Character", "Multi-Personagem")}</option>
               </select>
             </div>
             <select value={newRoomId} onChange={(e) => setNewRoomId(e.target.value)}>
-              <option value="">Sala vinculada (opcional)</option>
+              <option value="">{bi("Linked room (optional)", "Sala vinculada (opcional)")}</option>
               {scenes.map((sc) => (
                 <option key={sc.id} value={sc.id}>
                   {sc.appState.name}
@@ -526,7 +564,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
               ))}
             </select>
             <div className="proj-muted-hint" style={{ fontSize: 11 }}>
-              Participantes:
+              {bi("Participants:", "Participantes:")}
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
               {characters.map((ch) => {
@@ -557,20 +595,26 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
               type="text"
               value={newPoseTags}
               onChange={(e) => setNewPoseTags(e.target.value)}
-              placeholder="Tags de pose (ex.: kneeling, looking up)"
+              placeholder={bi(
+                "Pose tags (e.g., kneeling, looking up)",
+                "Tags de pose (ex.: kneeling, looking up)"
+              )}
             />
             <input
               type="text"
               value={newContextTags}
               onChange={(e) => setNewContextTags(e.target.value)}
-              placeholder="Tags contexto (ex.: candlelight, dramatic)"
+              placeholder={bi(
+                "Context tags (e.g., candlelight, dramatic)",
+                "Tags contexto (ex.: candlelight, dramatic)"
+              )}
             />
             <div className="proj-inline-actions">
               <button type="button" className="small" onClick={() => setShowCreateForm(false)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button type="submit" className="small primary" disabled={busy}>
-                Criar Cena
+                {bi("Create Scene", "Criar Cena")}
               </button>
             </div>
           </form>
@@ -579,7 +623,10 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
         <div className="proj-entity-list">
           {filteredScenes.length === 0 ? (
             <div className="proj-empty-list">
-              Nenhuma cena dinâmica encontrada. Sincronize seu app ou clique em &quot;+ Nova Cena&quot;.
+              {bi(
+                'No dynamic scenes found. Sync your app or click "+ New Scene".',
+                'Nenhuma cena dinâmica encontrada. Sincronize seu app ou clique em "+ Nova Cena".'
+              )}
             </div>
           ) : (
             filteredScenes.map((st) => {
@@ -607,10 +654,11 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                   <div className="proj-entity-meta">
                     <div className="proj-entity-name" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span>{st.appState.title}</span>
-                      {st.isNew && <span className="proj-new-badge">Novo</span>}
+                      {st.isNew && <span className="proj-new-badge">{bi("New", "Novo")}</span>}
                     </div>
                     <div className="proj-entity-sub">
-                      {st.appState.category} · {st.appState.participantIds.length} pers. ·{" "}
+                      {formatCategoryLabel(st.appState.category)} · {st.appState.participantIds.length}{" "}
+                      {bi("chars", "pers.")} ·{" "}
                       {st.appState.recommendedMode === "stage_multi" ? "Multi" : "Solo"}
                     </div>
                   </div>
@@ -625,10 +673,17 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
       <section className="proj-entity-main">
         {!selected ? (
           <div className="proj-empty-canvas">
-            <h3>Cenas &amp; Interações Dinâmicas (storyScenes)</h3>
+            <h3>
+              {bi(
+                "Dynamic Scenes & Interactions (storyScenes)",
+                "Cenas & Interações Dinâmicas (storyScenes)"
+              )}
+            </h3>
             <p>
-              Cenas sincronizadas pelo app externo ou criadas no Studio suportam modo Solo e
-              Multi-Personagem com composição regional automática e FaceDetailer neutro.
+              {bi(
+                "Scenes synced by the external app or created in Studio support Solo and Multi-Character modes with automatic regional composition and neutral FaceDetailer.",
+                "Cenas sincronizadas pelo app externo ou criadas no Studio suportam modo Solo e Multi-Personagem com composição regional automática e FaceDetailer neutro."
+              )}
             </p>
           </div>
         ) : (
@@ -639,19 +694,22 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                 <div>
                   <span className="section-title">{selected.appState.title}</span>
                   <div className="proj-muted-hint">
-                    <code>{selected.id}</code> · {selected.appState.category} ·{" "}
+                    <code>{selected.id}</code> · {formatCategoryLabel(selected.appState.category)} ·{" "}
                     {selected.appState.recommendedMode === "stage_multi"
-                      ? "Multi-Personagem (Regional)"
-                      : "Cena Solo"}
+                      ? bi("Multi-Character (Regional)", "Multi-Personagem (Regional)")
+                      : bi("Solo Scene", "Cena Solo")}
                   </div>
                 </div>
                 <button
                   type="button"
                   className="small accent-btn"
                   onClick={() => void handleQueueExportToApp()}
-                  title="Enfileira esta cena e suas tags editadas em exports.json e emite evento WS para o App Externo"
+                  title={bi(
+                    "Queues this scene and its edited tags in exports.json and emits a WS event to the External App",
+                    "Enfileira esta cena e suas tags editadas em exports.json e emite evento WS para o App Externo"
+                  )}
                 >
-                  📤 Enviar p/ App Externo
+                  {bi("📤 Send to External App", "📤 Enviar p/ App Externo")}
                 </button>
               </div>
 
@@ -704,14 +762,14 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                   <img src={activeUrl} alt={selected.appState.title} loading="lazy" decoding="async" />
                 ) : (
                   <div className="proj-slot-empty">
-                    <span>Nenhuma variante gerada</span>
+                    <span>{bi("No variant generated", "Nenhuma variante gerada")}</span>
                     <small>{activeSlotKey}</small>
                   </div>
                 )}
                 {liveJob && (
                   <div className="proj-slot-progress-overlay">
                     <div className="proj-slot-progress-label">
-                      {liveJob.stage || "Processando..."} ({liveJob.progress}%)
+                      {liveJob.stage || bi("Processing...", "Processando...")} ({liveJob.progress}%)
                     </div>
                     <div className="proj-progress-track">
                       <div
@@ -753,7 +811,11 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                     <div className="proj-variant-info">
                       <span>Seed {activeVariant.seed}</span>
                       <span className="proj-engine-chip">{activeVariant.engineUsed}</span>
-                      {isOfficial && <span className="proj-status-badge official">★ Oficial</span>}
+                      {isOfficial && (
+                        <span className="proj-status-badge official">
+                          {bi("★ Official", "★ Oficial")}
+                        </span>
+                      )}
                     </div>
                   </>
                 ) : (
@@ -768,7 +830,11 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                   disabled={busy || Boolean(liveJob)}
                   onClick={() => void handleGenerate()}
                 >
-                  {liveJob ? "Gerando..." : activeVariant ? "Regerar Cena" : "Gerar Cena"}
+                  {liveJob
+                    ? bi("Generating...", "Gerando...")
+                    : activeVariant
+                      ? bi("Regenerate Scene", "Regerar Cena")
+                      : bi("Generate Scene", "Gerar Cena")}
                 </button>
                 {activeVariant && !isOfficial && (
                   <button
@@ -777,7 +843,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                     disabled={busy}
                     onClick={() => void handleApprove(activeVariant.variantId)}
                   >
-                    ★ Aprovar Oficial
+                    {bi("★ Approve Official", "★ Aprovar Oficial")}
                   </button>
                 )}
                 {activeVariant && (
@@ -787,7 +853,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                     disabled={busy}
                     onClick={() => void handleReject(activeVariant.variantId)}
                   >
-                    👎 Descartar
+                    {bi("👎 Discard", "👎 Descartar")}
                   </button>
                 )}
                 <button
@@ -795,14 +861,14 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                   className="small"
                   onClick={() => openRoundTrip(activeUrl || undefined)}
                 >
-                  🎨 Estúdio (Round-Trip)
+                  {bi("🎨 Studio (Round-Trip)", "🎨 Estúdio (Round-Trip)")}
                 </button>
               </div>
 
               {/* Participantes & Sala */}
               <div className="row-2">
                 <div className="field">
-                  <label>Modo de Composição</label>
+                  <label>{bi("Composition Mode", "Modo de Composição")}</label>
                   <select
                     value={selected.appState.recommendedMode}
                     onChange={(e) =>
@@ -811,17 +877,23 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                       })
                     }
                   >
-                    <option value="scene_solo">Cena Solo (1 participante)</option>
-                    <option value="stage_multi">Multi-Personagem (Regional 2+)</option>
+                    <option value="scene_solo">
+                      {bi("Solo Scene (1 participant)", "Cena Solo (1 participante)")}
+                    </option>
+                    <option value="stage_multi">
+                      {bi("Multi-Character (Regional 2+)", "Multi-Personagem (Regional 2+)")}
+                    </option>
                   </select>
                 </div>
                 <div className="field">
-                  <label>Sala / Cenário Vinculado</label>
+                  <label>{bi("Linked Room / Environment", "Sala / Cenário Vinculado")}</label>
                   <select
                     value={selected.appState.roomId ?? ""}
                     onChange={(e) => void handleUpdateParticipantsOrRoom({ roomId: e.target.value })}
                   >
-                    <option value="">Nenhum cenário vinculado</option>
+                    <option value="">
+                      {bi("No linked environment", "Nenhum cenário vinculado")}
+                    </option>
                     {scenes.map((sc) => (
                       <option key={sc.id} value={sc.id}>
                         {sc.appState.name}
@@ -832,7 +904,12 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
               </div>
 
               <div className="field">
-                <label>Participantes ({selected.appState.participantIds.length})</label>
+                <label>
+                  {bi(
+                    `Participants (${selected.appState.participantIds.length})`,
+                    `Participantes (${selected.appState.participantIds.length})`
+                  )}
+                </label>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {characters.map((ch) => {
                     const included = selected.appState.participantIds.includes(ch.id);
@@ -883,7 +960,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                             })
                           }
                         >
-                          <option value="">Roupa Padrão</option>
+                          <option value="">{bi("Default Outfit", "Roupa Padrão")}</option>
                           {(ch.appState.outfits ?? []).map((o) => (
                             <option key={o.id} value={o.id}>
                               {o.name}
@@ -901,7 +978,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                             })
                           }
                         >
-                          <option value="">Estado Normal</option>
+                          <option value="">{bi("Normal State", "Estado Normal")}</option>
                           {(ch.appState.states ?? []).map((st) => (
                             <option key={st.id} value={st.id}>
                               {st.label}
@@ -918,19 +995,26 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
             {/* Coluna Direita: Editor de Tags + Direção de Arte */}
             <div className="section-card proj-ownership-card studio-owned">
               <div className="section-header">
-                <span className="section-title">Tags &amp; Direção de Arte da Cena</span>
+                <span className="section-title">
+                  {bi("Scene Tags & Art Direction", "Tags & Direção de Arte da Cena")}
+                </span>
                 <button
                   type="button"
                   className="small primary"
                   disabled={savingDir}
                   onClick={() => void handleSaveDirection()}
                 >
-                  {savingDir ? "Salvando..." : "Salvar Direção"}
+                  {savingDir
+                    ? bi("Saving...", "Salvando...")
+                    : bi("Save Direction", "Salvar Direção")}
                 </button>
               </div>
 
               <ProjectTagEditor
-                title="Editor de Tags da Cena (Split Ownership)"
+                title={bi(
+                  "Scene Tag Editor (Split Ownership)",
+                  "Editor de Tags da Cena (Split Ownership)"
+                )}
                 mode={dirTagOverrides.mode}
                 onChangeMode={(mode) => setDirTagOverrides((prev) => ({ ...prev, mode }))}
                 removedTags={dirTagOverrides.removedTags ?? []}
@@ -950,19 +1034,19 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                 fields={[
                   {
                     key: "poseTags",
-                    label: "Poses",
+                    label: bi("Poses", "Poses"),
                     appTags: selected.appState.poseTags ?? [],
                     overrideTags: dirTagOverrides.poseTags ?? []
                   },
                   {
                     key: "contextTags",
-                    label: "Contexto / Ambiente",
+                    label: bi("Context / Environment", "Contexto / Ambiente"),
                     appTags: selected.appState.contextTags ?? [],
                     overrideTags: dirTagOverrides.contextTags ?? []
                   },
                   {
                     key: "negativeTags",
-                    label: "Negativo",
+                    label: bi("Negative", "Negativo"),
                     appTags: selected.appState.negativeTags ?? [],
                     overrideTags: dirTagOverrides.negativeTags ?? []
                   }
@@ -979,12 +1063,17 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
 
               <div className="row-2">
                 <div className="field">
-                  <label>Estilo / Motor Override</label>
+                  <label>{bi("Style / Engine Override", "Estilo / Motor Override")}</label>
                   <select
                     value={dirStyleOverride}
                     onChange={(e) => setDirStyleOverride(e.target.value)}
                   >
-                    <option value="">Usar padrão do projeto ({project.defaultStyleId})</option>
+                    <option value="">
+                      {bi(
+                        `Use project default (${project.defaultStyleId})`,
+                        `Usar padrão do projeto (${project.defaultStyleId})`
+                      )}
+                    </option>
                     {styles.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name} [{s.family.toUpperCase()}]
@@ -993,12 +1082,12 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                   </select>
                 </div>
                 <div className="field">
-                  <label>Seed Fixa Opcional</label>
+                  <label>{bi("Optional Fixed Seed", "Seed Fixa Opcional")}</label>
                   <input
                     type="number"
                     value={dirLockedSeed}
                     onChange={(e) => setDirLockedSeed(e.target.value)}
-                    placeholder="Vazio = aleatória"
+                    placeholder={bi("Empty = random", "Vazio = aleatória")}
                   />
                 </div>
               </div>
@@ -1009,7 +1098,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                 availableLoras={availableLoras}
                 loraCatalog={loraCatalog}
                 activeFamily={activeFamily}
-                title="LoRAs da Cena / Interação"
+                title={bi("Scene / Interaction LoRAs", "LoRAs da Cena / Interação")}
               />
 
               <ProjectFinishingControls
@@ -1026,7 +1115,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
 
               <div className="row-2">
                 <div className="field">
-                  <label>Tags Extras Positivas</label>
+                  <label>{bi("Extra Positive Tags", "Tags Extras Positivas")}</label>
                   <input
                     type="text"
                     value={dirExtraPos}
@@ -1034,7 +1123,7 @@ export const ProjectStoryScenesView: React.FC<ProjectStoryScenesViewProps> = ({
                   />
                 </div>
                 <div className="field">
-                  <label>Notas</label>
+                  <label>{bi("Notes", "Notas")}</label>
                   <input
                     type="text"
                     value={dirNotes}

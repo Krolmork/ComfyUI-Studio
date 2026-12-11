@@ -1,5 +1,6 @@
 import React from "react";
-import { ModelFamily, SpriteRemoverConfig } from "../../../shared/types";
+import { AppLanguage, ModelFamily, SpriteRemoverConfig } from "../../../shared/types";
+import { translate, useI18n } from "../../i18n";
 import { StudioTooltip } from "../common/StudioTooltip";
 
 export type InspectorSectionId =
@@ -39,7 +40,11 @@ export interface PipelineLoadEstimate {
   tip: string;
 }
 
-export function estimatePipelineLoad(input: PipelineLoadInput): PipelineLoadEstimate {
+export function estimatePipelineLoad(
+  input: PipelineLoadInput,
+  lang: AppLanguage = "en"
+): PipelineLoadEstimate {
+  const tr = (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars);
   const reasons: string[] = [];
   let score = 0;
 
@@ -52,59 +57,59 @@ export function estimatePipelineLoad(input: PipelineLoadInput): PipelineLoadEsti
 
   if (isQwen) {
     score += 3;
-    reasons.push("Motor Qwen Edit GGUF");
+    reasons.push(tr("pipeline.load.reason.qwen"));
   } else if (isZImage) {
     score += 2;
-    reasons.push("Motor Z-Image AuraFlow");
+    reasons.push(tr("pipeline.load.reason.zimage"));
   } else if (isAnima) {
     score += 2;
-    reasons.push("Motor Anima DiT");
+    reasons.push(tr("pipeline.load.reason.anima"));
   }
 
   if (input.activeDetailerCount > 0) {
     if (input.activeDetailerCount >= 3) {
       score += 2;
-      reasons.push(`${input.activeDetailerCount} Detailers simultâneos`);
+      reasons.push(tr("pipeline.load.reason.detailersMany", { count: input.activeDetailerCount }));
     } else {
       score += 1;
-      reasons.push(`${input.activeDetailerCount} Detailer(s)`);
+      reasons.push(tr("pipeline.load.reason.detailersFew", { count: input.activeDetailerCount }));
     }
     if (isSamH) {
       score += 3;
-      reasons.push("SAM ViT-H (~2.5 GB VRAM)");
+      reasons.push(tr("pipeline.load.reason.samH"));
     } else if (isSamL) {
       score += 1;
-      reasons.push("SAM ViT-L");
+      reasons.push(tr("pipeline.load.reason.samL"));
     }
     if (input.crossEngineEnabled) {
       score += 3;
-      reasons.push("Cross-Engine SDXL (2º checkpoint)");
+      reasons.push(tr("pipeline.load.reason.crossEngine"));
     }
   }
 
   if (input.hiresEnabled) {
     score += input.hiresUpscaleBy >= 1.8 ? 3 : 2;
-    reasons.push(`HiRes Fix ${input.hiresUpscaleBy.toFixed(1)}x`);
+    reasons.push(tr("pipeline.load.reason.hires", { scale: input.hiresUpscaleBy.toFixed(1) }));
   }
 
   if (input.ipAdapterEnabled) {
     score += 1;
-    reasons.push("IP-Adapter + CLIP Vision");
+    reasons.push(tr("pipeline.load.reason.ipa"));
   }
 
   if (input.controlNetEnabled) {
     score += 1;
-    reasons.push("ControlNet");
+    reasons.push(tr("pipeline.load.reason.cn"));
   }
 
   if (input.spriteEnabled && !input.spriteUnloadModel) {
     score += 1;
-    reasons.push("RMBG mantido em VRAM");
+    reasons.push(tr("pipeline.load.reason.rmbgKeep"));
   }
 
   if (input.width * input.height >= 1344 * 1024) {
     score += 1;
-    reasons.push(`Resolução alta (${input.width}×${input.height})`);
+    reasons.push(tr("pipeline.load.reason.highRes", { w: input.width, h: input.height }));
   }
 
   const isKnownHeavyCombo =
@@ -118,36 +123,36 @@ export function estimatePipelineLoad(input: PipelineLoadInput): PipelineLoadEsti
   if (isKnownHeavyCombo || score >= 6) {
     return {
       level: "heavy",
-      label: "Alto (12GB)",
+      label: tr("pipeline.load.heavy"),
       cssClass: "warn",
-      reasons: reasons.length > 0 ? reasons : ["Combinação pesada de módulos"],
-      tip: "Dica RTX 3060 (12 GB): prefira sam_vit_b_01ec64.pth ou clique em Limpar VRAM antes de gerar."
+      reasons: reasons.length > 0 ? reasons : [tr("pipeline.load.reason.heavyCombo")],
+      tip: tr("pipeline.load.tip.heavy")
     };
   }
 
   if (score >= 2) {
     return {
       level: "moderate",
-      label: "Moderado",
+      label: tr("pipeline.load.moderate"),
       cssClass: "info",
-      reasons: reasons.length > 0 ? reasons : ["Base + módulos extras ativos"],
-      tip: "Carga equilibrada para RTX 3060 (12 GB VRAM / 16 GB RAM)."
+      reasons: reasons.length > 0 ? reasons : [tr("pipeline.load.reason.moderateBase")],
+      tip: tr("pipeline.load.tip.moderate")
     };
   }
 
   return {
     level: "light",
-    label: "Leve",
+    label: tr("pipeline.load.light"),
     cssClass: "ok",
     reasons:
       reasons.length > 0
         ? reasons
         : [
-            `Motor base${input.activeLoraCount > 0 ? ` + ${input.activeLoraCount} LoRA(s)` : ""}${
-              input.lutEnabled || input.filmGrainEnabled ? " + Cor/LUT" : ""
-            }${input.spriteEnabled ? " + RMBG (unload)" : ""}`
+            `${tr("pipeline.load.reason.baseEngine")}${input.activeLoraCount > 0 ? ` + ${input.activeLoraCount} LoRA(s)` : ""}${
+              input.lutEnabled || input.filmGrainEnabled ? tr("pipeline.load.reason.colorLut") : ""
+            }${input.spriteEnabled ? tr("pipeline.load.reason.rmbgUnload") : ""}`
           ],
-    tip: "Execução leve e rápida na RTX 3060 (12 GB)."
+    tip: tr("pipeline.load.tip.light")
   };
 }
 
@@ -219,6 +224,7 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
   colorMatchEnabled,
   rawOverrideActive
 }) => {
+  const { t } = useI18n();
   const isQwen = activeFamily === "qwen_edit";
   const isZImage = activeFamily === "zimage";
   const isAnima = activeFamily === "anima";
@@ -239,13 +245,13 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
     ? "N/A"
     : refsActiveParts.length > 0
       ? refsActiveParts.join("+")
-      : "Off";
+      : t("common.off");
 
   const refsTooltipText = isQwen
-    ? "Qwen Edit GGUF já usa a imagem base diretamente via comando de texto; IP-Adapter e ControlNet não se aplicam."
+    ? t("pipeline.step3.qwen")
     : isNonSdxl
-      ? `IP-Adapter SDXL não se aplica a ${isZImage ? "Z-Image" : "Anima DiT"}, mas ControlNet nativo está disponível nesta seção.`
-      : "Controla IP-Adapter (rosto/estilo) e ControlNet (pose/estrutura) no Inspetor Direito.";
+      ? t("pipeline.step3.nonSdxl", { engine: isZImage ? "Z-Image" : "Anima DiT" })
+      : t("pipeline.step3.sdxl");
 
   const colorParts: string[] = [];
   if (lutEnabled) colorParts.push("LUT");
@@ -254,10 +260,10 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
   const colorActive = colorParts.length > 0;
 
   return (
-    <div className="pipeline-ribbon" role="toolbar" aria-label="Pipeline de execução na GPU">
+    <div className="pipeline-ribbon" role="toolbar" aria-label={t("pipeline.ariaLabel")}>
       <StudioTooltip
-        title="1. Motor Base & Amostragem"
-        text="Define Checkpoint/UNET, VAE, Resolução, Steps, CFG, Sampler e Seed. Clique para abrir no Inspetor."
+        title={t("pipeline.step1.title")}
+        text={t("pipeline.step1.text")}
       >
         <button
           type="button"
@@ -265,7 +271,7 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("base")}
         >
           <span className="pipeline-dot ok" />
-          <span className="pipeline-name">Base</span>
+          <span className="pipeline-name">{t("pipeline.step1.name")}</span>
           <span className="pipeline-meta tabular-nums">{baseSummary}</span>
         </button>
       </StudioTooltip>
@@ -273,12 +279,8 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
       <span className="pipeline-arrow" aria-hidden="true">→</span>
 
       <StudioTooltip
-        title="2. Pilha de LoRAs"
-        text={
-          hasLoraMismatch
-            ? "Atenção: há LoRA incompatível com o motor atual. Clique para revisar na seção LoRAs."
-            : "LoRAs herdadas (Estilo/Personagem/Roupa) e manuais aplicadas ao modelo. Clique para gerenciar."
-        }
+        title={t("pipeline.step2.title")}
+        text={hasLoraMismatch ? t("pipeline.step2.mismatch") : t("pipeline.step2.text")}
         alwaysShow={hasLoraMismatch}
       >
         <button
@@ -289,14 +291,14 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("loras")}
         >
           <span className={`pipeline-dot ${hasLoraMismatch ? "warn" : activeLoraCount > 0 ? "ok" : "off"}`} />
-          <span className="pipeline-name">LoRAs</span>
+          <span className="pipeline-name">{t("pipeline.step2.name")}</span>
           <span className="pipeline-meta tabular-nums">({activeLoraCount})</span>
         </button>
       </StudioTooltip>
 
       <span className="pipeline-arrow" aria-hidden="true">→</span>
 
-      <StudioTooltip title="3. Referências (IP-Adapter & ControlNet)" text={refsTooltipText}>
+      <StudioTooltip title={t("pipeline.step3.title")} text={refsTooltipText}>
         <button
           type="button"
           className={`pipeline-chip ${refsActiveParts.length > 0 ? "enabled" : ""} ${
@@ -305,7 +307,7 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("refs")}
         >
           <span className={`pipeline-dot ${isQwen ? "off" : refsActiveParts.length > 0 ? "ok" : "off"}`} />
-          <span className="pipeline-name">Refs</span>
+          <span className="pipeline-name">{t("pipeline.step3.name")}</span>
           <span className="pipeline-meta">{refsSummary}</span>
         </button>
       </StudioTooltip>
@@ -313,8 +315,8 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
       <span className="pipeline-arrow" aria-hidden="true">→</span>
 
       <StudioTooltip
-        title="4. ADetailer & SAM"
-        text="Refinamento automático de rosto, olhos, mãos e anatomia (até 24 detectores + SAM b/l/h e Cross-Engine SDXL)."
+        title={t("pipeline.step4.title")}
+        text={t("pipeline.step4.text")}
       >
         <button
           type="button"
@@ -324,7 +326,7 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("detailers")}
         >
           <span className={`pipeline-dot ${activeDetailerCount > 0 ? "ok" : "off"}`} />
-          <span className="pipeline-name">Detail</span>
+          <span className="pipeline-name">{t("pipeline.step4.name")}</span>
           <span className="pipeline-meta tabular-nums">
             ({activeDetailerCount}
             {activeDetailerCount > 0
@@ -338,8 +340,8 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
       <span className="pipeline-arrow" aria-hidden="true">→</span>
 
       <StudioTooltip
-        title="5. HiRes Fix / Upscale"
-        text="Amplia resolução e refina detalhes com UltimateSDUpscale + ColorMatch opcional."
+        title={t("pipeline.step5.title")}
+        text={t("pipeline.step5.text")}
       >
         <button
           type="button"
@@ -349,9 +351,9 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("upscale")}
         >
           <span className={`pipeline-dot ${hiresEnabled ? "ok" : "off"}`} />
-          <span className="pipeline-name">Upscale</span>
+          <span className="pipeline-name">{t("pipeline.step5.name")}</span>
           <span className="pipeline-meta tabular-nums">
-            {hiresEnabled ? `${hiresUpscaleBy.toFixed(1)}x` : "Off"}
+            {hiresEnabled ? `${hiresUpscaleBy.toFixed(1)}x` : t("common.off")}
           </span>
         </button>
       </StudioTooltip>
@@ -359,8 +361,8 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
       <span className="pipeline-arrow" aria-hidden="true">→</span>
 
       <StudioTooltip
-        title="6. Recorte Sprite PNG (RMBG)"
-        text="Remove o fundo automaticamente gerando PNG transparente (RMBG-2.0, BiRefNet-HR, BEN2 ou 1.4)."
+        title={t("pipeline.step6.title")}
+        text={t("pipeline.step6.text")}
       >
         <button
           type="button"
@@ -370,9 +372,9 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("rmbg")}
         >
           <span className={`pipeline-dot ${spriteEnabled ? "ok" : "off"}`} />
-          <span className="pipeline-name">RMBG</span>
+          <span className="pipeline-name">{t("pipeline.step6.name")}</span>
           <span className="pipeline-meta">
-            {spriteEnabled ? formatRmbgBadge(spriteEngine) : "Off"}
+            {spriteEnabled ? formatRmbgBadge(spriteEngine) : t("common.off")}
           </span>
         </button>
       </StudioTooltip>
@@ -380,8 +382,8 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
       <span className="pipeline-arrow" aria-hidden="true">→</span>
 
       <StudioTooltip
-        title="7. LUT .cube & Acabamento de Cor"
-        text="Aplica gradação cinematográfica (.cube), granulação Kodak Portra (Film Grain) e ColorMatch."
+        title={t("pipeline.step7.title")}
+        text={t("pipeline.step7.text")}
       >
         <button
           type="button"
@@ -391,20 +393,16 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("lut")}
         >
           <span className={`pipeline-dot ${colorActive ? "ok" : "off"}`} />
-          <span className="pipeline-name">LUT/Cor</span>
-          <span className="pipeline-meta">{colorActive ? colorParts.join("+") : "Off"}</span>
+          <span className="pipeline-name">{t("pipeline.step7.name")}</span>
+          <span className="pipeline-meta">{colorActive ? colorParts.join("+") : t("common.off")}</span>
         </button>
       </StudioTooltip>
 
       <span className="pipeline-arrow" aria-hidden="true">→</span>
 
       <StudioTooltip
-        title="8. Modo Raw / Override"
-        text={
-          rawOverrideActive
-            ? "Atenção: Override manual de Prompt ou Workflow JSON está ATIVO! Clique para revisar ou desligar."
-            : "Inspecione o prompt compilado ou envie um workflow JSON customizado diretamente ao ComfyUI."
-        }
+        title={t("pipeline.step8.title")}
+        text={rawOverrideActive ? t("pipeline.step8.active") : t("pipeline.step8.text")}
         alwaysShow={rawOverrideActive}
       >
         <button
@@ -415,8 +413,8 @@ export const PipelineRibbon: React.FC<PipelineRibbonProps> = ({
           onClick={() => onSelectSection("raw")}
         >
           <span className={`pipeline-dot ${rawOverrideActive ? "warn" : "off"}`} />
-          <span className="pipeline-name">Raw</span>
-          {rawOverrideActive && <span className="pipeline-meta">ON</span>}
+          <span className="pipeline-name">{t("pipeline.step8.name")}</span>
+          {rawOverrideActive && <span className="pipeline-meta">{t("common.on")}</span>}
         </button>
       </StudioTooltip>
     </div>

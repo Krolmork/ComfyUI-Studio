@@ -31,6 +31,7 @@ import { StudioBridgeServer } from "./studioBridgeServer";
 import { TagEngine } from "./tagEngine";
 import {
   AppConfig,
+  AppLanguage,
   BackupExportOptions,
   CharacterLookupMode,
   DesktopShortcutResult,
@@ -180,13 +181,18 @@ function sendMenuAction(action: string): void {
   mainWindow.webContents.send("studio:menu-action", action);
 }
 
-function buildAppMenu(): Menu {
+function normalizeAppLanguage(lang?: string): AppLanguage {
+  return lang === "pt-BR" ? "pt-BR" : "en";
+}
+
+function buildAppMenu(lang: AppLanguage = "en"): Menu {
+  const isPt = lang === "pt-BR";
   const template: MenuItemConstructorOptions[] = [
     {
-      label: "Arquivo",
+      label: isPt ? "Arquivo" : "File",
       submenu: [
         {
-          label: "Abrir pasta runtime/ no Explorer",
+          label: isPt ? "Abrir pasta runtime/ no Explorer" : "Open runtime/ Folder in Explorer",
           click: () => {
             if (store?.runtimeDir) {
               void shell.openPath(store.runtimeDir);
@@ -194,81 +200,83 @@ function buildAppMenu(): Menu {
           }
         },
         {
-          label: "Backup & Restauração de Fichas...",
+          label: isPt ? "Backup & Restauração de Fichas..." : "Backup & Restore Profiles...",
           click: () => sendMenuAction("open-backup")
         },
         {
-          label: "Recarregar Fichas (runtime/)",
+          label: isPt ? "Recarregar Fichas (runtime/)" : "Reload Profiles (runtime/)",
           click: () => sendMenuAction("reload-library")
         },
         { type: "separator" },
-        { label: "Sair", role: "quit" }
+        { label: isPt ? "Sair" : "Quit", role: "quit" }
       ]
     },
     {
-      label: "Editar",
+      label: isPt ? "Editar" : "Edit",
       submenu: [
-        { label: "Desfazer", role: "undo" },
-        { label: "Refazer", role: "redo" },
+        { label: isPt ? "Desfazer" : "Undo", role: "undo" },
+        { label: isPt ? "Refazer" : "Redo", role: "redo" },
         { type: "separator" },
-        { label: "Recortar", role: "cut" },
-        { label: "Copiar", role: "copy" },
-        { label: "Colar", role: "paste" },
-        { label: "Selecionar Tudo", role: "selectAll" }
+        { label: isPt ? "Recortar" : "Cut", role: "cut" },
+        { label: isPt ? "Copiar" : "Copy", role: "copy" },
+        { label: isPt ? "Colar" : "Paste", role: "paste" },
+        { label: isPt ? "Selecionar Tudo" : "Select All", role: "selectAll" }
       ]
     },
     {
-      label: "Exibir",
+      label: isPt ? "Exibir" : "View",
       submenu: [
         {
-          label: "Estúdio",
+          label: isPt ? "Estúdio" : "Studio",
           accelerator: "CmdOrCtrl+Shift+1",
           click: () => sendMenuAction("nav-studio")
         },
         {
-          label: "Projetos",
+          label: isPt ? "Projetos" : "Projects",
           accelerator: "CmdOrCtrl+Shift+2",
           click: () => sendMenuAction("nav-projects")
         },
         {
-          label: "Biblioteca",
+          label: isPt ? "Biblioteca" : "Library",
           accelerator: "CmdOrCtrl+Shift+3",
           click: () => sendMenuAction("nav-library")
         },
         { type: "separator" },
-        { label: "Recarregar Interface", role: "reload", accelerator: "CmdOrCtrl+R" },
+        { label: isPt ? "Recarregar Interface" : "Reload Interface", role: "reload", accelerator: "CmdOrCtrl+R" },
         {
-          label: "Ferramentas de Desenvolvedor",
+          label: isPt ? "Ferramentas de Desenvolvedor" : "Developer Tools",
           role: "toggleDevTools",
           accelerator: "CmdOrCtrl+Shift+I"
         },
         { type: "separator" },
-        { label: "Zoom Real", role: "resetZoom" },
-        { label: "Aumentar Zoom", role: "zoomIn" },
-        { label: "Diminuir Zoom", role: "zoomOut" },
+        { label: isPt ? "Zoom Real" : "Actual Size", role: "resetZoom" },
+        { label: isPt ? "Aumentar Zoom" : "Zoom In", role: "zoomIn" },
+        { label: isPt ? "Diminuir Zoom" : "Zoom Out", role: "zoomOut" },
         { type: "separator" },
-        { label: "Tela Cheia", role: "togglefullscreen", accelerator: "F11" }
+        { label: isPt ? "Tela Cheia" : "Toggle Full Screen", role: "togglefullscreen", accelerator: "F11" }
       ]
     },
     {
-      label: "Ferramentas",
+      label: isPt ? "Ferramentas" : "Tools",
       submenu: [
         {
-          label: "Limpar VRAM / RAM do ComfyUI (/free)",
+          label: isPt ? "Limpar VRAM / RAM do ComfyUI (/free)" : "Clear ComfyUI VRAM / RAM (/free)",
           accelerator: "CmdOrCtrl+Shift+F",
           click: () => sendMenuAction("free-memory")
         },
         {
-          label: "Monitor de Rede & Auditoria...",
+          label: isPt ? "Monitor de Rede & Auditoria..." : "Network Monitor & Audit...",
           click: () => sendMenuAction("open-network-monitor")
         },
         {
-          label: "Alternar Modo Offline (Air-Gap) / Whitelist",
+          label: isPt
+            ? "Alternar Modo Offline (Air-Gap) / Whitelist"
+            : "Toggle Offline (Air-Gap) / Whitelist Mode",
           click: () => sendMenuAction("toggle-offline-mode")
         },
         { type: "separator" },
         {
-          label: "Reiniciar Bridge API (:18189)",
+          label: isPt ? "Reiniciar Bridge API (:18189)" : "Restart Bridge API (:18189)",
           click: () => sendMenuAction("restart-bridge")
         }
       ]
@@ -286,7 +294,7 @@ function createWindow(): void {
     minWidth: 1100,
     minHeight: 720,
     backgroundColor: "#0d0f14",
-    title: "ComfyUI Studio — v1.4.1 Aberto",
+    title: "ComfyUI Studio — v1.4.2",
     ...(iconPath ? { icon: iconPath } : {}),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -382,6 +390,9 @@ app.whenReady().then(() => {
     const saved = store.saveConfig(newConfig);
     guard.setPolicy(saved.offlineMode, saved.allowedDomains);
     comfy.setBaseUrl(saved.comfyUrl);
+    if (prev.uiLanguage !== saved.uiLanguage) {
+      Menu.setApplicationMenu(buildAppMenu(normalizeAppLanguage(saved.uiLanguage)));
+    }
 
     const prevBridge = prev.bridgeApi;
     const nextBridge = saved.bridgeApi;
@@ -397,6 +408,14 @@ app.whenReady().then(() => {
         await studioBridgeServer.restart(nextBridge);
       }
     }
+    return saved;
+  });
+
+  ipcMain.handle("app:setLanguage", async (_ev, lang: AppLanguage) => {
+    const safeLang = normalizeAppLanguage(lang);
+    const current = store.loadConfig();
+    const saved = store.saveConfig({ ...current, uiLanguage: safeLang });
+    Menu.setApplicationMenu(buildAppMenu(safeLang));
     return saved;
   });
 
@@ -505,7 +524,7 @@ app.whenReady().then(() => {
   });
 
   studioBridgeServer = new StudioBridgeServer({
-    appVersion: app.getVersion() || "1.4.1",
+    appVersion: app.getVersion() || "1.4.2",
     projectStore,
     jobRunner: bridgeJobRunner,
     getComfyHealth: async () => {
@@ -1846,7 +1865,7 @@ app.whenReady().then(() => {
     }
   });
 
-  Menu.setApplicationMenu(buildAppMenu());
+  Menu.setApplicationMenu(buildAppMenu(normalizeAppLanguage(config.uiLanguage)));
   createWindow();
 
   app.on("activate", () => {

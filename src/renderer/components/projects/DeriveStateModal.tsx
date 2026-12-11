@@ -7,6 +7,7 @@ import {
   ProjectSlotMode,
   ProjectSlotVariant
 } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 import { buildProjectFileUrl } from "./projectAssetUrl";
 
 export interface DeriveStateModalProps {
@@ -63,6 +64,18 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
   onClose,
   onSubmit
 }) => {
+  const { bi } = useI18n();
+  const modeLabel = (m: ProjectSlotMode) =>
+    m === "sprite"
+      ? "Sprite (PNG RGBA)"
+      : m === "portrait"
+        ? bi("Portrait", "Retrato")
+        : m === "scene_solo"
+          ? bi("Solo Scene", "Cena Solo")
+          : m === "scenery"
+            ? bi("Scenery", "Cenário")
+            : bi("2D Stage", "Palco 2D");
+
   const candidates = useMemo<BaseCandidateOption[]>(() => {
     const preferredSameOutfitNormal = buildCharacterSlotKey(targetMode, targetOutfitId, "normal");
     const preferredDefaultNormal = buildCharacterSlotKey(targetMode, "default", "normal");
@@ -135,9 +148,9 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
       });
       if (res.ok && res.translatedText.trim()) {
         setInstruction(res.translatedText.trim());
-        setTranslateNotice(`Traduzido via ${res.providerUsed} (${res.elapsedMs} ms)`);
+        setTranslateNotice(bi(`Translated via ${res.providerUsed} (${res.elapsedMs} ms)`, `Traduzido via ${res.providerUsed} (${res.elapsedMs} ms)`));
       } else {
-        setError(res.error || "Não foi possível traduzir o texto.");
+        setError(res.error || bi("Could not translate the text.", "Não foi possível traduzir o texto."));
       }
     } catch (err: any) {
       setError(err?.message ?? String(err));
@@ -148,7 +161,7 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
 
   const handleConfirm = async () => {
     if (!selectedCandidate) {
-      setError("Nenhuma variante base selecionada.");
+      setError(bi("No base variant selected.", "Nenhuma variante base selecionada."));
       return;
     }
     setSubmitting(true);
@@ -175,9 +188,12 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
       <div className="modal-card proj-derive-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>✨ Derivar Estado — {character.appState.name}</h3>
+            <h3>✨ {bi("Derive State", "Derivar Estado")} — {character.appState.name}</h3>
             <div className="proj-muted-hint">
-              Gera o novo estado preservando rosto, pose e roupa da imagem base aprovada.
+              {bi(
+                "Generates the new state preserving face, pose, and outfit from the approved base image.",
+                "Gera o novo estado preservando rosto, pose e roupa da imagem base aprovada."
+              )}
             </div>
           </div>
           <button type="button" className="small" onClick={onClose}>
@@ -188,9 +204,9 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
         <div className="modal-body proj-derive-body">
           <div className="proj-derive-dest-banner">
             <span>
-              <strong>Destino:</strong> {targetOutfitName} · <strong>{targetStateLabel}</strong>
+              <strong>{bi("Target:", "Destino:")}</strong> {targetOutfitName} · <strong>{targetStateLabel}</strong>
             </span>
-            <span className="proj-pill">{MODE_LABELS[targetMode] || targetMode}</span>
+            <span className="proj-pill">{modeLabel(targetMode)}</span>
           </div>
 
           <div className="proj-derive-grid">
@@ -204,12 +220,12 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
                       selectedCandidate.variant.fileName,
                       selectedCandidate.variant.createdAt
                     )}
-                    alt="Imagem base"
+                    alt={bi("Base image", "Imagem base")}
                     loading="lazy"
                     decoding="async"
                   />
                 ) : (
-                  <div className="proj-muted-hint">Sem imagem base</div>
+                  <div className="proj-muted-hint">{bi("No base image", "Sem imagem base")}</div>
                 )}
               </div>
               {selectedCandidate && (
@@ -221,7 +237,7 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
 
             <div className="proj-derive-controls-col">
               <div className="field">
-                <label>Imagem Base (pré-selecionada no estado Normal da mesma roupa)</label>
+                <label>{bi("Base Image (pre-selected from Normal state of same outfit)", "Imagem Base (pré-selecionada no estado Normal da mesma roupa)")}</label>
                 <select
                   value={selectedCandidate?.variant.variantId ?? ""}
                   onChange={(e) => setSelectedVariantId(e.target.value)}
@@ -235,23 +251,23 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
               </div>
 
               <div className="field">
-                <label>Método de Derivação</label>
+                <label>{bi("Derivation Method", "Método de Derivação")}</label>
                 <div className="proj-method-grid">
                   <button
                     type="button"
                     className={`proj-method-card ${deriveEngine === "img2img" ? "active" : ""}`}
                     onClick={() => setDeriveEngine("img2img")}
                   >
-                    <strong>IMG2IMG (Mesmo Motor — Rápido)</strong>
-                    <span>Mantém o traço/estilo do personagem com denoise controlado e RMBG automático.</span>
+                    <strong>{bi("IMG2IMG (Same Engine — Fast)", "IMG2IMG (Mesmo Motor — Rápido)")}</strong>
+                    <span>{bi("Preserves character art style with controlled denoise and automatic RMBG.", "Mantém o traço/estilo do personagem com denoise controlado e RMBG automático.")}</span>
                   </button>
                   <button
                     type="button"
                     className={`proj-method-card ${deriveEngine === "qwen_edit" ? "active" : ""}`}
                     onClick={() => setDeriveEngine("qwen_edit")}
                   >
-                    <strong>Qwen Edit (Edição por Comando — Alta Fidelidade)</strong>
-                    <span>Qwen-Rapid-NSFW-v23 (4–6 steps, CFG 1.0) com liberação de VRAM ao concluir.</span>
+                    <strong>{bi("Qwen Edit (Text Command — High Fidelity)", "Qwen Edit (Edição por Comando — Alta Fidelidade)")}</strong>
+                    <span>{bi("Qwen-Rapid-NSFW-v23 (4–6 steps, CFG 1.0) with automatic VRAM cleanup on finish.", "Qwen-Rapid-NSFW-v23 (4–6 steps, CFG 1.0) com liberação de VRAM ao concluir.")}</span>
                   </button>
                 </div>
               </div>
@@ -259,7 +275,7 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
               {deriveEngine === "img2img" ? (
                 <div className="field">
                   <div className="proj-lora-header">
-                    <label>Denoise (força da alteração)</label>
+                    <label>{bi("Denoise (change strength)", "Denoise (força da alteração)")}</label>
                     <span className="proj-pill">{denoise.toFixed(2)}</span>
                   </div>
                   <input
@@ -271,13 +287,16 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
                     onChange={(e) => setDenoise(Number(e.target.value))}
                   />
                   <div className="proj-muted-hint">
-                    0.35–0.45 preserva melhor rosto e roupa; 0.50–0.65 permite mudanças de pose/expressão maiores.
+                    {bi(
+                      "0.35–0.45 better preserves face and outfit; 0.50–0.65 allows larger pose/expression changes.",
+                      "0.35–0.45 preserva melhor rosto e roupa; 0.50–0.65 permite mudanças de pose/expressão maiores."
+                    )}
                   </div>
                 </div>
               ) : (
                 <div className="field">
                   <div className="proj-lora-header">
-                    <label>Steps do Qwen Edit Rapid (CFG fixo em 1.0)</label>
+                    <label>{bi("Qwen Edit Rapid Steps (CFG fixed at 1.0)", "Steps do Qwen Edit Rapid (CFG fixo em 1.0)")}</label>
                     <span className="proj-pill">{qwenSteps} steps</span>
                   </div>
                   <input
@@ -289,7 +308,10 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
                     onChange={(e) => setQwenSteps(Number(e.target.value))}
                   />
                   <div className="proj-muted-hint">
-                    Usa Qwen-Rapid-NSFW-v23_Q3_K.gguf (UnetLoaderGGUF + TextEncodeQwenImageEditPlus) e executa POST /free ao terminar.
+                    {bi(
+                      "Uses Qwen-Rapid-NSFW-v23_Q3_K.gguf (UnetLoaderGGUF + TextEncodeQwenImageEditPlus) and runs POST /free on completion.",
+                      "Usa Qwen-Rapid-NSFW-v23_Q3_K.gguf (UnetLoaderGGUF + TextEncodeQwenImageEditPlus) e executa POST /free ao terminar."
+                    )}
                   </div>
                 </div>
               )}
@@ -298,24 +320,26 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
                 <div className="proj-lora-header">
                   <label>
                     {deriveEngine === "qwen_edit"
-                      ? "Instrução de Edição (EN recomendado — escreva em PT-BR e clique em Traduzir)"
-                      : "Instrução / Tags Extras Opcionais"}
+                      ? bi("Edit Instruction (English recommended)", "Instrução de Edição (EN recomendado — escreva em PT-BR e clique em Traduzir)")
+                      : bi("Optional Extra Instruction / Tags", "Instrução / Tags Extras Opcionais")}
                   </label>
                   <button
                     type="button"
                     className="small accent-btn"
                     disabled={translating || !instruction.trim()}
                     onClick={() => void handleTranslate()}
-                    title="Traduz a instrução de PT-BR para Inglês usando o tradutor gratuito do Studio"
                   >
-                    {translating ? "Traduzindo..." : "Traduzir PT-BR → EN"}
+                    {translating ? bi("Translating...", "Traduzindo...") : bi("Translate PT-BR → EN", "Traduzir PT-BR → EN")}
                   </button>
                 </div>
                 <textarea
                   rows={3}
                   value={instruction}
                   onChange={(e) => setInstruction(e.target.value)}
-                  placeholder="Ex.: mudar expressão para olhar faminto com presas sutis e gota de sangue no canto dos lábios, mantendo exatamente o rosto, cabelo, pose e vestido"
+                  placeholder={bi(
+                    "e.g., change expression to hungry gaze with subtle fangs, keeping exact face, hair, pose and dress",
+                    "Ex.: mudar expressão para olhar faminto com presas sutis e gota de sangue no canto dos lábios, mantendo exatamente o rosto, cabelo, pose e vestido"
+                  )}
                 />
                 {translateNotice && <div className="proj-ok-hint">{translateNotice}</div>}
               </div>
@@ -327,7 +351,7 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
 
         <div className="modal-footer">
           <button type="button" onClick={onClose} disabled={submitting}>
-            Cancelar
+            {bi("Cancel", "Cancelar")}
           </button>
           <button
             type="button"
@@ -335,7 +359,9 @@ export const DeriveStateModal: React.FC<DeriveStateModalProps> = ({
             disabled={submitting || !selectedCandidate}
             onClick={() => void handleConfirm()}
           >
-            {submitting ? "Enfileirando..." : "✨ Enfileirar Derivação na Bridge"}
+            {submitting
+              ? bi("Queueing...", "Enfileirando...")
+              : bi("✨ Queue Derivation in Bridge", "✨ Enfileirar Derivação na Bridge")}
           </button>
         </div>
       </div>

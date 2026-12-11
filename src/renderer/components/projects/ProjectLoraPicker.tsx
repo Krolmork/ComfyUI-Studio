@@ -9,6 +9,7 @@ import type {
   LoraFolderEngine,
   ModelFamily
 } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 import {
   normalizeLoraPath,
   resolveLoraCatalogEntry
@@ -67,8 +68,10 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
   availableLoras,
   loraCatalog,
   activeFamily,
-  title = "LoRAs da Direção de Arte"
+  title
 }) => {
+  const { bi } = useI18n();
+  const effectiveTitle = title ?? bi("Art Direction LoRAs", "LoRAs da Direção de Arte");
   const [search, setSearch] = useState("");
   const [onlyCompatible, setOnlyCompatible] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -175,20 +178,23 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
     <div className="proj-lora-box">
       <div className="proj-lora-header">
         <span className="proj-sub-label">
-          {title} ({value.filter((l) => l.enabled).length}/{value.length})
+          {effectiveTitle} ({value.filter((l) => l.enabled).length}/{value.length})
         </span>
         <button
           type="button"
           className="small primary"
           onClick={() => setPickerOpen((prev) => !prev)}
         >
-          {pickerOpen ? "Fechar Catálogo" : "+ Adicionar LoRA"}
+          {pickerOpen ? bi("Close Catalog", "Fechar Catálogo") : bi("+ Add LoRA", "+ Adicionar LoRA")}
         </button>
       </div>
 
       {value.length === 0 ? (
         <div className="proj-muted-hint">
-          Nenhuma LoRA vinculada a esta entidade. Clique em "+ Adicionar LoRA" para escolher do catálogo.
+          {bi(
+            'No LoRA linked to this entity. Click "+ Add LoRA" to pick from the catalog.',
+            'Nenhuma LoRA vinculada a esta entidade. Clique em "+ Adicionar LoRA" para escolher do catálogo.'
+          )}
         </div>
       ) : (
         <div className="proj-lora-active-list">
@@ -212,7 +218,7 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
                     type="button"
                     className="small"
                     onClick={() => handleRemove(idx)}
-                    title="Remover LoRA"
+                    title={bi("Remove LoRA", "Remover LoRA")}
                   >
                     ✕
                   </button>
@@ -220,7 +226,7 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
 
                 <div className="proj-lora-slider-row">
                   <span className="proj-muted-hint" style={{ minWidth: 38 }}>
-                    Peso
+                    {bi("Weight", "Peso")}
                   </span>
                   <div className="lora-slider-track-wrap">
                     <span className="lora-slider-zero-tick" />
@@ -268,7 +274,10 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={`Buscar LoRA compatível com ${activeFamily.toUpperCase()}...`}
+              placeholder={bi(
+                `Search LoRA compatible with ${activeFamily.toUpperCase()}...`,
+                `Buscar LoRA compatível com ${activeFamily.toUpperCase()}...`
+              )}
             />
             <label className="checkbox-row" style={{ whiteSpace: "nowrap", fontSize: 11 }}>
               <input
@@ -276,7 +285,7 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
                 checked={onlyCompatible}
                 onChange={(e) => setOnlyCompatible(e.target.checked)}
               />
-              <span>Só {activeFamily.toUpperCase()}</span>
+              <span>{bi(`${activeFamily.toUpperCase()} only`, `Só ${activeFamily.toUpperCase()}`)}</span>
             </label>
           </div>
 
@@ -286,14 +295,14 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
               className={`chip ${categoryFilter === "all" ? "active-chip" : ""}`}
               onClick={() => setCategoryFilter("all")}
             >
-              Todas ({motorFiltered.length})
+              {bi("All", "Todas")} ({motorFiltered.length})
             </button>
             <button
               type="button"
               className={`chip ${categoryFilter === "favorites" ? "active-chip" : ""}`}
               onClick={() => setCategoryFilter("favorites")}
             >
-              ★ Favoritas
+              {bi("★ Favorites", "★ Favoritas")}
             </button>
             {categories.map(([cat, count]) => (
               <button
@@ -310,7 +319,7 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
           <div className="proj-lora-picker-list">
             {filteredLoras.length === 0 ? (
               <div className="proj-muted-hint" style={{ padding: 8 }}>
-                Nenhuma LoRA encontrada para os filtros atuais.
+                {bi("No LoRA found for current filters.", "Nenhuma LoRA encontrada para os filtros atuais.")}
               </div>
             ) : (
               filteredLoras.map((loraName) => {
@@ -335,7 +344,7 @@ export const ProjectLoraPicker: React.FC<ProjectLoraPickerProps> = ({
                       disabled={alreadyAdded}
                       onClick={() => handleAdd(loraName)}
                     >
-                      {alreadyAdded ? "Ativa" : "+ Usar"}
+                      {alreadyAdded ? bi("Active", "Ativa") : bi("+ Use", "+ Usar")}
                     </button>
                   </div>
                 );

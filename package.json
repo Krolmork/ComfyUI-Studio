@@ -1,11 +1,16 @@
 {
     "name": "comfyui-studio",
-    "version": "1.4.1",
-    "description": "App desktop aberto e modular para criacao de imagens via ComfyUI",
+    "version": "1.4.2",
+    "description": "Local-first, open-source desktop art direction hub built on top of ComfyUI",
     "main": "dist-electron/main.cjs",
     "keywords": [],
-    "author": "Lopes22",
+    "author": "Krol Mork",
     "license": "AGPL-3.0-or-later",
+    "homepage": "https://github.com/Krolmork/ComfyUI-Studio",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/Krolmork/ComfyUI-Studio.git"
+    },
     "type": "commonjs",
     "dependencies": {
         "adm-zip": "^0.6.1",

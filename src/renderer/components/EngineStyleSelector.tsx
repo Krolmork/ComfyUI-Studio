@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { ModelFamily, StyleProfile } from "../../shared/types";
+import { useI18n } from "../i18n";
 import { StudioTooltip } from "./common/StudioTooltip";
 
 type EngineTabId = "illustrious" | "pony" | "noobai" | "anima" | "zimage" | "qwen_edit" | "sdxl";
@@ -115,25 +116,28 @@ function resolveStyleEngineTab(style: StyleProfile): EngineTabId {
   return "sdxl";
 }
 
-function getCategoryBadge(style: StyleProfile): { label: string; cls: string } {
+function getCategoryBadge(
+  style: StyleProfile,
+  t: (key: string) => string
+): { label: string; cls: string } {
   const idLower = style.id.toLowerCase();
   const nameLower = style.name.toLowerCase();
   if (/qwen_edit|rapid_v23/.test(`${idLower} ${nameLower}`)) {
-    return { label: "Edição Texto", cls: "cat-edit" };
+    return { label: t("engine.cat.edit"), cls: "cat-edit" };
   }
   if (/moefussion|cenario|cenário/.test(`${idLower} ${nameLower}`)) {
-    return { label: "Cenários", cls: "cat-scenery" };
+    return { label: t("engine.cat.scenery"), cls: "cat-scenery" };
   }
   switch (style.category) {
     case "3d":
-      return { label: "3D Jogos", cls: "cat-3d" };
+      return { label: t("engine.cat.3d"), cls: "cat-3d" };
     case "realista":
     case "realistic":
-      return { label: "Realismo", cls: "cat-real" };
+      return { label: t("engine.cat.real"), cls: "cat-real" };
     case "semirealista":
-      return { label: "Semi-Real", cls: "cat-semi" };
+      return { label: t("engine.cat.semi"), cls: "cat-semi" };
     default:
-      return { label: "Anime", cls: "cat-anime" };
+      return { label: t("engine.cat.anime"), cls: "cat-anime" };
   }
 }
 
@@ -187,6 +191,7 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
   modalOpen,
   onModalOpenChange
 }) => {
+  const { t } = useI18n();
   const selectedStyle = useMemo(
     () => styles.find((s) => s.id === selectedStyleId) ?? null,
     [styles, selectedStyleId]
@@ -245,10 +250,16 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
   }, [styles]);
 
   const tabs = useMemo(() => {
-    return groupedByEngine.sdxl.length > 0
-      ? [...CORE_ENGINE_TABS, SDXL_EXTRA_TAB]
-      : CORE_ENGINE_TABS;
-  }, [groupedByEngine.sdxl.length]);
+    const raw =
+      groupedByEngine.sdxl.length > 0
+        ? [...CORE_ENGINE_TABS, SDXL_EXTRA_TAB]
+        : CORE_ENGINE_TABS;
+    return raw.map((tab) => ({
+      ...tab,
+      tagline: t(`engine.tab.${tab.id}.tagline`),
+      lorasLabel: t(`engine.tab.${tab.id}.loras`)
+    }));
+  }, [groupedByEngine.sdxl.length, t]);
 
   const activeMeta = useMemo(
     () => tabs.find((t) => t.id === activeTab) ?? tabs[0],
@@ -277,7 +288,7 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
   const renderSelectorContent = (inModal: boolean) => (
     <>
       {/* 1. Abas de Motor no Topo */}
-      <div className="engine-tabs-grid" role="tablist" aria-label="Selecionar motor de IA">
+      <div className="engine-tabs-grid" role="tablist" aria-label={t("engine.selectAria")}>
         {tabs.map((tab) => {
           const count = groupedByEngine[tab.id].length;
           const isOpen = activeTab === tab.id;
@@ -295,7 +306,7 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
               title={tab.tagline}
             >
               <span className="engine-tab-name">
-                {hasSelectedStyle && <span className="engine-active-dot" title="Motor ativo" />}
+                {hasSelectedStyle && <span className="engine-active-dot" title={t("engine.activeEngineDot")} />}
                 {tab.label}
               </span>
               <span className="engine-tab-count">{count}</span>
@@ -324,13 +335,11 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
         <div className="engine-qwen-notice">
           {!ggufAvailable ? (
             <>
-              <strong>ComfyUI-GGUF não detectado:</strong> instale o pacote <code>ComfyUI-GGUF</code> (city96) pelo ComfyUI Manager, reinicie o ComfyUI e clique em Atualizar (↻).
+              <strong>{t("engine.ggufMissingTitle")}</strong> {t("engine.ggufMissingBody")}
             </>
           ) : (
             <>
-              <strong>Aguardando download (Qwen-Rapid-NSFW-v23_Q3_K.gguf):</strong> salve o arquivo em{" "}
-              <code>ComfyUI\models\diffusion_models\</code> e o encoder{" "}
-              <code>Qwen2.5-VL-7B-Instruct-abliterated*.gguf</code> em <code>ComfyUI\models\text_encoders\</code>, depois clique em Atualizar (↻).
+              <strong>{t("engine.ggufWaitingTitle")}</strong> {t("engine.ggufWaitingBody")}
             </>
           )}
         </div>
@@ -340,16 +349,16 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
       <div
         className={inModal ? "engine-modal-style-grid" : "engine-style-list"}
         role="listbox"
-        aria-label={`Modelos de ${activeMeta.label}`}
+        aria-label={t("engine.modelsOf", { engine: activeMeta.label })}
       >
         {tabStyles.length === 0 ? (
           <div className="engine-style-empty">
-            Nenhum perfil cadastrado para {activeMeta.label} em <code>runtime/data/styles/</code>.
+            {t("engine.noProfiles", { engine: activeMeta.label })}
           </div>
         ) : (
           tabStyles.map((style) => {
             const isSelected = style.id === selectedStyleId;
-            const catBadge = getCategoryBadge(style);
+            const catBadge = getCategoryBadge(style, t);
             const install = checkModelInstalled(
               style,
               availableCheckpoints,
@@ -360,12 +369,12 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
             const isQwenWaiting = activeTab === "qwen_edit" && install.status === "missing";
             const statusTitle =
               install.status === "installed"
-                ? `Instalado no ComfyUI: ${install.targetFile}`
+                ? t("engine.status.installedTitle", { file: install.targetFile })
                 : isQwenWaiting
-                  ? `Aguardando download em ComfyUI\\models\\diffusion_models\\${install.targetFile}`
+                  ? t("engine.status.waitingTitle", { file: install.targetFile })
                   : install.status === "missing"
-                    ? `Falta baixar / colocar na pasta do ComfyUI: ${install.targetFile}`
-                    : `ComfyUI offline — arquivo esperado: ${install.targetFile}`;
+                    ? t("engine.status.missingTitle", { file: install.targetFile })
+                    : t("engine.status.offlineTitle", { file: install.targetFile });
 
             return (
               <button
@@ -387,17 +396,17 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
                     >
                       <span className="engine-install-dot" />
                       {install.status === "installed"
-                        ? "Instalado"
+                        ? t("engine.status.installed")
                         : isQwenWaiting
-                          ? "Aguardando download"
+                          ? t("engine.status.waiting")
                           : install.status === "missing"
-                            ? "Falta baixar"
-                            : "Offline"}
+                            ? t("engine.status.missing")
+                            : t("engine.status.offline")}
                     </span>
                   </div>
                 </div>
                 <div className="engine-style-card-bestfor">
-                  {style.bestFor || style.promptNotes || "Perfil editável em runtime/data/styles/."}
+                  {style.bestFor || style.promptNotes || t("engine.editableFallback")}
                 </div>
               </button>
             );
@@ -407,8 +416,10 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
 
       {isSelectedTabDifferent && selectedStyle && (
         <div className="engine-browsing-hint">
-          Navegando em <strong>{activeMeta.label}</strong> — clique em um cartão acima para trocar (ativo agora:{" "}
-          <strong>{getShortCardTitle(selectedStyle)}</strong>).
+          {t("engine.browsingHint", {
+            engine: activeMeta.label,
+            active: getShortCardTitle(selectedStyle)
+          })}
         </div>
       )}
 
@@ -422,14 +433,16 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
             aria-expanded={showDetails}
           >
             <span className="engine-details-title">
-              Detalhes &amp; Dicas deste Modelo
+              {t("engine.detailsTitle")}
               {activeModelInstall?.status === "missing" && (
-                <span className="engine-details-warn-dot" title="Arquivo ausente no ComfyUI">
+                <span className="engine-details-warn-dot" title={t("engine.missingWarnDot")}>
                   !
                 </span>
               )}
             </span>
-            <span className="engine-details-chevron">{showDetails ? "▾ Ocultar" : "▸ Expandir"}</span>
+            <span className="engine-details-chevron">
+              {showDetails ? `▾ ${t("common.hide")}` : `▸ ${t("common.expand")}`}
+            </span>
           </button>
 
           {showDetails && (
@@ -457,7 +470,7 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
 
               {selectedStyle.strengths && selectedStyle.strengths.length > 0 && (
                 <div className="engine-detail-block">
-                  <strong>Pontos Fortes:</strong>
+                  <strong>{t("engine.strengths")}</strong>
                   <ul className="engine-strengths-list">
                     {selectedStyle.strengths.map((item, idx) => (
                       <li key={idx}>{item}</li>
@@ -468,19 +481,19 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
 
               {selectedStyle.avoidFor && (
                 <div className="engine-detail-block warn">
-                  <strong>Evitar para:</strong> {selectedStyle.avoidFor}
+                  <strong>{t("engine.avoidFor")}</strong> {selectedStyle.avoidFor}
                 </div>
               )}
 
               {selectedStyle.spriteTip && (
                 <div className="engine-detail-block tip">
-                  <strong>Dica de Sprite:</strong> {selectedStyle.spriteTip}
+                  <strong>{t("engine.spriteTip")}</strong> {selectedStyle.spriteTip}
                 </div>
               )}
 
               {selectedStyle.promptNotes && (
                 <div className="engine-detail-block note">
-                  <strong>Nota de Prompt:</strong> {selectedStyle.promptNotes}
+                  <strong>{t("engine.promptNotes")}</strong> {selectedStyle.promptNotes}
                 </div>
               )}
             </div>
@@ -499,9 +512,12 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
     return (
       <>
         <StudioTooltip
-          title={`Motor Ativo: ${selectedEngineMeta.label}`}
-          text={`${selectedEngineMeta.tagline} Compatível com ${selectedEngineMeta.lorasLabel}.`}
-          tip="Clique para trocar o motor ou checkpoint e ver as dicas do modelo."
+          title={t("engine.compactTooltipTitle", { label: selectedEngineMeta.label })}
+          text={t("engine.compactTooltipText", {
+            tagline: selectedEngineMeta.tagline,
+            loras: selectedEngineMeta.lorasLabel
+          })}
+          tip={t("engine.compactTooltipTip")}
           shortcut="Ctrl+M"
           className="engine-compact-tooltip-wrap"
         >
@@ -518,15 +534,15 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
                   {activeFamilyBadgeLabel ?? selectedEngineMeta.label}
                 </span>
                 <span className="engine-compact-name">
-                  {selectedStyle ? getShortCardTitle(selectedStyle) : "Selecionar Estilo / Motor"}
+                  {selectedStyle ? getShortCardTitle(selectedStyle) : t("engine.selectStyleFallback")}
                 </span>
               </div>
               <div className="engine-compact-meta">
                 {stepsDisp}st • CFG {cfgDisp} • {wDisp}×{hDisp}
-                {activeModelInstall?.status === "missing" ? " • ⚠ Falta baixar" : ""}
+                {activeModelInstall?.status === "missing" ? t("engine.compactMissingSuffix") : ""}
               </div>
             </div>
-            <span className="engine-compact-action">▾ Trocar</span>
+            <span className="engine-compact-action">{t("engine.compactSwitch")}</span>
           </button>
         </StudioTooltip>
 
@@ -536,13 +552,13 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
               className="engine-modal-backdrop"
               role="dialog"
               aria-modal="true"
-              aria-label="Selecionar Motor e Checkpoint"
+              aria-label={t("engine.modalAria")}
               onClick={() => setModalOpen(false)}
             >
               <div className="engine-modal-card" onClick={(e) => e.stopPropagation()}>
                 <div className="engine-modal-header">
                   <div className="engine-modal-title-wrap">
-                    <h3>Motor de IA &amp; Perfis de Checkpoint</h3>
+                    <h3>{t("engine.modalTitle")}</h3>
                     {activeFamilyBadgeLabel && (
                       <span className={`guide-badge ${activeFamilyBadgeClass ?? ""}`}>
                         {activeFamilyBadgeLabel}
@@ -554,7 +570,7 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
                     className="btn-secondary small"
                     onClick={() => setModalOpen(false)}
                   >
-                    Concluir (Esc)
+                    {t("engine.doneEsc")}
                   </button>
                 </div>
                 <div className="engine-modal-body">{renderSelectorContent(true)}</div>
@@ -569,7 +585,7 @@ export const EngineStyleSelector: React.FC<EngineStyleSelectorProps> = ({
   return (
     <div className="section-card engine-selector-card">
       <div className="section-header">
-        <span className="section-title">Estilo Visual &amp; Motor</span>
+        <span className="section-title">{t("engine.sectionTitle")}</span>
         {activeFamilyBadgeLabel && (
           <span className={`guide-badge ${activeFamilyBadgeClass ?? ""}`}>
             {activeFamilyBadgeLabel}

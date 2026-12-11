@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RelatedTagEntry, TagEngineStatus, TagEntry } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 interface Props {
   value: string;
@@ -86,7 +87,13 @@ export const TagPromptInput: React.FC<Props> = ({
   onToggleReplaceUnderscore,
   onRequestImportTags
 }) => {
+  const { t } = useI18n();
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const getCatLabel = (cat: number) => {
+    const key = `tags.cat.${cat}`;
+    const res = t(key);
+    return res === key ? "Tag" : res;
+  };
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
   const [cursorPos, setCursorPos] = useState(value.length);
@@ -309,7 +316,7 @@ export const TagPromptInput: React.FC<Props> = ({
           <div className="tag-ac-dropdown" role="listbox">
             {acItems.map((item, idx) => {
               const catClass = `tag-cat-${item.category}`;
-              const catLabel = CATEGORY_LABELS[item.category] ?? "Tag";
+              const catLabel = getCatLabel(item.category);
               const displayTag = formatTagForInsertion(item.tag, replaceUnderscore);
               return (
                 <button
@@ -345,18 +352,18 @@ export const TagPromptInput: React.FC<Props> = ({
               syncCursor();
               setShowRelated((prev) => !prev);
             }}
-            title="Exibe as tags que mais co-ocorrem com a tag sob o cursor"
+            title={t("tags.relatedTitle")}
           >
-            Tags Relacionadas (%){activeTagKey ? `: ${activeTagKey.replace(/_/g, " ")}` : ""}
+            {t("tags.relatedBtn")}{activeTagKey ? `: ${activeTagKey.replace(/_/g, " ")}` : ""}
           </button>
           {onToggleReplaceUnderscore && (
             <button
               type="button"
               className="small"
               onClick={onToggleReplaceUnderscore}
-              title="Alterna entre substituir '_' por espaço ou manter '_' ao inserir tags"
+              title={t("tags.underscoreTitle")}
             >
-              {replaceUnderscore ? "_ -> espaço" : "Manter _"}
+              {replaceUnderscore ? t("tags.underscoreSpace") : t("tags.underscoreKeep")}
             </button>
           )}
         </div>
@@ -366,13 +373,13 @@ export const TagPromptInput: React.FC<Props> = ({
               type="button"
               className="small"
               onClick={onRequestImportTags}
-              title="Importar CSVs do autocomplete-plus para runtime/data/dictionary/"
+              title={t("tags.importCsvTitle")}
             >
-              Importar CSV de Tags
+              {t("tags.importCsv")}
             </button>
           )}
           {tagStatus?.indexing && (
-            <span>Indexando ({tagStatus.indexingProgress}%)...</span>
+            <span>{t("tags.indexing", { progress: tagStatus.indexingProgress })}</span>
           )}
         </div>
       </div>
@@ -383,23 +390,23 @@ export const TagPromptInput: React.FC<Props> = ({
             <span>
               {relatedBaseTag ? (
                 <>
-                  Relacionadas a <strong>{relatedBaseTag.replace(/_/g, " ")}</strong>
+                  {t("tags.relatedTo")} <strong>{relatedBaseTag.replace(/_/g, " ")}</strong>
                 </>
               ) : (
-                "Clique sobre qualquer tag no campo acima para ver co-ocorrências (%)"
+                t("tags.clickTagHint")
               )}
             </span>
             <button type="button" className="small" onClick={() => setShowRelated(false)}>
-              Fechar
+              {t("common.close")}
             </button>
           </div>
 
           {!tagsReady ? (
             <div style={{ fontSize: 11, color: "#93a1b8" }}>
-              CSVs de tags ainda não importados.{" "}
+              {t("tags.csvNotImported")}{" "}
               {onRequestImportTags && (
                 <button type="button" className="small primary" onClick={onRequestImportTags}>
-                  Importar do Autocomplete-Plus
+                  {t("tags.importFromAutocomplete")}
                 </button>
               )}
             </div>
@@ -407,24 +414,24 @@ export const TagPromptInput: React.FC<Props> = ({
             <div style={{ fontSize: 11, color: "#93a1b8" }}>
               {tagStatus?.indexing
                 ? `${tagStatus.indexingMessage} (${tagStatus.indexingProgress}%)`
-                : "Índice de co-ocorrência indisponível (verifique danbooru_tags_cooccurrence.csv)."}
+                : t("tags.indexUnavailable")}
             </div>
           ) : loadingRelated ? (
-            <div style={{ fontSize: 11, color: "#93a1b8" }}>Buscando co-ocorrências...</div>
+            <div style={{ fontSize: 11, color: "#93a1b8" }}>{t("tags.loadingRelated")}</div>
           ) : !activeTagKey ? (
             <div style={{ fontSize: 11, color: "#93a1b8" }}>
-              Posicione o cursor sobre uma tag separada por vírgula.
+              {t("tags.placeCursorHint")}
             </div>
           ) : relatedItems.length === 0 ? (
             <div style={{ fontSize: 11, color: "#93a1b8" }}>
-              Nenhuma co-ocorrência encontrada para "{activeTagKey}".
+              {t("tags.noCooccurrence", { tag: activeTagKey })}
             </div>
           ) : (
             <div className="tag-related-list">
               {relatedItems.map((rel) => {
                 const isInPrompt = existingTagsSet.has(normalizeTagForCompare(rel.tag));
                 const label = formatTagForInsertion(rel.tag, replaceUnderscore);
-                const catName = CATEGORY_LABELS[rel.category] ?? "Tag";
+                const catName = getCatLabel(rel.category);
                 return (
                   <button
                     key={rel.tag}
@@ -434,8 +441,8 @@ export const TagPromptInput: React.FC<Props> = ({
                     onClick={() => insertRelatedTag(rel)}
                     title={
                       readOnly
-                        ? "Ative o Override manual para inserir tags neste campo"
-                        : `${rel.tag} (${catName} | ${formatCount(rel.count)} posts | ${rel.percent}% co-ocorrência)${isInPrompt ? " — já presente no prompt" : " — clique para inserir"}`
+                        ? t("tags.readOnlyHint")
+                        : `${rel.tag} (${catName} | ${formatCount(rel.count)} posts | ${rel.percent}% ${t("tags.cooccurrence")})${isInPrompt ? t("tags.alreadyInPrompt") : t("tags.clickToInsert")}`
                     }
                   >
                     <span className={`tag-dot tag-dot-${rel.category}`} />

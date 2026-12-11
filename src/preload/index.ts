@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 import {
   AppConfig,
+  AppLanguage,
   BackupExportOptions,
   BackupExportResult,
   BackupInspectResult,
@@ -267,6 +268,7 @@ export interface StudioAPI {
   refreshComfy: () => Promise<ComfySystemInfo>;
   reloadLibrary: () => Promise<LibraryData>;
   saveConfig: (cfg: AppConfig) => Promise<AppConfig>;
+  setLanguage: (lang: AppLanguage) => Promise<AppConfig>;
   getNetworkLogs: () => Promise<NetworkLogEntry[]>;
   freeMemory: () => Promise<{ ok: boolean; error?: string; system: ComfySystemInfo }>;
   previewWorkflow: (req: GenerationRequest) => Promise<string>;
@@ -363,6 +365,7 @@ const api: StudioAPI = {
   refreshComfy: () => ipcRenderer.invoke("studio:refresh-comfy"),
   reloadLibrary: () => ipcRenderer.invoke("studio:reload-library"),
   saveConfig: (cfg) => ipcRenderer.invoke("studio:save-config", cfg),
+  setLanguage: (lang) => ipcRenderer.invoke("app:setLanguage", lang),
   getNetworkLogs: () => ipcRenderer.invoke("studio:get-network-logs"),
   freeMemory: () => ipcRenderer.invoke("studio:free-memory"),
   previewWorkflow: (req) => ipcRenderer.invoke("studio:preview-workflow", req),

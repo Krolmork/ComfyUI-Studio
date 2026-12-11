@@ -1,4 +1,5 @@
 import React from "react";
+import { getStoredLanguage, translate } from "../../i18n";
 
 interface AppErrorBoundaryProps {
   children: React.ReactNode;
@@ -47,12 +48,15 @@ export class AppErrorBoundary extends React.Component<
   }
 
   private buildDetailsText(): string {
+    const lang = getStoredLanguage();
     const err = this.state.error;
     const parts = [
-      `ComfyUI Studio — Relatório de Erro de Interface`,
-      `Mensagem: ${err?.message ?? "Erro desconhecido"}`,
+      translate(lang, "errorBoundary.reportHeader"),
+      `${translate(lang, "errorBoundary.reportMessage")}: ${err?.message ?? translate(lang, "errorBoundary.reportUnknown")}`,
       err?.stack ? `\nStack:\n${err.stack}` : "",
-      this.state.componentStack ? `\nÁrvore React:${this.state.componentStack}` : ""
+      this.state.componentStack
+        ? `\n${translate(lang, "errorBoundary.reportReactTree")}:${this.state.componentStack}`
+        : ""
     ];
     return parts.filter(Boolean).join("\n");
   }
@@ -87,7 +91,9 @@ export class AppErrorBoundary extends React.Component<
       return this.props.children;
     }
 
-    const errMessage = this.state.error?.message || "Erro inesperado ao renderizar a interface.";
+    const lang = getStoredLanguage();
+    const t = (key: string) => translate(lang, key);
+    const errMessage = this.state.error?.message || t("errorBoundary.fallbackMessage");
     const detailsText = this.buildDetailsText();
 
     return (
@@ -131,10 +137,10 @@ export class AppErrorBoundary extends React.Component<
                   marginBottom: 4
                 }}
               >
-                Recuperação de Interface — ComfyUI Studio
+                {t("errorBoundary.eyebrow")}
               </div>
               <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
-                Ocorreu um erro inesperado na tela
+                {t("errorBoundary.title")}
               </h2>
             </div>
           </div>
@@ -180,21 +186,21 @@ export class AppErrorBoundary extends React.Component<
               className="btn-secondary"
               onClick={() => void this.handleCopy()}
             >
-              {this.state.copied ? "✓ Detalhes Copiados" : "Copiar Detalhes"}
+              {this.state.copied ? t("errorBoundary.copied") : t("errorBoundary.copy")}
             </button>
             <button
               type="button"
               className="btn-secondary"
               onClick={this.handleResetLayoutAndReload}
             >
-              Resetar Layout Salvo
+              {t("errorBoundary.resetLayout")}
             </button>
             <button
               type="button"
               className="btn-primary"
               onClick={this.handleReload}
             >
-              Recarregar
+              {t("errorBoundary.reload")}
             </button>
           </div>
         </div>

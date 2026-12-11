@@ -1,5 +1,6 @@
 import type {
   AppConfig,
+  AppLanguage,
   BackupExportOptions,
   BackupExportResult,
   BackupInspectResult,
@@ -265,6 +266,7 @@ export interface StudioAPI {
   refreshComfy: () => Promise<ComfySystemInfo>;
   reloadLibrary: () => Promise<LibraryData>;
   saveConfig: (cfg: AppConfig) => Promise<AppConfig>;
+  setLanguage: (lang: AppLanguage) => Promise<AppConfig>;
   getNetworkLogs: () => Promise<NetworkLogEntry[]>;
   freeMemory: () => Promise<{ ok: boolean; error?: string; system: ComfySystemInfo }>;
   previewWorkflow: (req: GenerationRequest) => Promise<string>;

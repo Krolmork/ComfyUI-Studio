@@ -7,6 +7,7 @@ import {
   OutfitProfile,
   TagEngineStatus
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 interface Props {
   offlineMode: boolean;
@@ -59,6 +60,7 @@ export const CharacterFinderModal: React.FC<Props> = ({
   onSaveCharacterAndOutfit,
   onApplyToSceneOnly
 }) => {
+  const { lang, bi } = useI18n();
   const [mode, setMode] = useState<CharacterLookupMode>("offline");
   const [includeWiki, setIncludeWiki] = useState(true);
   const [query, setQuery] = useState("");
@@ -135,7 +137,7 @@ export const CharacterFinderModal: React.FC<Props> = ({
         setSourceNotice(info.sourceNotice);
       }
       setCharName(info.displayName);
-      setOutfitName(`Traje Padrão — ${info.displayName}`);
+      setOutfitName(bi(`Default Outfit — ${info.displayName}`, `Traje Padrão — ${info.displayName}`));
       setIncludeCharTag(true);
 
       const joinBucket = (arr: Array<{ tag: string }>) =>
@@ -210,7 +212,8 @@ export const CharacterFinderModal: React.FC<Props> = ({
 
       let outfitProfile: OutfitProfile | null = null;
       if (saveSeparateOutfit && (outfitTags.trim() || outfitNatural.trim())) {
-        const cleanOutfitName = outfitName.trim() || `Roupa de ${cleanName}`;
+        const cleanOutfitName =
+          outfitName.trim() || bi(`${cleanName}'s Outfit`, `Roupa de ${cleanName}`);
         outfitProfile = {
           id: slugify(cleanOutfitName) || `outfit_${charId}`,
           name: cleanOutfitName,
@@ -249,9 +252,14 @@ export const CharacterFinderModal: React.FC<Props> = ({
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal cf-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <span>Buscador de Personagens Existentes (Offline Instantâneo + Online Pull-Only)</span>
+          <span>
+            {bi(
+              "Existing Character Finder (Instant Offline + Pull-Only Online)",
+              "Buscador de Personagens Existentes (Offline Instantâneo + Online Pull-Only)"
+            )}
+          </span>
           <button className="small" onClick={onClose}>
-            Fechar
+            {bi("Close", "Fechar")}
           </button>
         </div>
 
@@ -261,13 +269,13 @@ export const CharacterFinderModal: React.FC<Props> = ({
               className={mode === "offline" ? "primary" : ""}
               onClick={() => setMode("offline")}
             >
-              Offline (CSV Local)
+              {bi("Offline (Local CSV)", "Offline (CSV Local)")}
             </button>
             <button
               className={mode === "online" ? "primary" : ""}
               onClick={() => setMode("online")}
             >
-              Online (Danbooru / Wiki)
+              {bi("Online (Danbooru / Wiki)", "Online (Danbooru / Wiki)")}
             </button>
             {mode === "online" && (
               <label className="checkbox-row" style={{ marginLeft: 6 }}>
@@ -276,7 +284,9 @@ export const CharacterFinderModal: React.FC<Props> = ({
                   checked={includeWiki}
                   onChange={(e) => setIncludeWiki(e.target.checked)}
                 />
-                <span>Buscar resumo natural na Wikipedia</span>
+                <span>
+                  {bi("Fetch natural summary from Wikipedia", "Buscar resumo natural na Wikipedia")}
+                </span>
               </label>
             )}
           </div>
@@ -285,22 +295,37 @@ export const CharacterFinderModal: React.FC<Props> = ({
             {mode === "offline" ? (
               tagStatus?.tagsCsvExists ? (
                 <span>
-                  Local: {tagStatus.totalTags.toLocaleString("pt-BR")} tags | Índice:{" "}
+                  {bi("Local:", "Local:")}{" "}
+                  {tagStatus.totalTags.toLocaleString(lang === "pt-BR" ? "pt-BR" : "en-US")} tags |{" "}
+                  {bi("Index:", "Índice:")}{" "}
                   {tagStatus.indexReady
-                    ? "Pronto"
+                    ? bi("Ready", "Pronto")
                     : tagStatus.indexing
-                      ? `Indexando (${tagStatus.indexingProgress}%)`
-                      : "Sem co-ocorrência"}
+                      ? bi(
+                          `Indexing (${tagStatus.indexingProgress}%)`,
+                          `Indexando (${tagStatus.indexingProgress}%)`
+                        )
+                      : bi("No co-occurrence", "Sem co-ocorrência")}
                 </span>
               ) : (
                 <button className="small primary" onClick={() => void onRequestImportTags()}>
-                  Importar CSVs do Autocomplete-Plus
+                  {bi("Import Autocomplete-Plus CSVs", "Importar CSVs do Autocomplete-Plus")}
                 </button>
               )
             ) : offlineMode ? (
-              <span className="badge danger">Air-Gap ativo — desative Offline Total na barra superior</span>
+              <span className="badge danger">
+                {bi(
+                  "Air-Gap active — disable Full Offline in the top bar",
+                  "Air-Gap ativo — desative Offline Total na barra superior"
+                )}
+              </span>
             ) : (
-              <span className="badge ok">Pull-Only via NetworkGuard (Danbooru / Wikipedia)</span>
+              <span className="badge ok">
+                {bi(
+                  "Pull-Only via NetworkGuard (Danbooru / Wikipedia)",
+                  "Pull-Only via NetworkGuard (Danbooru / Wikipedia)"
+                )}
+              </span>
             )}
           </div>
         </div>
@@ -338,20 +363,32 @@ export const CharacterFinderModal: React.FC<Props> = ({
                 }}
                 placeholder={
                   mode === "offline"
-                    ? "Digite o personagem (ex.: frieren, rem, tifa)..."
-                    : "Pesquisar no Danbooru e teclar Enter..."
+                    ? bi(
+                        "Type character name (e.g., frieren, rem, tifa)...",
+                        "Digite o personagem (ex.: frieren, rem, tifa)..."
+                      )
+                    : bi(
+                        "Search Danbooru and press Enter...",
+                        "Pesquisar no Danbooru e teclar Enter..."
+                      )
                 }
               />
               <button type="submit" className="primary" disabled={searching}>
-                {searching ? "..." : "Buscar"}
+                {searching ? "..." : bi("Search", "Buscar")}
               </button>
             </form>
 
             {mode === "offline" && !tagStatus?.tagsCsvExists && (
               <div className="section-card" style={{ fontSize: 12, color: "#cbd5e1" }}>
-                <div>Os CSVs de tags ainda não estão em <code>runtime/data/dictionary/</code>.</div>
+                <div>
+                  {bi(
+                    "Tag CSVs are not yet in ",
+                    "Os CSVs de tags ainda não estão em "
+                  )}
+                  <code>runtime/data/dictionary/</code>.
+                </div>
                 <button className="primary" onClick={() => void onRequestImportTags()}>
-                  Importar 1-Clique (Autocomplete-Plus)
+                  {bi("1-Click Import (Autocomplete-Plus)", "Importar 1-Clique (Autocomplete-Plus)")}
                 </button>
               </div>
             )}
@@ -360,8 +397,14 @@ export const CharacterFinderModal: React.FC<Props> = ({
               {results.length === 0 && !searching && (
                 <div style={{ fontSize: 12, color: "#93a1b8", padding: 8 }}>
                   {mode === "online"
-                    ? "Digite o nome do personagem e clique em Buscar."
-                    : "Nenhum personagem encontrado para este filtro."}
+                    ? bi(
+                        "Type the character name and click Search.",
+                        "Digite o nome do personagem e clique em Buscar."
+                      )
+                    : bi(
+                        "No character found for this filter.",
+                        "Nenhum personagem encontrado para este filtro."
+                      )}
                 </div>
               )}
 
@@ -387,22 +430,35 @@ export const CharacterFinderModal: React.FC<Props> = ({
           <div className="cf-right">
             {loadingDetails ? (
               <div style={{ padding: 30, textAlign: "center", color: "#93a1b8" }}>
-                Extraindo traços físicos e roupa padrão do personagem...
+                {bi(
+                  "Extracting physical traits and default outfit...",
+                  "Extraindo traços físicos e roupa padrão do personagem..."
+                )}
               </div>
             ) : !details ? (
               <div style={{ padding: 30, textAlign: "center", color: "#93a1b8", lineHeight: 1.6 }}>
-                <strong>Selecione um personagem na lista à esquerda.</strong>
+                <strong>
+                  {bi(
+                    "Select a character from the list on the left.",
+                    "Selecione um personagem na lista à esquerda."
+                  )}
+                </strong>
                 <br />
-                As tags mais frequentes serão separadas automaticamente em{" "}
-                <strong>Corpo</strong>, <strong>Rosto/Olhos</strong>, <strong>Cabelo</strong> e{" "}
-                <strong>Roupa Padrão</strong> usando <code>runtime/data/dictionary/tag_categories.json</code>.
+                {bi(
+                  "The most frequent tags will be automatically separated into ",
+                  "As tags mais frequentes serão separadas automaticamente em "
+                )}
+                <strong>{bi("Body", "Corpo")}</strong>, <strong>{bi("Face/Eyes", "Rosto/Olhos")}</strong>,{" "}
+                <strong>{bi("Hair", "Cabelo")}</strong> {bi("and", "e")}{" "}
+                <strong>{bi("Default Outfit", "Roupa Padrão")}</strong> {bi("using", "usando")}{" "}
+                <code>runtime/data/dictionary/tag_categories.json</code>.
               </div>
             ) : (
               <>
                 <div className="section-card">
                   <div className="row-2">
                     <div className="field">
-                      <label>Nome da Ficha do Personagem</label>
+                      <label>{bi("Character Profile Name", "Nome da Ficha do Personagem")}</label>
                       <input
                         type="text"
                         value={charName}
@@ -410,12 +466,15 @@ export const CharacterFinderModal: React.FC<Props> = ({
                       />
                     </div>
                     <div className="field">
-                      <label>Negativos Fixos (opcional)</label>
+                      <label>{bi("Fixed Negatives (optional)", "Negativos Fixos (opcional)")}</label>
                       <input
                         type="text"
                         value={fixedNegative}
                         onChange={(e) => setFixedNegative(e.target.value)}
-                        placeholder="Ex.: wrong hair color, glasses..."
+                        placeholder={bi(
+                          "E.g., wrong hair color, glasses...",
+                          "Ex.: wrong hair color, glasses..."
+                        )}
                       />
                     </div>
                   </div>
@@ -427,7 +486,7 @@ export const CharacterFinderModal: React.FC<Props> = ({
                       onChange={(e) => setIncludeCharTag(e.target.checked)}
                     />
                     <span>
-                      Incluir tag principal do personagem:{" "}
+                      {bi("Include main character tag:", "Incluir tag principal do personagem:")}{" "}
                       <strong>{formatTag(details.characterTag, replaceUnderscore)}</strong>{" "}
                       <span style={{ color: "#93a1b8" }}>({details.characterTag})</span>
                     </span>
@@ -436,13 +495,15 @@ export const CharacterFinderModal: React.FC<Props> = ({
                   {details.wikiSummary && (
                     <div className="cf-wiki-box">
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                        <strong style={{ fontSize: 11, color: "#a5b4fc" }}>Resumo Natural (Wiki)</strong>
+                        <strong style={{ fontSize: 11, color: "#a5b4fc" }}>
+                          {bi("Natural Summary (Wiki)", "Resumo Natural (Wiki)")}
+                        </strong>
                         <button
                           type="button"
                           className="small"
                           onClick={() => setBodyNatural(details.wikiSummary ?? "")}
                         >
-                          Usar no Corpo Natural
+                          {bi("Use in Natural Body", "Usar no Corpo Natural")}
                         </button>
                       </div>
                       <div>{details.wikiSummary}</div>
@@ -453,7 +514,9 @@ export const CharacterFinderModal: React.FC<Props> = ({
                 <div className="cf-buckets-grid">
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">1. Corpo ({details.body.length})</span>
+                      <span className="section-title">
+                        1. {bi("Body", "Corpo")} ({details.body.length})
+                      </span>
                     </div>
                     <div className="field">
                       <label>Tags (Anime / Illustrious / Pony)</label>
@@ -464,7 +527,9 @@ export const CharacterFinderModal: React.FC<Props> = ({
                       />
                     </div>
                     <div className="field">
-                      <label>Linguagem Natural (Realista / 3D)</label>
+                      <label>
+                        {bi("Natural Language (Realistic / 3D)", "Linguagem Natural (Realista / 3D)")}
+                      </label>
                       <input
                         type="text"
                         value={bodyNatural}
@@ -475,7 +540,9 @@ export const CharacterFinderModal: React.FC<Props> = ({
 
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">2. Rosto / Olhos ({details.face.length})</span>
+                      <span className="section-title">
+                        2. {bi("Face / Eyes", "Rosto / Olhos")} ({details.face.length})
+                      </span>
                     </div>
                     <div className="field">
                       <label>Tags</label>
@@ -486,7 +553,7 @@ export const CharacterFinderModal: React.FC<Props> = ({
                       />
                     </div>
                     <div className="field">
-                      <label>Linguagem Natural</label>
+                      <label>{bi("Natural Language", "Linguagem Natural")}</label>
                       <input
                         type="text"
                         value={faceNatural}
@@ -497,7 +564,9 @@ export const CharacterFinderModal: React.FC<Props> = ({
 
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">3. Cabelo ({details.hair.length})</span>
+                      <span className="section-title">
+                        3. {bi("Hair", "Cabelo")} ({details.hair.length})
+                      </span>
                     </div>
                     <div className="field">
                       <label>Tags</label>
@@ -508,7 +577,7 @@ export const CharacterFinderModal: React.FC<Props> = ({
                       />
                     </div>
                     <div className="field">
-                      <label>Linguagem Natural</label>
+                      <label>{bi("Natural Language", "Linguagem Natural")}</label>
                       <input
                         type="text"
                         value={hairNatural}
@@ -519,10 +588,12 @@ export const CharacterFinderModal: React.FC<Props> = ({
 
                   <div className="section-card">
                     <div className="section-header">
-                      <span className="section-title">4. Roupa Padrão ({details.outfit.length})</span>
+                      <span className="section-title">
+                        4. {bi("Default Outfit", "Roupa Padrão")} ({details.outfit.length})
+                      </span>
                     </div>
                     <div className="field">
-                      <label>Tags da Roupa</label>
+                      <label>{bi("Outfit Tags", "Tags da Roupa")}</label>
                       <textarea
                         value={outfitTags}
                         onChange={(e) => setOutfitTags(e.target.value)}
@@ -530,7 +601,7 @@ export const CharacterFinderModal: React.FC<Props> = ({
                       />
                     </div>
                     <div className="field">
-                      <label>Linguagem Natural</label>
+                      <label>{bi("Natural Language", "Linguagem Natural")}</label>
                       <input
                         type="text"
                         value={outfitNatural}
@@ -544,7 +615,10 @@ export const CharacterFinderModal: React.FC<Props> = ({
                   <div className="section-card">
                     <div className="section-header">
                       <span className="section-title">
-                        Outras Tags Frequentes ({details.other.length}) — clique para adicionar a um bloco
+                        {bi(
+                          `Other Frequent Tags (${details.other.length}) — click to add to a block`,
+                          `Outras Tags Frequentes (${details.other.length}) — clique para adicionar a um bloco`
+                        )}
                       </span>
                     </div>
                     <div className="cf-tag-chips">
@@ -562,18 +636,18 @@ export const CharacterFinderModal: React.FC<Props> = ({
                             className="small"
                             style={{ padding: "1px 4px", fontSize: 10 }}
                             onClick={() => appendTagToBucket("body", item.tag)}
-                            title="Adicionar em Corpo"
+                            title={bi("Add to Body", "Adicionar em Corpo")}
                           >
-                            +C
+                            {bi("+B", "+C")}
                           </button>
                           <button
                             type="button"
                             className="small"
                             style={{ padding: "1px 4px", fontSize: 10 }}
                             onClick={() => appendTagToBucket("outfit", item.tag)}
-                            title="Adicionar em Roupa"
+                            title={bi("Add to Outfit", "Adicionar em Roupa")}
                           >
-                            +R
+                            {bi("+O", "+R")}
                           </button>
                         </span>
                       ))}
@@ -589,11 +663,16 @@ export const CharacterFinderModal: React.FC<Props> = ({
                         checked={saveSeparateOutfit}
                         onChange={(e) => setSaveSeparateOutfit(e.target.checked)}
                       />
-                      <span>Salvar também a Roupa Separada em runtime/data/outfits/</span>
+                      <span>
+                        {bi(
+                          "Also save separate Outfit in runtime/data/outfits/",
+                          "Salvar também a Roupa Separada em runtime/data/outfits/"
+                        )}
+                      </span>
                     </label>
                     {saveSeparateOutfit && (
                       <div className="field">
-                        <label>Nome do Arquivo de Roupa</label>
+                        <label>{bi("Outfit File Name", "Nome do Arquivo de Roupa")}</label>
                         <input
                           type="text"
                           value={outfitName}
@@ -609,16 +688,16 @@ export const CharacterFinderModal: React.FC<Props> = ({
         </div>
 
         <div className="modal-footer">
-          <button onClick={onClose}>Cancelar</button>
+          <button onClick={onClose}>{bi("Cancel", "Cancelar")}</button>
           <button onClick={handleApplyScene} disabled={!details}>
-            Aplicar só nesta Cena
+            {bi("Apply to This Scene Only", "Aplicar só nesta Cena")}
           </button>
           <button className="primary" onClick={() => void handleSave()} disabled={!details || saving}>
             {saving
-              ? "Salvando..."
+              ? bi("Saving...", "Salvando...")
               : saveSeparateOutfit
-                ? "Salvar Personagem (+ Roupa Separada)"
-                : "Salvar Personagem"}
+                ? bi("Save Character (+ Separate Outfit)", "Salvar Personagem (+ Roupa Separada)")
+                : bi("Save Character", "Salvar Personagem")}
           </button>
         </div>
       </div>

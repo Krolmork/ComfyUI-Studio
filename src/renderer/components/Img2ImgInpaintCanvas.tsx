@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { TOOLTIPS_PT_BR } from "../data/tooltipsPtBr";
+import { getTooltip } from "../data/tooltips";
+import { useI18n } from "../i18n";
 import { GeneratedImageInfo, Img2ImgConfig } from "../../shared/types";
 import { StudioTooltip } from "./common/StudioTooltip";
 
@@ -13,6 +14,8 @@ interface Props {
   activeImage: GeneratedImageInfo | null;
   onAutoReadTags: (imagePath: string) => void;
   onPromoteResultToSource: (img: GeneratedImageInfo) => Promise<void>;
+  /** V1.4.2-A: Botão inline de reabrir Direção quando painel esquerdo está recolhido */
+  leadingToolbarSlot?: React.ReactNode;
 }
 
 const MAX_UNDO = 20;
@@ -26,8 +29,11 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
   colorMatchAvailable,
   activeImage,
   onAutoReadTags,
-  onPromoteResultToSource
+  onPromoteResultToSource,
+  leadingToolbarSlot
 }) => {
+  const { lang, t } = useI18n();
+  const tip = (key: string) => getTooltip(key, lang);
   const [sourceDataUrl, setSourceDataUrl] = useState<string | null>(null);
   const [natSize, setNatSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -481,54 +487,57 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
     <div className="img2img-container">
       {/* Faixa 1: Modo (Segmented Control) & Arquivo */}
       <div className="img2img-topbar img2img-compact-bar">
-        <div className="topbar-mode-segmented" role="tablist" aria-label="Submodo IMG2IMG">
-          <StudioTooltip title={TOOLTIPS_PT_BR.img2img_remake.title} text={TOOLTIPS_PT_BR.img2img_remake.text}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={config.subMode === "remake"}
-              className={`mode-seg-btn ${config.subMode === "remake" ? "active" : ""}`}
-              onClick={() => switchSubMode("remake")}
-            >
-              Remake / Trocar Estilo
-            </button>
-          </StudioTooltip>
-          <StudioTooltip title={TOOLTIPS_PT_BR.img2img_inpaint.title} text={TOOLTIPS_PT_BR.img2img_inpaint.text}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={config.subMode === "inpaint"}
-              className={`mode-seg-btn ${config.subMode === "inpaint" ? "active" : ""}`}
-              onClick={() => switchSubMode("inpaint")}
-            >
-              Inpaint (Pintar Máscara)
-            </button>
-          </StudioTooltip>
+        <div className="img2img-topbar-left">
+          {leadingToolbarSlot}
+          <div className="topbar-mode-segmented" role="tablist" aria-label={t("img2img.subModeAria")}>
+            <StudioTooltip title={tip("img2img_remake").title} text={tip("img2img_remake").text}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={config.subMode === "remake"}
+                className={`mode-seg-btn ${config.subMode === "remake" ? "active" : ""}`}
+                onClick={() => switchSubMode("remake")}
+              >
+                {t("img2img.remake")}
+              </button>
+            </StudioTooltip>
+            <StudioTooltip title={tip("img2img_inpaint").title} text={tip("img2img_inpaint").text}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={config.subMode === "inpaint"}
+                className={`mode-seg-btn ${config.subMode === "inpaint" ? "active" : ""}`}
+                onClick={() => switchSubMode("inpaint")}
+              >
+                {t("img2img.inpaint")}
+              </button>
+            </StudioTooltip>
+          </div>
         </div>
 
         <div className="img2img-top-actions">
           <button type="button" className="small btn-secondary" onClick={() => void handlePickFile()}>
-            Carregar
+            {t("img2img.load")}
           </button>
           {config.sourceImagePath && (
-            <StudioTooltip title={TOOLTIPS_PT_BR.img2img_autoread.title} text={TOOLTIPS_PT_BR.img2img_autoread.text}>
+            <StudioTooltip title={tip("img2img_autoread").title} text={tip("img2img_autoread").text}>
               <button
                 type="button"
                 className="small btn-secondary"
                 onClick={() => onAutoReadTags(config.sourceImagePath)}
               >
-                Auto-Ler Tags
+                {t("img2img.autoReadTags")}
               </button>
             </StudioTooltip>
           )}
           {activeImage && sourceDataUrl && (
-            <StudioTooltip title={TOOLTIPS_PT_BR.img2img_compare.title} text={TOOLTIPS_PT_BR.img2img_compare.text}>
+            <StudioTooltip title={tip("img2img_compare").title} text={tip("img2img_compare").text}>
               <button
                 type="button"
                 className={`small ${viewMode === "compare" ? "btn-secondary active-chip" : "btn-ghost"}`}
                 onClick={() => setViewMode((v) => (v === "compare" ? "editor" : "compare"))}
               >
-                {viewMode === "compare" ? "Editor" : "Antes / Depois"}
+                {viewMode === "compare" ? t("img2img.editor") : t("img2img.compare")}
               </button>
             </StudioTooltip>
           )}
@@ -536,31 +545,29 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
       </div>
 
       {config.subMode === "inpaint" && !inpaintAvailable && (
-        <div className="pp-warning">
-          Nós <code>InpaintCropImproved</code> / <code>InpaintStitchImproved</code> não detectados no ComfyUI.
-        </div>
+        <div className="pp-warning">{t("img2img.inpaintNodesMissing")}</div>
       )}
 
       {/* Faixa 2 (Somente Inpaint): Ferramentas de Pintura + Sliders inline + Zoom */}
       {viewMode === "editor" && sourceDataUrl && config.subMode === "inpaint" && (
         <div className="inpaint-brush-bar inpaint-compact-toolbar">
           <div className="inpaint-tool-group">
-            <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_brush.title} text={TOOLTIPS_PT_BR.inpaint_brush.text}>
+            <StudioTooltip title={tip("inpaint_brush").title} text={tip("inpaint_brush").text}>
               <button
                 type="button"
                 className={`small ${tool === "brush" ? "btn-secondary active-chip" : "btn-ghost"}`}
                 onClick={() => setTool("brush")}
               >
-                Pincel
+                {t("img2img.brush")}
               </button>
             </StudioTooltip>
-            <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_eraser.title} text={TOOLTIPS_PT_BR.inpaint_eraser.text}>
+            <StudioTooltip title={tip("inpaint_eraser").title} text={tip("inpaint_eraser").text}>
               <button
                 type="button"
                 className={`small ${tool === "eraser" ? "btn-secondary active-chip" : "btn-ghost"}`}
                 onClick={() => setTool("eraser")}
               >
-                Borracha
+                {t("img2img.eraser")}
               </button>
             </StudioTooltip>
             <button
@@ -568,34 +575,34 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
               className="small btn-ghost"
               disabled={undoCount === 0}
               onClick={handleUndo}
-              title="Desfazer último traço (Ctrl+Z)"
+              title={t("img2img.undoTitle")}
             >
-              Desfazer ({undoCount})
+              {t("common.undo")} ({undoCount})
             </button>
             <button
               type="button"
               className="small btn-ghost"
               disabled={!hasMaskStrokes}
               onClick={handleClearMask}
-              title="Limpar toda a máscara pintada"
+              title={t("img2img.clearMaskTitle")}
             >
-              Limpar
+              {t("common.clear")}
             </button>
-            <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_mask_invert.title} text={TOOLTIPS_PT_BR.inpaint_mask_invert.text}>
+            <StudioTooltip title={tip("inpaint_mask_invert").title} text={tip("inpaint_mask_invert").text}>
               <button
                 type="button"
                 className={`small ${config.maskInvert ? "btn-secondary active-chip" : "btn-ghost"}`}
                 onClick={() => onChange({ ...config, maskInvert: !config.maskInvert })}
               >
-                Inverter
+                {t("img2img.invert")}
               </button>
             </StudioTooltip>
           </div>
 
           <div className="inpaint-brush-sliders">
-            <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_brush.title} text={TOOLTIPS_PT_BR.inpaint_brush.text}>
+            <StudioTooltip title={tip("inpaint_brush").title} text={tip("inpaint_brush").text}>
               <label className="inpaint-slider-inline">
-                <span>Tam: <strong className="tabular-nums">{brushSize}px</strong></span>
+                <span>{t("img2img.size")} <strong className="tabular-nums">{brushSize}px</strong></span>
                 <input
                   type="range"
                   min={8}
@@ -606,9 +613,9 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                 />
               </label>
             </StudioTooltip>
-            <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_opacity.title} text={TOOLTIPS_PT_BR.inpaint_opacity.text}>
+            <StudioTooltip title={tip("inpaint_opacity").title} text={tip("inpaint_opacity").text}>
               <label className="inpaint-slider-inline">
-                <span>Opac: <strong className="tabular-nums">{Math.round(maskOpacity * 100)}%</strong></span>
+                <span>{t("img2img.opacity")} <strong className="tabular-nums">{Math.round(maskOpacity * 100)}%</strong></span>
                 <input
                   type="range"
                   min={0.15}
@@ -626,7 +633,7 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
               type="button"
               className="btn-icon"
               onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
-              title="Reduzir zoom"
+              title={t("img2img.zoomOut")}
             >
               −
             </button>
@@ -637,7 +644,7 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                 setZoom(1);
                 setPan({ x: 0, y: 0 });
               }}
-              title="Voltar para 100%"
+              title={t("img2img.zoomReset")}
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -645,15 +652,15 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
               type="button"
               className="small btn-ghost"
               onClick={resetZoomPan}
-              title="Ajustar imagem à tela (atalho: 0)"
+              title={t("img2img.fitTitle")}
             >
-              Ajustar
+              {t("img2img.fit")}
             </button>
             <button
               type="button"
               className="btn-icon"
               onClick={() => setZoom((z) => Math.min(5.0, Number((z + 0.25).toFixed(2))))}
-              title="Ampliar zoom (até 500%)"
+              title={t("img2img.zoomIn")}
             >
               +
             </button>
@@ -673,24 +680,22 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
       >
         {!sourceDataUrl ? (
           <div className="img2img-drop-empty" onClick={() => void handlePickFile()}>
-            <strong>Arraste uma imagem aqui ou clique para carregar</strong>
-            <span>
-              Ou clique em <em>&quot;Enviar p/ IMG2IMG / Inpaint&quot;</em> em qualquer imagem gerada na galeria.
-            </span>
+            <strong>{t("img2img.dropTitle")}</strong>
+            <span>{t("img2img.dropSub")}</span>
           </div>
         ) : viewMode === "compare" && activeImage ? (
           <div className="compare-stage">
             <div className="compare-frame">
-              <img src={sourceDataUrl} alt="Antes (Original)" className="compare-img-base" />
+              <img src={sourceDataUrl} alt={t("img2img.beforeLabel")} className="compare-img-base" />
               <div
                 className="compare-img-after-wrap"
                 style={{ clipPath: `inset(0 ${100 - compareSplit}% 0 0)` }}
               >
-                <img src={activeImage.url} alt="Depois (Resultado)" className="compare-img-after" />
+                <img src={activeImage.url} alt={t("img2img.afterLabel")} className="compare-img-after" />
               </div>
               <div className="compare-divider" style={{ left: `${compareSplit}%` }} />
-              <span className="compare-label left">Depois (Gerado)</span>
-              <span className="compare-label right">Antes (Original)</span>
+              <span className="compare-label left">{t("img2img.afterLabel")}</span>
+              <span className="compare-label right">{t("img2img.beforeLabel")}</span>
             </div>
 
             <div className="compare-controls">
@@ -709,7 +714,7 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                   setViewMode("editor");
                 }}
               >
-                Usar Resultado como Nova Fonte
+                {t("img2img.promoteResult")}
               </button>
             </div>
           </div>
@@ -772,13 +777,13 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
             )}
 
             <div className="img2img-meta-badge">
-              {natSize.w > 0 ? `${natSize.w}×${natSize.h} px` : "Carregando..."} ·{" "}
+              {natSize.w > 0 ? `${natSize.w}×${natSize.h} px` : t("common.loading")} ·{" "}
               {Math.round(zoom * 100)}%
               {config.subMode === "inpaint"
                 ? hasMaskStrokes
-                  ? " · Máscara pronta"
-                  : " · Pinte a área com o pincel"
-                : " · Remake"}
+                  ? t("img2img.maskReady")
+                  : t("img2img.paintHint")
+                : t("img2img.remakeTag")}
             </div>
           </div>
         )}
@@ -808,21 +813,21 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                   className={`chip ${config.denoise >= 0.25 && config.denoise <= 0.35 ? "active-chip" : ""}`}
                   onClick={() => onChange({ ...config, denoise: 0.3 })}
                 >
-                  0.30 Fiel
+                  {lang === "en" ? "0.30 Faithful" : "0.30 Fiel"}
                 </button>
                 <button
                   type="button"
                   className={`chip ${config.denoise >= 0.45 && config.denoise <= 0.6 ? "active-chip" : ""}`}
                   onClick={() => onChange({ ...config, denoise: 0.5 })}
                 >
-                  0.50 Estilo
+                  {lang === "en" ? "0.50 Style" : "0.50 Estilo"}
                 </button>
                 <button
                   type="button"
                   className={`chip ${config.denoise >= 0.65 && config.denoise <= 0.85 ? "active-chip" : ""}`}
                   onClick={() => onChange({ ...config, denoise: 0.75 })}
                 >
-                  0.75 Forte
+                  {lang === "en" ? "0.75 Strong" : "0.75 Forte"}
                 </button>
               </div>
               <select
@@ -833,10 +838,10 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                 }
               >
                 <option value="keep">
-                  Manter Original ({natSize.w > 0 ? `${natSize.w}×${natSize.h}` : "auto"})
+                  {t("img2img.resizeKeep")} ({natSize.w > 0 ? `${natSize.w}×${natSize.h}` : "auto"})
                 </option>
                 <option value="target">
-                  Ajustar ({targetWidth}×{targetHeight})
+                  {t("img2img.resizeTarget", { w: targetWidth, h: targetHeight })}
                 </option>
               </select>
             </div>
@@ -845,7 +850,7 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
           <div className="inpaint-compact-footer">
             {/* Linha 1: 4 sliders enxutos lado a lado */}
             <div className="inpaint-compact-sliders-row">
-              <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_denoise.title} text={TOOLTIPS_PT_BR.inpaint_denoise.text}>
+              <StudioTooltip title={tip("inpaint_denoise").title} text={tip("inpaint_denoise").text}>
                 <label className="inpaint-mini-slider">
                   <span className="inpaint-mini-label">
                     Denoise <strong className="tabular-nums">{config.denoise.toFixed(2)}</strong>
@@ -861,10 +866,10 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                 </label>
               </StudioTooltip>
 
-              <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_context_factor.title} text={TOOLTIPS_PT_BR.inpaint_context_factor.text}>
+              <StudioTooltip title={tip("inpaint_context_factor").title} text={tip("inpaint_context_factor").text}>
                 <label className="inpaint-mini-slider">
                   <span className="inpaint-mini-label">
-                    Context <strong className="tabular-nums">{config.contextFactor.toFixed(1)}x</strong>
+                    {t("img2img.context")} <strong className="tabular-nums">{config.contextFactor.toFixed(1)}x</strong>
                   </span>
                   <input
                     type="range"
@@ -877,10 +882,10 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                 </label>
               </StudioTooltip>
 
-              <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_mask_blend.title} text={TOOLTIPS_PT_BR.inpaint_mask_blend.text}>
+              <StudioTooltip title={tip("inpaint_mask_blend").title} text={tip("inpaint_mask_blend").text}>
                 <label className="inpaint-mini-slider">
                   <span className="inpaint-mini-label">
-                    Blend <strong className="tabular-nums">{config.maskBlendPixels}px</strong>
+                    {t("img2img.blend")} <strong className="tabular-nums">{config.maskBlendPixels}px</strong>
                   </span>
                   <input
                     type="range"
@@ -893,10 +898,10 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                 </label>
               </StudioTooltip>
 
-              <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_mask_expand.title} text={TOOLTIPS_PT_BR.inpaint_mask_expand.text}>
+              <StudioTooltip title={tip("inpaint_mask_expand").title} text={tip("inpaint_mask_expand").text}>
                 <label className="inpaint-mini-slider">
                   <span className="inpaint-mini-label">
-                    Expandir <strong className="tabular-nums">{config.maskExpandPixels}px</strong>
+                    {t("img2img.expand")} <strong className="tabular-nums">{config.maskExpandPixels}px</strong>
                   </span>
                   <input
                     type="range"
@@ -912,7 +917,7 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
 
             {/* Linha 2: ColorMatch + Força + Dica de atalhos */}
             <div className="inpaint-compact-toggles-row">
-              <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_colormatch.title} text={TOOLTIPS_PT_BR.inpaint_colormatch.text}>
+              <StudioTooltip title={tip("inpaint_colormatch").title} text={tip("inpaint_colormatch").text}>
                 <label className={`checkbox-row ${!colorMatchAvailable ? "disabled-label" : ""}`}>
                   <input
                     type="checkbox"
@@ -922,14 +927,17 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
                       onChange({ ...config, colorMatchAfterInpaint: e.target.checked })
                     }
                   />
-                  <span>ColorMatch Pós-Inpaint</span>
+                  <span>{lang === "en" ? "Post-Inpaint ColorMatch" : "ColorMatch Pós-Inpaint"}</span>
                 </label>
               </StudioTooltip>
 
               {colorMatchAvailable && config.colorMatchAfterInpaint && (
-                <StudioTooltip title={TOOLTIPS_PT_BR.inpaint_colormatch_strength.title} text={TOOLTIPS_PT_BR.inpaint_colormatch_strength.text}>
+                <StudioTooltip title={tip("inpaint_colormatch_strength").title} text={tip("inpaint_colormatch_strength").text}>
                   <label className="inpaint-slider-inline">
-                    <span>Força: <strong className="tabular-nums">{config.colorMatchStrength.toFixed(2)}</strong></span>
+                    <span>
+                      {lang === "en" ? "Strength:" : "Força:"}{" "}
+                      <strong className="tabular-nums">{config.colorMatchStrength.toFixed(2)}</strong>
+                    </span>
                     <input
                       type="range"
                       min={0}
@@ -945,7 +953,9 @@ export const Img2ImgInpaintCanvas: React.FC<Props> = ({
               )}
 
               <span className="inpaint-zoom-hint" style={{ marginLeft: "auto" }}>
-                Roda: Zoom • Espaço+Arrastar: Mover • [ / ]: Pincel • 0: Ajustar
+                {lang === "en"
+                  ? "Wheel: Zoom • Space+Drag: Pan • [ / ]: Brush • 0: Fit"
+                  : "Roda: Zoom • Espaço+Arrastar: Mover • [ / ]: Pincel • 0: Ajustar"}
               </span>
             </div>
           </div>

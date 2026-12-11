@@ -1,4 +1,5 @@
 {
+  "uiLanguage": "en",
   "comfyUrl": "http://127.0.0.1:8188",
   "offlineMode": true,
   "allowedDomains": [

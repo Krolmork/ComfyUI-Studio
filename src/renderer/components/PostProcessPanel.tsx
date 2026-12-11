@@ -10,6 +10,7 @@ import {
   SpriteEdgeDetail,
   SpriteRemoverConfig
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export {
   createDefaultDetailerConfig,
@@ -60,6 +61,7 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
   availableUpscalers = [],
   onSwitchUpscaler
 }) => {
+  const { t } = useI18n();
   const selectedEdge = (spriteCutout.edgeDetail || "PyMatting") as SpriteEdgeDetail;
   const legacyGuide = SPRITE_EDGE_DETAIL_GUIDES[selectedEdge] ?? SPRITE_EDGE_DETAIL_GUIDES.PyMatting;
 
@@ -72,13 +74,13 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
     {
       id: "rmbg_20",
       shortTitle: "RMBG-2.0",
-      badge: "Padrão • Rápido & Cenas Escuras",
+      badge: t("rmbg.badge.rmbg20"),
       available: hasComfyRmbg
     },
     {
       id: "birefnet_hr",
       shortTitle: "BiRefNet-HR",
-      badge: "Cabelo Solto & Detalhes Finos",
+      badge: t("rmbg.badge.birefnet"),
       available: hasBirefnetHr
     },
     ...(hasBen2
@@ -86,7 +88,7 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
           {
             id: "ben2" as RmbgEngineId,
             shortTitle: "BEN2",
-            badge: "Alternativa Bordas Difíceis",
+            badge: t("rmbg.badge.ben2"),
             available: true
           }
         ]
@@ -96,15 +98,15 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
           {
             id: "ben3" as RmbgEngineId,
             shortTitle: "BEN3",
-            badge: "Bordas Complexas",
+            badge: t("rmbg.badge.ben3"),
             available: true
           }
         ]
       : []),
     {
       id: "rmbg_14_legacy",
-      shortTitle: "RMBG-1.4 Clássico",
-      badge: "LayerMask Legado",
+      shortTitle: t("rmbg.legacyTitle"),
+      badge: t("rmbg.badge.legacy"),
       available: hasLegacy
     }
   ];
@@ -125,27 +127,25 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
   return (
     <div className="section-card">
       <div className="section-header">
-        <span className="section-title">Modo Sprite PNG (Fundo Transparente)</span>
+        <span className="section-title">{t("rmbg.title")}</span>
         {rmbgAvailable ? (
           <span
             className="pp-node-pill"
             title={
               hasComfyRmbg
-                ? `ComfyUI-RMBG ativo (${rmbgModels.join(", ")})`
-                : `Nó detectado: ${rmbgNode || "RMBG"}`
+                ? `ComfyUI-RMBG (${rmbgModels.join(", ")})`
+                : `${rmbgNode || "RMBG"}`
             }
           >
             {hasComfyRmbg ? "RMBG-2.0 OK" : "RMBG OK"}
           </span>
         ) : (
-          <span className="pp-node-pill off">Indisponível</span>
+          <span className="pp-node-pill off">{t("common.unavailable")}</span>
         )}
       </div>
 
       {!rmbgAvailable ? (
-        <div className="pp-warning">
-          Nenhum nó de remoção de fundo (ComfyUI-RMBG ou LayerMask: RmBgUltra V2) detectado no ComfyUI.
-        </div>
+        <div className="pp-warning">{t("rmbg.missingWarning")}</div>
       ) : null}
 
       <label className={`checkbox-row ${!rmbgAvailable ? "disabled-label" : ""}`}>
@@ -160,13 +160,13 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
             })
           }
         />
-        <span>Recortar Fundo (PNG Transparente)</span>
+        <span>{t("rmbg.enable")}</span>
       </label>
 
       {rmbgAvailable && spriteCutout.enabled && (
         <div className="pp-subbox">
           <div className="field">
-            <label>Motor de Recorte</label>
+            <label>{t("rmbg.engineLabel")}</label>
             <div className="rmbg-engine-grid">
               {engineOptions.map((opt) => {
                 const isSelected = activeEngine === opt.id;
@@ -182,7 +182,7 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
                         engine: opt.id
                       })
                     }
-                    title={!opt.available ? "Nó não detectado no ComfyUI" : opt.badge}
+                    title={!opt.available ? t("rmbg.nodeNotDetected") : opt.badge}
                   >
                     <span className="rmbg-engine-title">{opt.shortTitle}</span>
                     <span className="rmbg-engine-badge">{opt.badge}</span>
@@ -199,10 +199,10 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
                 <span className="guide-badge">{catalogEntry.nodeType}</span>
               </div>
               <div>
-                <strong>Melhor para:</strong> {catalogEntry.bestFor}
+                <strong>{t("rmbg.bestFor")}</strong> {catalogEntry.bestFor}
               </div>
               <div>
-                <strong>Dica VRAM:</strong> {catalogEntry.vramTip}
+                <strong>{t("rmbg.vramTip")}</strong> {catalogEntry.vramTip}
               </div>
             </div>
           )}
@@ -221,7 +221,7 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
                       })
                     }
                   />
-                  <span>Refinar Bordas / Cabelo</span>
+                  <span>{t("rmbg.refineForeground")}</span>
                 </label>
 
                 <label className="checkbox-row">
@@ -235,13 +235,13 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
                       })
                     }
                   />
-                  <span>Liberar VRAM após Recorte</span>
+                  <span>{t("rmbg.unloadModel")}</span>
                 </label>
               </div>
 
               {supportsProcessRes && (
                 <div className="rmbg-res-row">
-                  <span className="rmbg-res-label">Resolução de Recorte:</span>
+                  <span className="rmbg-res-label">{t("rmbg.processRes")}</span>
                   <div className="chips">
                     {[1024, 1280].map((resVal) => (
                       <button
@@ -257,7 +257,7 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
                           })
                         }
                       >
-                        {resVal}px {resVal === 1024 ? "(Padrão)" : "(Alta)"}
+                        {resVal}px {resVal === 1024 ? t("rmbg.resDefault") : t("rmbg.resHigh")}
                       </button>
                     ))}
                   </div>
@@ -277,12 +277,12 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
                 })
               }
             />
-            <span>Salvar original + recorte</span>
+            <span>{t("rmbg.keepOriginal")}</span>
           </label>
 
           {activeEngine === "rmbg_14_legacy" && (
             <div className="field">
-              <label>Refino de Borda ({rmbgNode || "LayerMask: RmBgUltra V2"})</label>
+              <label>{t("rmbg.edgeDetail", { node: rmbgNode || "LayerMask: RmBgUltra V2" })}</label>
               <select
                 value={selectedEdge}
                 onChange={(e) =>
@@ -311,10 +311,10 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
                   {legacyGuide.badge && <span className="guide-badge">{legacyGuide.badge}</span>}
                 </div>
                 <div>
-                  <strong>O que faz:</strong> {legacyGuide.whatItDoes}
+                  <strong>{t("rmbg.whatItDoes")}</strong> {legacyGuide.whatItDoes}
                 </div>
                 <div>
-                  <strong>Quando usar:</strong> {legacyGuide.whenToUse}
+                  <strong>{t("rmbg.whenToUse")}</strong> {legacyGuide.whenToUse}
                 </div>
               </div>
             </div>
@@ -322,15 +322,13 @@ export const SpriteCutoutCard: React.FC<SpriteCutoutCardProps> = ({
 
           {showUpscalerTip && (
             <div className="sprite-upscaler-tip">
-              <span>
-                Dica Sprite: <code>RealESRGAN_x4plus_anime_6B.pth</code> preserva traços limpos sem ruído.
-              </span>
+              <span>{t("rmbg.upscalerTip")}</span>
               <button
                 type="button"
                 className="small"
                 onClick={() => onSwitchUpscaler?.(RECOMMENDED_SPRITE_UPSCALER)}
               >
-                Alternar Upscaler
+                {t("rmbg.switchUpscaler")}
               </button>
             </div>
           )}

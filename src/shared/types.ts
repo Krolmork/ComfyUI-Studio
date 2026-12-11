@@ -2,6 +2,8 @@ import type { BridgeApiConfig, FaceRefMode } from "./projectTypes";
 export * from "./projectTypes";
 export * from "./tagSanitizer";
 
+export type AppLanguage = "en" | "pt-BR";
+
 export type PromptMode = "tags" | "natural";
 
 export type WorkMode = "solo" | "scenery" | "stage2d" | "img2img";
@@ -278,6 +280,7 @@ export interface SpriteRemoverConfig {
 }
 
 export interface AppConfig {
+  uiLanguage?: AppLanguage;
   comfyUrl: string;
   offlineMode: boolean;
   allowedDomains: string[];

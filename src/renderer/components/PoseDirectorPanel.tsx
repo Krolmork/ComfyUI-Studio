@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { PoseCatalog, PoseCatalogItem, PromptMode, TagEngineStatus } from "../../shared/types";
+import { useI18n } from "../i18n";
 import { TagPromptInput } from "./TagPromptInput";
 
 type PoseTabKey = keyof PoseCatalog;
@@ -112,6 +113,7 @@ export const PoseDirectorPanel: React.FC<Props> = ({
   onToggleReplaceUnderscore,
   onRequestImportTags
 }) => {
+  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
   const [usageFilter, setUsageFilter] = useState<UsageFilter>("all");
   const [activeTab, setActiveTab] = useState<PoseTabKey>("framing");
@@ -145,6 +147,8 @@ export const PoseDirectorPanel: React.FC<Props> = ({
     return true;
   };
 
+  const getTabLabel = (key: PoseTabKey) => t(`poses.tab.${key}`);
+
   const visibleItems = useMemo<Array<{ item: PoseCatalogItem; tabKey: PoseTabKey; tabLabel: string }>>(() => {
     if (!catalog) return [];
     const q = searchQuery.trim().toLowerCase();
@@ -153,22 +157,23 @@ export const PoseDirectorPanel: React.FC<Props> = ({
       const results: Array<{ item: PoseCatalogItem; tabKey: PoseTabKey; tabLabel: string }> = [];
       for (const tab of TAB_META) {
         const list = catalog[tab.key] ?? [];
+        const localizedTabLabel = getTabLabel(tab.key);
         for (const item of list) {
           if (!matchesUsageFilter(item, usageFilter)) continue;
           const hay = `${item.label} ${item.tags} ${item.natural ?? ""} ${item.description} ${item.badge}`.toLowerCase();
           if (hay.includes(q)) {
-            results.push({ item, tabKey: tab.key, tabLabel: tab.label });
+            results.push({ item, tabKey: tab.key, tabLabel: localizedTabLabel });
           }
         }
       }
       return results;
     }
 
-    const tabLabel = TAB_META.find((t) => t.key === activeTab)?.label ?? activeTab;
+    const tabLabel = getTabLabel(activeTab);
     return (catalog[activeTab] ?? [])
       .filter((item) => matchesUsageFilter(item, usageFilter))
       .map((item) => ({ item, tabKey: activeTab, tabLabel }));
-  }, [catalog, searchQuery, usageFilter, activeTab]);
+  }, [catalog, searchQuery, usageFilter, activeTab, t]);
 
   const handleFilterChange = (nextFilter: UsageFilter) => {
     setUsageFilter(nextFilter);
@@ -226,9 +231,12 @@ export const PoseDirectorPanel: React.FC<Props> = ({
     <div className="pose-director">
       <div className="section-card">
         <div className="section-header">
-          <span className="section-title">Pose, Câmera, Iluminação &amp; Expressão</span>
+          <span className="section-title">{t("poses.title")}</span>
           <span className="lora-count-hint">
-            {totalCatalogCount} opções · modo {promptMode === "natural" ? "Frases EN" : "Tags"}
+            {t("poses.countHint", {
+              count: totalCatalogCount,
+              mode: promptMode === "natural" ? t("poses.modeNatural") : t("poses.modeTags")
+            })}
           </span>
         </div>
 
@@ -241,34 +249,44 @@ export const PoseDirectorPanel: React.FC<Props> = ({
           replaceUnderscore={replaceUnderscore}
           onToggleReplaceUnderscore={onToggleReplaceUnderscore}
           onRequestImportTags={onRequestImportTags}
-          placeholder="Digite tags livres ou monte usando os presets e categorias abaixo..."
+          placeholder={t("poses.placeholder")}
         />
 
         <div className="pose-presets-block">
-          <div className="pose-presets-label">Presets de 1 Clique:</div>
+          <div className="pose-presets-label">{t("poses.presetsLabel")}</div>
           <div className="chips">
-            {ONE_CLICK_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className="chip pose-preset-chip"
-                title={preset.description}
-                onClick={() => {
-                  onChange(promptMode === "natural" ? preset.natural : preset.tags);
-                  setUsageFilter(preset.filter);
-                }}
-              >
-                ★ {preset.label}
-              </button>
-            ))}
+            {ONE_CLICK_PRESETS.map((preset) => {
+              const pKey =
+                preset.id === "preset_sprite_full"
+                  ? "spriteFull"
+                  : preset.id === "preset_sprite_bust"
+                    ? "spriteBust"
+                    : preset.id === "preset_portrait_3d"
+                      ? "portrait3d"
+                      : "actionDramatic";
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="chip pose-preset-chip"
+                  title={t(`poses.preset.${pKey}Desc`)}
+                  onClick={() => {
+                    onChange(promptMode === "natural" ? preset.natural : preset.tags);
+                    setUsageFilter(preset.filter);
+                  }}
+                >
+                  ★ {t(`poses.preset.${pKey}`)}
+                </button>
+              );
+            })}
             {value.trim() && (
               <button
                 type="button"
                 className="chip detailer-off-btn"
                 onClick={() => onChange("")}
-                title="Limpar campo de Pose/Câmera"
+                title={t("poses.clearTitle")}
               >
-                Limpar
+                {t("common.clear")}
               </button>
             )}
           </div>
@@ -276,10 +294,7 @@ export const PoseDirectorPanel: React.FC<Props> = ({
       </div>
 
       {!catalog ? (
-        <div className="guide-box">
-          Catálogo <code>runtime/data/dictionary/poses_and_angles.json</code> não encontrado. Clique em{" "}
-          <strong>Recarregar JSONs</strong>.
-        </div>
+        <div className="guide-box">{t("poses.catalogMissing")}</div>
       ) : (
         <div className="section-card pose-catalog-card">
           <div className="pose-search-row">
@@ -287,7 +302,7 @@ export const PoseDirectorPanel: React.FC<Props> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Buscar entre ${totalCatalogCount} poses, lentes, luzes e expressões...`}
+              placeholder={t("poses.searchPlaceholder", { count: totalCatalogCount })}
             />
             {searchQuery && (
               <button type="button" className="small" onClick={() => setSearchQuery("")}>
@@ -297,15 +312,15 @@ export const PoseDirectorPanel: React.FC<Props> = ({
           </div>
 
           <div className="pose-filter-bar">
-            <span className="pose-filter-label">Finalidade:</span>
+            <span className="pose-filter-label">{t("poses.purposeLabel")}</span>
             <div className="pose-filter-pills">
               {(
                 [
-                  { id: "all", label: "Todos" },
-                  { id: "sprite", label: "Sprite" },
-                  { id: "scene", label: "Cena" },
-                  { id: "action", label: "Ação" },
-                  { id: "nsfw", label: "+18" }
+                  { id: "all", label: t("poses.filter.all") },
+                  { id: "sprite", label: t("poses.filter.sprite") },
+                  { id: "scene", label: t("poses.filter.scene") },
+                  { id: "action", label: t("poses.filter.action") },
+                  { id: "nsfw", label: t("poses.filter.nsfw") }
                 ] as Array<{ id: UsageFilter; label: string }>
               ).map((f) => (
                 <button
@@ -333,7 +348,7 @@ export const PoseDirectorPanel: React.FC<Props> = ({
                     className={`pose-tab-btn ${activeTab === tab.key ? "active" : ""}`}
                     onClick={() => setActiveTab(tab.key)}
                   >
-                    {tab.label} <span className="pose-tab-count">({count})</span>
+                    {getTabLabel(tab.key)} <span className="pose-tab-count">({count})</span>
                   </button>
                 );
               })}
@@ -349,17 +364,15 @@ export const PoseDirectorPanel: React.FC<Props> = ({
               />
               <span>
                 {replaceFraming
-                  ? "Substituir enquadramento anterior automaticamente"
-                  : "Adicionar enquadramento livremente (sem substituir)"}
+                  ? t("poses.replaceFramingOn")
+                  : t("poses.replaceFramingOff")}
               </span>
             </label>
           )}
 
           <div className="pose-items-grid pose-items-grid-tall">
             {visibleItems.length === 0 ? (
-              <div className="pose-empty-msg">
-                Nenhuma opção encontrada para este filtro. Tente mudar para &quot;Todos&quot; ou limpar a busca.
-              </div>
+              <div className="pose-empty-msg">{t("poses.empty")}</div>
             ) : (
               visibleItems.map(({ item, tabKey, tabLabel }) => {
                 const active = itemIsActive(currentTokensSet, item, promptMode);
@@ -400,23 +413,23 @@ export const PoseDirectorPanel: React.FC<Props> = ({
               <div className="pose-tip-head">
                 <strong>{tipItem.label}</strong>
                 <span className="pose-tip-rec">
-                  Uso ideal:{" "}
+                  {t("poses.idealUse")}{" "}
                   {tipItem.recommendedFor === "sprite"
-                    ? "Sprite PNG"
+                    ? t("poses.use.sprite")
                     : tipItem.recommendedFor === "action"
-                      ? "Ação / Combate"
+                      ? t("poses.use.action")
                       : tipItem.recommendedFor === "nsfw"
-                        ? "Sensual / +18"
+                        ? t("poses.use.nsfw")
                         : tipItem.recommendedFor === "portrait"
-                          ? "Retrato"
+                          ? t("poses.use.portrait")
                           : tipItem.recommendedFor === "scene"
-                            ? "Cena / Ilustração"
-                            : "Sprite e Cena"}
+                            ? t("poses.use.scene")
+                            : t("poses.use.both")}
                 </span>
               </div>
               <div className="pose-tip-desc">{tipItem.description}</div>
               <div className="pose-tip-tags">
-                {promptMode === "natural" ? "Frase aplicada: " : "Tags aplicadas: "}
+                {promptMode === "natural" ? t("poses.appliedSentence") : t("poses.appliedTags")}
                 {getItemText(tipItem, promptMode)}
               </div>
             </div>

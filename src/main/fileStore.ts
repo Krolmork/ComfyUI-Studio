@@ -99,6 +99,7 @@ export class FileStore {
     };
     if (!fs.existsSync(configPath)) {
       const fallback: AppConfig = {
+        uiLanguage: "en",
         comfyUrl: "http://127.0.0.1:8188",
         offlineMode: true,
         allowedDomains: [
@@ -124,6 +125,9 @@ export class FileStore {
       return fallback;
     }
     const loaded = this.readJsonFile<AppConfig>(configPath);
+    if (loaded.uiLanguage !== "en" && loaded.uiLanguage !== "pt-BR") {
+      loaded.uiLanguage = "en";
+    }
     if (!loaded.comfyLorasDir) {
       loaded.comfyLorasDir = defaultLorasDir;
     }

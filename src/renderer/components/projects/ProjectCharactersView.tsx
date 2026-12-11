@@ -28,6 +28,7 @@ import {
   TagEngineStatus,
   UpscalerCatalogItem
 } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 import { ImageContextMenu } from "../common/ImageContextMenu";
 import { ImageLightboxModal, LightboxImageItem } from "../common/ImageLightboxModal";
 import { DeriveStateModal } from "./DeriveStateModal";
@@ -117,6 +118,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
   onError,
   onOpenSlotInFreeStudio
 }) => {
+  const { lang, bi } = useI18n();
   const [search, setSearch] = useState("");
   const [selectedCharId, setSelectedCharId] = useState<string>(characters[0]?.id ?? "");
   const [charSubTab, setCharSubTab] = useState<"identity" | "matrix" | "extras">("matrix");
@@ -292,7 +294,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
     const raw = selectedChar.appState.outfits ?? [];
     const hasDefault = raw.some((o) => o.id === "default");
     if (!hasDefault) {
-      list.push({ id: "default", name: "Padrão", tags: [] });
+      list.push({ id: "default", name: bi("Default", "Padrão"), tags: [] });
       seen.add("default");
     }
     for (const o of raw) {
@@ -302,7 +304,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       }
     }
     return list;
-  }, [selectedChar]);
+  }, [selectedChar, bi]);
 
   useEffect(() => {
     if (outfitList.length === 0) return;
@@ -397,7 +399,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       };
       await window.studioAPI.projects.updateCharacterDirection(project.id, selectedChar.id, patch);
       await onRefreshCatalog();
-      onNotify(`Direção de arte de "${selectedChar.appState.name}" salva!`);
+      onNotify(
+        bi(
+          `Art direction for "${selectedChar.appState.name}" saved!`,
+          `Direção de arte de "${selectedChar.appState.name}" salva!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -436,7 +443,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       });
       await onRefreshCatalog();
       setEditingOutfitTags(null);
-      onNotify(`Tags da roupa "${editingOutfitTags.name}" salvas (preservadas entre syncs)!`);
+      onNotify(
+        bi(
+          `Tags for outfit "${editingOutfitTags.name}" saved (preserved across syncs)!`,
+          `Tags da roupa "${editingOutfitTags.name}" salvas (preservadas entre syncs)!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -477,7 +489,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       });
       await onRefreshCatalog();
       setEditingStateTags(null);
-      onNotify(`Tags do estado "${editingStateTags.label}" salvas (preservadas entre syncs)!`);
+      onNotify(
+        bi(
+          `Tags for state "${editingStateTags.label}" saved (preserved across syncs)!`,
+          `Tags do estado "${editingStateTags.label}" salvas (preservadas entre syncs)!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -527,7 +544,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
         faceRefImage: picked.relativePath
       });
       await onRefreshCatalog();
-      onNotify("Rosto mestre salvo na direção de arte do personagem!");
+      onNotify(
+        bi(
+          "Master face saved to character art direction!",
+          "Rosto mestre salvo na direção de arte do personagem!"
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     }
@@ -550,7 +572,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
         identityTags: split(newCharIdentity),
         faceTags: split(newCharFace),
         bodyTags: split(newCharBody),
-        outfits: [{ id: "default", name: "Padrão", tags: [] }],
+        outfits: [{ id: "default", name: bi("Default", "Padrão"), tags: [] }],
         states: [{ id: "normal", label: "Normal", expressionTags: [] }]
       });
       await onRefreshCatalog();
@@ -560,7 +582,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       setNewCharFace("");
       setNewCharBody("");
       setShowNewCharForm(false);
-      onNotify(`Personagem "${created.appState.name}" criado no projeto!`);
+      onNotify(
+        bi(
+          `Character "${created.appState.name}" created in project!`,
+          `Personagem "${created.appState.name}" criado no projeto!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -580,7 +607,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       await onRefreshCatalog();
       setSelectedCharId(imported.id);
       setShowImportModal(false);
-      onNotify(`Ficha "${imported.appState.name}" vinculada do Estúdio Livre!`);
+      onNotify(
+        bi(
+          `Profile "${imported.appState.name}" linked from Free Studio!`,
+          `Ficha "${imported.appState.name}" vinculada do Estúdio Livre!`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -606,7 +638,9 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       setNewOutfitName("");
       setNewOutfitTags("");
       setShowAddOutfit(false);
-      onNotify(`Roupa "${newOutfitName.trim()}" adicionada!`);
+      onNotify(
+        bi(`Outfit "${newOutfitName.trim()}" added!`, `Roupa "${newOutfitName.trim()}" adicionada!`)
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     }
@@ -634,7 +668,9 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       setNewStateExprTags("");
       setNewStateEffectTags("");
       setShowAddState(false);
-      onNotify(`Estado "${newStateLabel.trim()}" adicionado!`);
+      onNotify(
+        bi(`State "${newStateLabel.trim()}" added!`, `Estado "${newStateLabel.trim()}" adicionado!`)
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     }
@@ -657,7 +693,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
         mode,
         forceRegenerate: true
       });
-      onNotify(`Geração enfileirada para ${selectedChar.appState.name} (${outfitId} · ${stateId}).`);
+      onNotify(
+        bi(
+          `Generation queued for ${selectedChar.appState.name} (${outfitId} · ${stateId}).`,
+          `Geração enfileirada para ${selectedChar.appState.name} (${outfitId} · ${stateId}).`
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -676,7 +717,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
         variantId
       });
       await onRefreshCatalog();
-      onNotify("Variante aprovada como ★ Oficial e espelho 0ms atualizado!");
+      onNotify(
+        bi(
+          "Variant approved as ★ Official and 0ms mirror updated!",
+          "Variante aprovada como ★ Oficial e espelho 0ms atualizado!"
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -697,7 +743,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       });
       setVariantIndexBySlot((prev) => ({ ...prev, [slotKey]: 0 }));
       await onRefreshCatalog();
-      onNotify("Variante descartada e seed adicionada à lista de bloqueio.");
+      onNotify(
+        bi(
+          "Variant discarded and seed added to blocklist.",
+          "Variante descartada e seed adicionada à lista de bloqueio."
+        )
+      );
     } catch (err: any) {
       onError(err?.message ?? String(err));
     } finally {
@@ -735,7 +786,10 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       }
     });
     onNotify(
-      `Derivação (${payload.deriveEngine === "qwen_edit" ? "Qwen Edit" : "IMG2IMG"}) enfileirada para ${deriveTarget.stateLabel}!`
+      bi(
+        `Derivation (${payload.deriveEngine === "qwen_edit" ? "Qwen Edit" : "IMG2IMG"}) queued for ${deriveTarget.stateLabel}!`,
+        `Derivação (${payload.deriveEngine === "qwen_edit" ? "Qwen Edit" : "IMG2IMG"}) enfileirada para ${deriveTarget.stateLabel}!`
+      )
     );
   };
 
@@ -832,7 +886,10 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                   type="button"
                   className="small proj-icon-edit-btn"
                   onClick={() => openStateTagEditor(matchedStateObj)}
-                  title={`Editar tags do estado "${opts.stateLabel}" (preservado entre syncs)`}
+                  title={bi(
+                    `Edit tags for state "${opts.stateLabel}" (preserved across syncs)`,
+                    `Editar tags do estado "${opts.stateLabel}" (preservado entre syncs)`
+                  )}
                 >
                   ✎
                 </button>
@@ -845,12 +902,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             )}
           </div>
           {isOfficial ? (
-            <span className="proj-status-badge official">★ Oficial</span>
+            <span className="proj-status-badge official">{bi("★ Official", "★ Oficial")}</span>
           ) : activeVariant ? (
-            <span className="proj-status-badge review">Em revisão</span>
+            <span className="proj-status-badge review">{bi("In review", "Em revisão")}</span>
           ) : (
             <span className="proj-status-badge empty">
-              {opts.slot?.pendingReview ? "Pendente" : "Sem imagem"}
+              {opts.slot?.pendingReview ? bi("Pending", "Pendente") : bi("No image", "Sem imagem")}
             </span>
           )}
         </div>
@@ -885,7 +942,14 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
               currentIdx
             });
           }}
-          title={activeVariant ? "Duplo clique: Tela Cheia · Botão direito: Menu de ações" : undefined}
+          title={
+            activeVariant
+              ? bi(
+                  "Double-click: Fullscreen · Right-click: Actions menu",
+                  "Duplo clique: Tela Cheia · Botão direito: Menu de ações"
+                )
+              : undefined
+          }
         >
           {activeVariant ? (
             <img
@@ -896,7 +960,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             />
           ) : (
             <div className="proj-slot-empty">
-              <span>Nenhuma variante gerada</span>
+              <span>{bi("No variant generated", "Nenhuma variante gerada")}</span>
               <small>{opts.slotKey}</small>
             </div>
           )}
@@ -904,7 +968,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
           {liveJob && (
             <div className="proj-slot-progress-overlay">
               <div className="proj-slot-progress-label">
-                {liveJob.stage || "Processando..."} ({liveJob.progress}%)
+                {liveJob.stage || bi("Processing...", "Processando...")} ({liveJob.progress}%)
               </div>
               <div className="proj-progress-track">
                 <div
@@ -930,7 +994,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       [opts.slotKey]: (currentIdx - 1 + variants.length) % variants.length
                     }))
                   }
-                  title="Variante anterior"
+                  title={bi("Previous variant", "Variante anterior")}
                 >
                   ◀
                 </button>
@@ -947,17 +1011,26 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       [opts.slotKey]: (currentIdx + 1) % variants.length
                     }))
                   }
-                  title="Próxima variante"
+                  title={bi("Next variant", "Próxima variante")}
                 >
                   ▶
                 </button>
               </div>
-              <div className="proj-variant-info" title={`Seed: ${activeVariant.seed} · Estilo: ${activeVariant.styleId}`}>
+              <div
+                className="proj-variant-info"
+                title={bi(
+                  `Seed: ${activeVariant.seed} · Style: ${activeVariant.styleId}`,
+                  `Seed: ${activeVariant.seed} · Estilo: ${activeVariant.styleId}`
+                )}
+              >
                 <span>Seed {activeVariant.seed}</span>
                 <span className="proj-engine-chip">{activeVariant.engineUsed}</span>
                 {activeVariant.derivedFromVariantId && (
-                  <span className="proj-derived-chip" title="Gerada por derivação de estado">
-                    Derivada
+                  <span
+                    className="proj-derived-chip"
+                    title={bi("Generated by state derivation", "Gerada por derivação de estado")}
+                  >
+                    {bi("Derived", "Derivada")}
                   </span>
                 )}
               </div>
@@ -974,7 +1047,11 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             disabled={isBusy}
             onClick={() => void handleGenerateSlot(opts.mode, opts.outfitId, opts.stateId)}
           >
-            {liveJob ? "Gerando..." : activeVariant ? "Regerar" : "Gerar"}
+            {liveJob
+              ? bi("Generating...", "Gerando...")
+              : activeVariant
+                ? bi("Regenerate", "Regerar")
+                : bi("Generate", "Gerar")}
           </button>
 
           {activeVariant && !isOfficial && (
@@ -983,9 +1060,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
               className="small proj-btn-approve"
               disabled={isBusy}
               onClick={() => void handleApproveVariant(opts.slotKey, activeVariant.variantId)}
-              title="Aprovar esta variante como Oficial (atualiza Espelho 0ms e notifica WebSocket)"
+              title={bi(
+                "Approve this variant as Official (updates 0ms Mirror and notifies WebSocket)",
+                "Aprovar esta variante como Oficial (atualiza Espelho 0ms e notifica WebSocket)"
+              )}
             >
-              ★ Aprovar
+              {bi("★ Approve", "★ Aprovar")}
             </button>
           )}
 
@@ -995,9 +1075,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
               className="small proj-btn-reject"
               disabled={isBusy}
               onClick={() => void handleRejectVariant(opts.slotKey, activeVariant.variantId)}
-              title="Descartar variante e bloquear esta seed"
+              title={bi(
+                "Discard variant and block this seed",
+                "Descartar variante e bloquear esta seed"
+              )}
             >
-              👎 Descartar
+              {bi("👎 Discard", "👎 Descartar")}
             </button>
           )}
 
@@ -1016,9 +1099,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                   effectTags: opts.effectTags
                 })
               }
-              title="Derivar este estado a partir de uma variante já gerada/aprovada (IMG2IMG ou Qwen Edit)"
+              title={bi(
+                "Derive this state from an already generated/approved variant (IMG2IMG or Qwen Edit)",
+                "Derivar este estado a partir de uma variante já gerada/aprovada (IMG2IMG ou Qwen Edit)"
+              )}
             >
-              ✨ Derivar
+              {bi("✨ Derive", "✨ Derivar")}
             </button>
           )}
           <button
@@ -1036,9 +1122,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 existingImageUrl: activeUrl || undefined
               })
             }
-            title="Abrir no Estúdio Completo vinculado a este Slot (Round-Trip: devolve imagem pronta direto para o slot)"
+            title={bi(
+              "Open in Full Studio linked to this Slot (Round-Trip: sends the finished image straight back to the slot)",
+              "Abrir no Estúdio Completo vinculado a este Slot (Round-Trip: devolve imagem pronta direto para o slot)"
+            )}
           >
-            🎨 Estúdio
+            {bi("🎨 Studio", "🎨 Estúdio")}
           </button>
         </div>
       </div>
@@ -1063,7 +1152,10 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Buscar personagem (${characters.length})...`}
+            placeholder={bi(
+              `Search character (${characters.length})...`,
+              `Buscar personagem (${characters.length})...`
+            )}
           />
           <div className="proj-sidebar-btn-row">
             <button
@@ -1071,7 +1163,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
               className="small primary"
               onClick={() => setShowNewCharForm((v) => !v)}
             >
-              + Novo
+              {bi("+ New", "+ Novo")}
             </button>
             <button
               type="button"
@@ -1081,47 +1173,55 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 setShowImportModal(true);
               }}
               disabled={studioCharacters.length === 0}
-              title="Cria ou vincula um personagem a partir das fichas do Estúdio Livre sem alterá-las"
+              title={bi(
+                "Creates or links a character from Free Studio profiles without modifying them",
+                "Cria ou vincula um personagem a partir das fichas do Estúdio Livre sem alterá-las"
+              )}
             >
-              Vincular do Estúdio
+              {bi("Link from Studio", "Vincular do Estúdio")}
             </button>
           </div>
         </div>
 
         {showNewCharForm && (
           <form className="proj-inline-create-box" onSubmit={(e) => void handleCreateCharacter(e)}>
-            <strong style={{ fontSize: 12 }}>Novo Personagem no Projeto</strong>
+            <strong style={{ fontSize: 12 }}>
+              {bi("New Character in Project", "Novo Personagem no Projeto")}
+            </strong>
             <input
               type="text"
               value={newCharName}
               onChange={(e) => setNewCharName(e.target.value)}
-              placeholder="Nome (ex.: Jeanette Voerman)"
+              placeholder={bi("Name (e.g., Jeanette Voerman)", "Nome (ex.: Jeanette Voerman)")}
               required
             />
             <input
               type="text"
               value={newCharIdentity}
               onChange={(e) => setNewCharIdentity(e.target.value)}
-              placeholder="Tags identidade (ex.: 1girl, blonde hair, twintails)"
+              placeholder={bi(
+                "Identity tags (e.g., 1girl, blonde hair, twintails)",
+                "Tags identidade (ex.: 1girl, blonde hair, twintails)"
+              )}
             />
             <input
               type="text"
               value={newCharFace}
               onChange={(e) => setNewCharFace(e.target.value)}
-              placeholder="Tags rosto (ex.: blue eyes, smirk)"
+              placeholder={bi("Face tags (e.g., blue eyes, smirk)", "Tags rosto (ex.: blue eyes, smirk)")}
             />
             <input
               type="text"
               value={newCharBody}
               onChange={(e) => setNewCharBody(e.target.value)}
-              placeholder="Tags corpo (ex.: slim, pale skin)"
+              placeholder={bi("Body tags (e.g., slim, pale skin)", "Tags corpo (ex.: slim, pale skin)")}
             />
             <div className="proj-inline-actions">
               <button type="button" className="small" onClick={() => setShowNewCharForm(false)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button type="submit" className="small primary" disabled={creatingChar}>
-                {creatingChar ? "Criando..." : "Criar"}
+                {creatingChar ? bi("Creating...", "Criando...") : bi("Create", "Criar")}
               </button>
             </div>
           </form>
@@ -1131,8 +1231,11 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
           {filteredCharacters.length === 0 ? (
             <div className="proj-empty-list">
               {characters.length === 0
-                ? "Nenhum personagem ainda. Sincronize seu app via Bridge API ou clique em '+ Novo' / 'Vincular do Estúdio'."
-                : "Nenhum personagem corresponde à busca."}
+                ? bi(
+                    "No characters yet. Sync your app via Bridge API or click '+ New' / 'Link from Studio'.",
+                    "Nenhum personagem ainda. Sincronize seu app via Bridge API ou clique em '+ Novo' / 'Vincular do Estúdio'."
+                  )
+                : bi("No character matches the search.", "Nenhum personagem corresponde à busca.")}
             </div>
           ) : (
             filteredCharacters.map((ch) => {
@@ -1161,15 +1264,21 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                   <div className="proj-entity-meta">
                     <div className="proj-entity-name" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span>{ch.appState.name}</span>
-                      {ch.isNew && <span className="proj-new-badge">Novo</span>}
+                      {ch.isNew && <span className="proj-new-badge">{bi("New", "Novo")}</span>}
                     </div>
                     <div className="proj-entity-sub">
-                      {Math.max(1, ch.appState.outfits.length)} roupa(s) ·{" "}
-                      {Math.max(1, ch.appState.states.length)} estado(s)
+                      {Math.max(1, ch.appState.outfits.length)} {bi("outfit(s)", "roupa(s)")} ·{" "}
+                      {Math.max(1, ch.appState.states.length)} {bi("state(s)", "estado(s)")}
                     </div>
                   </div>
                   {pending > 0 && (
-                    <span className="proj-pending-pill" title={`${pending} slot(s) aguardando revisão`}>
+                    <span
+                      className="proj-pending-pill"
+                      title={bi(
+                        `${pending} slot(s) awaiting review`,
+                        `${pending} slot(s) aguardando revisão`
+                      )}
+                    >
                       {pending}
                     </span>
                   )}
@@ -1184,10 +1293,14 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
       <section className="proj-entity-main">
         {!selectedChar ? (
           <div className="proj-empty-canvas">
-            <h3>Selecione ou crie um personagem</h3>
+            <h3>{bi("Select or create a character", "Selecione ou crie um personagem")}</h3>
             <p>
-              Todos os personagens, roupas e estados deste projeto ficam isolados em{" "}
-              <code>runtime/data/projects/{project.id}/</code> sem misturar com o Estúdio Livre.
+              {bi(
+                "All characters, outfits, and states in this project stay isolated in ",
+                "Todos os personagens, roupas e estados deste projeto ficam isolados em "
+              )}
+              <code>runtime/data/projects/{project.id}/</code>
+              {bi(" without mixing with Free Studio.", " sem misturar com o Estúdio Livre.")}
             </p>
           </div>
         ) : (
@@ -1198,7 +1311,11 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 <div className="proj-muted-hint">
                   ID: <code>{selectedChar.id}</code>
                   {selectedChar.linkedStudioCharacterId && (
-                    <> · Vinculado ao Estúdio: <code>{selectedChar.linkedStudioCharacterId}</code></>
+                    <>
+                      {" · "}
+                      {bi("Linked to Studio:", "Vinculado ao Estúdio:")}{" "}
+                      <code>{selectedChar.linkedStudioCharacterId}</code>
+                    </>
                   )}
                 </div>
               </div>
@@ -1209,21 +1326,21 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                   className={`mode-seg-btn ${charSubTab === "identity" ? "active" : ""}`}
                   onClick={() => setCharSubTab("identity")}
                 >
-                  Identidade & Arte
+                  {bi("Identity & Art", "Identidade & Arte")}
                 </button>
                 <button
                   type="button"
                   className={`mode-seg-btn ${charSubTab === "matrix" ? "active" : ""}`}
                   onClick={() => setCharSubTab("matrix")}
                 >
-                  Roupas & Estados
+                  {bi("Outfits & States", "Roupas & Estados")}
                 </button>
                 <button
                   type="button"
                   className={`mode-seg-btn ${charSubTab === "extras" ? "active" : ""}`}
                   onClick={() => setCharSubTab("extras")}
                 >
-                  Cenas & Slots ({allCharacterSlots.length})
+                  {bi(`Scenes & Slots (${allCharacterSlots.length})`, `Cenas & Slots (${allCharacterSlots.length})`)}
                 </button>
               </div>
             </div>
@@ -1234,9 +1351,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 {/* Bloco Read-only do App */}
                 <div className="section-card proj-ownership-card app-owned">
                   <div className="section-header">
-                    <span className="section-title">Dados do App (appState)</span>
+                    <span className="section-title">{bi("App Data (appState)", "Dados do App (appState)")}</span>
                     <span className="proj-ownership-badge app">
-                      Sincronizado pelo App — preservado automaticamente
+                      {bi(
+                        "Synced by App — preserved automatically",
+                        "Sincronizado pelo App — preservado automaticamente"
+                      )}
                     </span>
                   </div>
 
@@ -1245,27 +1365,27 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                   )}
 
                   <div className="proj-tag-group">
-                    <label>Identidade</label>
+                    <label>{bi("Identity", "Identidade")}</label>
                     <div className="chips">
                       {selectedChar.appState.identityTags.length > 0 ? (
                         selectedChar.appState.identityTags.map((t, i) => (
                           <span key={`id_${i}`} className="chip">{t}</span>
                         ))
                       ) : (
-                        <span className="proj-muted-hint">Nenhuma tag de identidade</span>
+                        <span className="proj-muted-hint">{bi("No identity tags", "Nenhuma tag de identidade")}</span>
                       )}
                     </div>
                   </div>
 
                   <div className="proj-tag-group">
-                    <label>Rosto</label>
+                    <label>{bi("Face", "Rosto")}</label>
                     <div className="chips">
                       {selectedChar.appState.faceTags.length > 0 ? (
                         selectedChar.appState.faceTags.map((t, i) => (
                           <span key={`face_${i}`} className="chip">{t}</span>
                         ))
                       ) : (
-                        <span className="proj-muted-hint">Nenhuma tag de rosto</span>
+                        <span className="proj-muted-hint">{bi("No face tags", "Nenhuma tag de rosto")}</span>
                       )}
                     </div>
                   </div>
@@ -1273,7 +1393,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                   {selectedChar.appState.defaultExpressionTags &&
                     selectedChar.appState.defaultExpressionTags.length > 0 && (
                       <div className="proj-tag-group">
-                        <label>Expressão Padrão (usada no estado Normal; substituída em outros estados)</label>
+                        <label>
+                          {bi(
+                            "Default Expression (used in Normal state; replaced in other states)",
+                            "Expressão Padrão (usada no estado Normal; substituída em outros estados)"
+                          )}
+                        </label>
                         <div className="chips">
                           {selectedChar.appState.defaultExpressionTags.map((t, i) => (
                             <span key={`defexpr_${i}`} className="chip">{t}</span>
@@ -1283,21 +1408,21 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                     )}
 
                   <div className="proj-tag-group">
-                    <label>Corpo</label>
+                    <label>{bi("Body", "Corpo")}</label>
                     <div className="chips">
                       {selectedChar.appState.bodyTags.length > 0 ? (
                         selectedChar.appState.bodyTags.map((t, i) => (
                           <span key={`body_${i}`} className="chip">{t}</span>
                         ))
                       ) : (
-                        <span className="proj-muted-hint">Nenhuma tag de corpo</span>
+                        <span className="proj-muted-hint">{bi("No body tags", "Nenhuma tag de corpo")}</span>
                       )}
                     </div>
                   </div>
 
                   {selectedChar.appState.negativeTags && selectedChar.appState.negativeTags.length > 0 && (
                     <div className="proj-tag-group">
-                      <label>Negativo do App</label>
+                      <label>{bi("App Negative", "Negativo do App")}</label>
                       <div className="chips">
                         {selectedChar.appState.negativeTags.map((t, i) => (
                           <span key={`neg_${i}`} className="chip">{t}</span>
@@ -1308,7 +1433,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
 
                   <div className="row-2">
                     <div className="proj-tag-group">
-                      <label>Roupas ({outfitList.length})</label>
+                      <label>{bi(`Outfits (${outfitList.length})`, `Roupas (${outfitList.length})`)}</label>
                       <div className="chips">
                         {outfitList.map((o) => (
                           <span key={o.id} className="chip" title={o.tags.join(", ")}>
@@ -1318,7 +1443,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       </div>
                     </div>
                     <div className="proj-tag-group">
-                      <label>Estados ({stateList.length})</label>
+                      <label>{bi(`States (${stateList.length})`, `Estados (${stateList.length})`)}</label>
                       <div className="chips">
                         {stateList.map((st) => (
                           <span key={st.id} className="chip" title={st.expressionTags.join(", ")}>
@@ -1330,14 +1455,17 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                   </div>
 
                   <div className="proj-muted-hint">
-                    Último sync: {new Date(selectedChar.appState.syncedAt).toLocaleString("pt-BR")}
+                    {bi("Last sync:", "Último sync:")}{" "}
+                    {new Date(selectedChar.appState.syncedAt).toLocaleString(lang)}
                   </div>
                 </div>
 
                 {/* Bloco Editável do Studio */}
                 <div className="section-card proj-ownership-card studio-owned">
                   <div className="section-header">
-                    <span className="section-title">Direção de Arte do Studio (studioDirection)</span>
+                    <span className="section-title">
+                      {bi("Studio Art Direction (studioDirection)", "Direção de Arte do Studio (studioDirection)")}
+                    </span>
                     <div style={{ display: "flex", gap: 6 }}>
                       <button
                         type="button"
@@ -1381,21 +1509,29 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                               }
                             );
                             await onRefreshCatalog();
-                            onNotify(`"${selectedChar.appState.name}" enfileirado para o App Externo!`);
+                            onNotify(
+                              bi(
+                                `"${selectedChar.appState.name}" queued for External App!`,
+                                `"${selectedChar.appState.name}" enfileirado para o App Externo!`
+                              )
+                            );
                           } catch (err: any) {
                             onError(err?.message ?? String(err));
                           }
                         }}
-                        title="Enfileira este personagem (com tags editadas no Studio) para o App Externo importar"
+                        title={bi(
+                          "Queues this character (with Studio-edited tags) for the External App to import",
+                          "Enfileira este personagem (com tags editadas no Studio) para o App Externo importar"
+                        )}
                       >
-                        📤 Enviar p/ App Externo
+                        {bi("📤 Send to External App", "📤 Enviar p/ App Externo")}
                       </button>
                       <button
                         type="button"
                         className="small accent-btn"
                         onClick={() => {
                           const outfitId = activeOutfit?.id || "default";
-                          const outfitName = activeOutfit?.name || "Padrão";
+                          const outfitName = activeOutfit?.name || bi("Default", "Padrão");
                           const slotKey = buildCharacterSlotKey("sprite", outfitId, "normal");
                           openSlotInStudioRoundTrip({
                             slotKey,
@@ -1406,9 +1542,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                             stateLabel: "Normal"
                           });
                         }}
-                        title="Carrega estilo, tags, LoRAs e rosto mestre deste personagem no Estúdio Completo (vinculado ao slot)"
+                        title={bi(
+                          "Loads style, tags, LoRAs, and master face for this character into Full Studio (linked to the slot)",
+                          "Carrega estilo, tags, LoRAs e rosto mestre deste personagem no Estúdio Completo (vinculado ao slot)"
+                        )}
                       >
-                        Abrir no Estúdio Completo
+                        {bi("Open in Full Studio", "Abrir no Estúdio Completo")}
                       </button>
                       <button
                         type="button"
@@ -1416,20 +1555,25 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                         disabled={savingDir}
                         onClick={() => void handleSaveDirection()}
                       >
-                        {savingDir ? "Salvando..." : "Salvar Direção de Arte"}
+                        {savingDir
+                          ? bi("Saving...", "Salvando...")
+                          : bi("Save Art Direction", "Salvar Direção de Arte")}
                       </button>
                     </div>
                   </div>
 
                   <div className="row-2">
                     <div className="field">
-                      <label>Estilo / Motor Override</label>
+                      <label>{bi("Style / Engine Override", "Estilo / Motor Override")}</label>
                       <select
                         value={dirStyleOverride}
                         onChange={(e) => setDirStyleOverride(e.target.value)}
                       >
                         <option value="">
-                          Usar padrão do projeto ({project.defaultStyleId})
+                          {bi(
+                            `Use project default (${project.defaultStyleId})`,
+                            `Usar padrão do projeto (${project.defaultStyleId})`
+                          )}
                         </option>
                         {styles.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -1440,13 +1584,16 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                     </div>
 
                     <div className="field">
-                      <label>Removedor de Fundo (Sprites)</label>
+                      <label>{bi("Background Remover (Sprites)", "Removedor de Fundo (Sprites)")}</label>
                       <select
                         value={dirPreferredRmbg}
                         onChange={(e) => setDirPreferredRmbg(e.target.value)}
                       >
                         <option value="">
-                          Usar padrão do projeto ({project.defaultRmbgModel || "RMBG-2.0"})
+                          {bi(
+                            `Use project default (${project.defaultRmbgModel || "RMBG-2.0"})`,
+                            `Usar padrão do projeto (${project.defaultRmbgModel || "RMBG-2.0"})`
+                          )}
                         </option>
                         {RMBG_OPTIONS.map((m) => (
                           <option key={m} value={m}>
@@ -1459,18 +1606,30 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
 
                   {/* Rosto Mestre */}
                   <div className="field">
-                    <label>Rosto Mestre (IP-Adapter FaceID / Referência Visual)</label>
+                    <label>
+                      {bi(
+                        "Master Face (IP-Adapter FaceID / Visual Reference)",
+                        "Rosto Mestre (IP-Adapter FaceID / Referência Visual)"
+                      )}
+                    </label>
                     <div className="proj-faceref-row">
                       <div className="proj-faceref-thumb">
                         {faceRefUrl ? (
-                          <img src={faceRefUrl} alt="Rosto mestre" loading="lazy" decoding="async" />
+                          <img
+                            src={faceRefUrl}
+                            alt={bi("Master face", "Rosto mestre")}
+                            loading="lazy"
+                            decoding="async"
+                          />
                         ) : (
-                          <span>Sem foto</span>
+                          <span>{bi("No photo", "Sem foto")}</span>
                         )}
                       </div>
                       <div className="proj-faceref-controls">
                         <div className="proj-muted-hint" title={dirFaceRef}>
-                          {dirFaceRef ? getShortFileName(dirFaceRef) : "Nenhum rosto mestre definido"}
+                          {dirFaceRef
+                            ? getShortFileName(dirFaceRef)
+                            : bi("No master face set", "Nenhum rosto mestre definido")}
                         </div>
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                           <button
@@ -1478,7 +1637,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                             className="small primary"
                             onClick={() => void handlePickFaceRef()}
                           >
-                            Escolher Arquivo
+                            {bi("Choose File", "Escolher Arquivo")}
                           </button>
                           {dirFaceRef && (
                             <button
@@ -1486,7 +1645,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                               className="small"
                               onClick={() => setDirFaceRef("")}
                             >
-                              Limpar
+                              {bi("Clear", "Limpar")}
                             </button>
                           )}
                         </div>
@@ -1495,7 +1654,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
 
                     <div className="row-2" style={{ marginTop: 8 }}>
                       <div className="field">
-                        <label>Modo da Referência Facial</label>
+                        <label>{bi("Face Reference Mode", "Modo da Referência Facial")}</label>
                         <select
                           value={dirFaceRefMode}
                           onChange={(e) => {
@@ -1507,18 +1666,29 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                           }}
                         >
                           <option value="sprite_safe">
-                            Sprite Seguro (Anti-Zoom — Recomendado)
+                            {bi(
+                              "Sprite Safe (Anti-Zoom — Recommended)",
+                              "Sprite Seguro (Anti-Zoom — Recomendado)"
+                            )}
                           </option>
                           <option value="face_detailer_only">
-                            Apenas no Rosto (FaceDetailer Cirúrgico)
+                            {bi(
+                              "Face Only (Surgical FaceDetailer)",
+                              "Apenas no Rosto (FaceDetailer Cirúrgico)"
+                            )}
                           </option>
                           <option value="full_linear">
-                            Completo (Retrato / Estilo)
+                            {bi("Full (Portrait / Style)", "Completo (Retrato / Estilo)")}
                           </option>
                         </select>
                       </div>
                       <div className="field">
-                        <label>Força da Referência ({dirFaceRefWeight.toFixed(2)})</label>
+                        <label>
+                          {bi(
+                            `Reference Strength (${dirFaceRefWeight.toFixed(2)})`,
+                            `Força da Referência (${dirFaceRefWeight.toFixed(2)})`
+                          )}
+                        </label>
                         <input
                           type="range"
                           min={0.2}
@@ -1533,7 +1703,10 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
 
                   {/* Editor Completo de Tags (Split Ownership: preservado entre syncs) */}
                   <ProjectTagEditor
-                    title="Editor de Tags do Personagem (Preservado entre Syncs)"
+                    title={bi(
+                      "Character Tag Editor (Preserved across Syncs)",
+                      "Editor de Tags do Personagem (Preservado entre Syncs)"
+                    )}
                     mode={dirTagOverrides.mode}
                     onChangeMode={(mode) => setDirTagOverrides((prev) => ({ ...prev, mode }))}
                     removedTags={dirTagOverrides.removedTags ?? []}
@@ -1553,13 +1726,13 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                     fields={[
                       {
                         key: "identityTags",
-                        label: "Identidade",
+                        label: bi("Identity", "Identidade"),
                         appTags: selectedChar.appState.identityTags ?? [],
                         overrideTags: dirTagOverrides.identityTags ?? []
                       },
                       {
                         key: "faceTags",
-                        label: "Rosto",
+                        label: bi("Face", "Rosto"),
                         appTags: selectedChar.appState.faceTags ?? [],
                         overrideTags: dirTagOverrides.faceTags ?? []
                       },
@@ -1568,7 +1741,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                         ? [
                             {
                               key: "defaultExpressionTags",
-                              label: "Expressão Padrão",
+                              label: bi("Default Expression", "Expressão Padrão"),
                               appTags: selectedChar.appState.defaultExpressionTags ?? [],
                               overrideTags: dirTagOverrides.defaultExpressionTags ?? []
                             }
@@ -1576,13 +1749,13 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                         : []),
                       {
                         key: "bodyTags",
-                        label: "Corpo",
+                        label: bi("Body", "Corpo"),
                         appTags: selectedChar.appState.bodyTags ?? [],
                         overrideTags: dirTagOverrides.bodyTags ?? []
                       },
                       {
                         key: "negativeTags",
-                        label: "Negativo",
+                        label: bi("Negative", "Negativo"),
                         appTags: selectedChar.appState.negativeTags ?? [],
                         overrideTags: dirTagOverrides.negativeTags ?? []
                       }
@@ -1617,47 +1790,53 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                     availableLoras={availableLoras}
                     loraCatalog={loraCatalog}
                     activeFamily={activeFamily}
-                    title="LoRAs do Personagem"
+                    title={bi("Character LoRAs", "LoRAs do Personagem")}
                   />
 
                   <div className="row-2">
                     <div className="field">
-                      <label>Tags Positivas Extras (Direção de Arte)</label>
+                      <label>{bi("Extra Positive Tags (Art Direction)", "Tags Positivas Extras (Direção de Arte)")}</label>
                       <textarea
                         rows={2}
                         value={dirExtraPos}
                         onChange={(e) => setDirExtraPos(e.target.value)}
-                        placeholder="ex.: gothic painterly lighting, sharp focus"
+                        placeholder={bi(
+                          "e.g., gothic painterly lighting, sharp focus",
+                          "ex.: gothic painterly lighting, sharp focus"
+                        )}
                       />
                     </div>
                     <div className="field">
-                      <label>Tags Negativas Extras</label>
+                      <label>{bi("Extra Negative Tags", "Tags Negativas Extras")}</label>
                       <textarea
                         rows={2}
                         value={dirExtraNeg}
                         onChange={(e) => setDirExtraNeg(e.target.value)}
-                        placeholder="ex.: modern clothes, watermark"
+                        placeholder={bi("e.g., modern clothes, watermark", "ex.: modern clothes, watermark")}
                       />
                     </div>
                   </div>
 
                   <div className="row-2">
                     <div className="field">
-                      <label>Seed Fixa Opcional (vazio = aleatória)</label>
+                      <label>{bi("Optional Fixed Seed (empty = random)", "Seed Fixa Opcional (vazio = aleatória)")}</label>
                       <input
                         type="number"
                         value={dirLockedSeed}
                         onChange={(e) => setDirLockedSeed(e.target.value)}
-                        placeholder="Ex.: 777123"
+                        placeholder={bi("e.g., 777123", "Ex.: 777123")}
                       />
                     </div>
                     <div className="field">
-                      <label>Notas de Direção</label>
+                      <label>{bi("Direction Notes", "Notas de Direção")}</label>
                       <input
                         type="text"
                         value={dirNotes}
                         onChange={(e) => setDirNotes(e.target.value)}
-                        placeholder="Observações visuais preservadas entre syncs"
+                        placeholder={bi(
+                          "Visual notes preserved across syncs",
+                          "Observações visuais preservadas entre syncs"
+                        )}
                       />
                     </div>
                   </div>
@@ -1669,7 +1848,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             {charSubTab === "matrix" && (
               <div className="proj-matrix-wrap">
                 <div className="proj-matrix-toolbar">
-                  <div className="mode-segmented" role="tablist" aria-label="Modo de slot">
+                  <div className="mode-segmented" role="tablist" aria-label={bi("Slot mode", "Modo de slot")}>
                     <button
                       type="button"
                       className={`mode-seg-btn ${slotMode === "sprite" ? "active" : ""}`}
@@ -1682,14 +1861,14 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       className={`mode-seg-btn ${slotMode === "portrait" ? "active" : ""}`}
                       onClick={() => setSlotMode("portrait")}
                     >
-                      Retrato
+                      {bi("Portrait", "Retrato")}
                     </button>
                     <button
                       type="button"
                       className={`mode-seg-btn ${slotMode === "scene_solo" ? "active" : ""}`}
                       onClick={() => setSlotMode("scene_solo")}
                     >
-                      Cena Solo
+                      {bi("Solo Scene", "Cena Solo")}
                     </button>
                   </div>
 
@@ -1699,14 +1878,14 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       className="small"
                       onClick={() => setShowAddState((v) => !v)}
                     >
-                      + Estado
+                      {bi("+ State", "+ Estado")}
                     </button>
                   </div>
                 </div>
 
                 {/* Pílulas horizontais de Roupas */}
                 <div className="proj-outfit-bar">
-                  <span className="proj-sub-label">Roupas:</span>
+                  <span className="proj-sub-label">{bi("Outfits:", "Roupas:")}</span>
                   <div className="proj-outfit-pills">
                     {outfitList.map((o) => (
                       <button
@@ -1724,7 +1903,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       className="proj-pill-btn add"
                       onClick={() => setShowAddOutfit((v) => !v)}
                     >
-                      + Roupa
+                      {bi("+ Outfit", "+ Roupa")}
                     </button>
                   </div>
                 </div>
@@ -1732,7 +1911,12 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 {activeOutfit && (
                   <div className="proj-active-outfit-tags" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                     <span>
-                      <strong>Tags da roupa &quot;{activeOutfit.name}&quot;:</strong>{" "}
+                      <strong>
+                        {bi(
+                          `Tags for outfit "${activeOutfit.name}":`,
+                          `Tags da roupa "${activeOutfit.name}":`
+                        )}
+                      </strong>{" "}
                       {(() => {
                         const ov = selectedChar.studioDirection?.tagOverrides?.outfitOverrides?.[activeOutfit.id];
                         const resolved = resolveTagsWithOverride(
@@ -1741,16 +1925,23 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                           ov?.mode,
                           ov?.removedTags
                         );
-                        return resolved.length > 0 ? resolved.join(", ") : <em>(sem tags)</em>;
+                        return resolved.length > 0 ? (
+                          resolved.join(", ")
+                        ) : (
+                          <em>{bi("(no tags)", "(sem tags)")}</em>
+                        );
                       })()}
                     </span>
                     <button
                       type="button"
                       className="small"
                       onClick={() => openOutfitTagEditor(activeOutfit)}
-                      title="Editar tags desta roupa com autocomplete Danbooru (preservado entre syncs)"
+                      title={bi(
+                        "Edit tags for this outfit with Danbooru autocomplete (preserved across syncs)",
+                        "Editar tags desta roupa com autocomplete Danbooru (preservado entre syncs)"
+                      )}
                     >
-                      ✎ Editar Tags da Roupa
+                      {bi("✎ Edit Outfit Tags", "✎ Editar Tags da Roupa")}
                     </button>
                   </div>
                 )}
@@ -1761,20 +1952,23 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       type="text"
                       value={newOutfitName}
                       onChange={(e) => setNewOutfitName(e.target.value)}
-                      placeholder="Nome da roupa (ex.: Corte Rubi)"
+                      placeholder={bi("Outfit name (e.g., Ruby Court)", "Nome da roupa (ex.: Corte Rubi)")}
                       required
                     />
                     <input
                       type="text"
                       value={newOutfitTags}
                       onChange={(e) => setNewOutfitTags(e.target.value)}
-                      placeholder="Tags separadas por vírgula (ex.: red velvet dress, choker)"
+                      placeholder={bi(
+                        "Comma-separated tags (e.g., red velvet dress, choker)",
+                        "Tags separadas por vírgula (ex.: red velvet dress, choker)"
+                      )}
                     />
                     <button type="submit" className="small primary">
-                      Salvar Roupa
+                      {bi("Save Outfit", "Salvar Roupa")}
                     </button>
                     <button type="button" className="small" onClick={() => setShowAddOutfit(false)}>
-                      Cancelar
+                      {bi("Cancel", "Cancelar")}
                     </button>
                   </form>
                 )}
@@ -1785,26 +1979,32 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                       type="text"
                       value={newStateLabel}
                       onChange={(e) => setNewStateLabel(e.target.value)}
-                      placeholder="Nome do estado (ex.: Faminto)"
+                      placeholder={bi("State name (e.g., Hungry)", "Nome do estado (ex.: Faminto)")}
                       required
                     />
                     <input
                       type="text"
                       value={newStateExprTags}
                       onChange={(e) => setNewStateExprTags(e.target.value)}
-                      placeholder="Tags expressão (ex.: fangs, hungry eyes)"
+                      placeholder={bi(
+                        "Expression tags (e.g., fangs, hungry eyes)",
+                        "Tags expressão (ex.: fangs, hungry eyes)"
+                      )}
                     />
                     <input
                       type="text"
                       value={newStateEffectTags}
                       onChange={(e) => setNewStateEffectTags(e.target.value)}
-                      placeholder="Tags efeito opcional (ex.: blood drop on lip)"
+                      placeholder={bi(
+                        "Optional effect tags (e.g., blood drop on lip)",
+                        "Tags efeito opcional (ex.: blood drop on lip)"
+                      )}
                     />
                     <button type="submit" className="small primary">
-                      Salvar Estado
+                      {bi("Save State", "Salvar Estado")}
                     </button>
                     <button type="button" className="small" onClick={() => setShowAddState(false)}>
-                      Cancelar
+                      {bi("Cancel", "Cancelar")}
                     </button>
                   </form>
                 )}
@@ -1823,7 +2023,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                         .join(", ");
                       return renderSlotCard({
                         title: st.label,
-                        subtitle: tagSummary || "Expressão padrão",
+                        subtitle: tagSummary || bi("Default expression", "Expressão padrão"),
                         slotKey,
                         mode: slotMode,
                         outfitId: activeOutfit.id,
@@ -1844,15 +2044,27 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             {charSubTab === "extras" && (
               <div className="proj-matrix-wrap">
                 <div className="proj-muted-hint">
-                  Todos os slots registrados neste personagem ({allCharacterSlots.length} no total
-                  {extraCharacterSlots.length > 0
-                    ? `, sendo ${extraCharacterSlots.length} de cenas/modos extras`
-                    : ""}
-                  ).
+                  {bi(
+                    `All slots registered on this character (${allCharacterSlots.length} total${
+                      extraCharacterSlots.length > 0
+                        ? `, including ${extraCharacterSlots.length} from extra scenes/modes`
+                        : ""
+                    }).`,
+                    `Todos os slots registrados neste personagem (${allCharacterSlots.length} no total${
+                      extraCharacterSlots.length > 0
+                        ? `, sendo ${extraCharacterSlots.length} de cenas/modos extras`
+                        : ""
+                    }).`
+                  )}
                 </div>
                 {allCharacterSlots.length === 0 ? (
                   <div className="proj-empty-canvas" style={{ minHeight: 220 }}>
-                    <p>Nenhum slot gerado ainda para este personagem.</p>
+                    <p>
+                      {bi(
+                        "No slots generated yet for this character.",
+                        "Nenhum slot gerado ainda para este personagem."
+                      )}
+                    </p>
                   </div>
                 ) : (
                   <div className="proj-slot-grid">
@@ -1863,7 +2075,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                         slotKey: slot.slotKey,
                         mode: slot.mode,
                         outfitId: slot.outfitId || "default",
-                        outfitName: slot.outfitId || "Padrão",
+                        outfitName: slot.outfitId || bi("Default", "Padrão"),
                         stateId: slot.stateId || "normal",
                         stateLabel: slot.stateId || "Normal",
                         expressionTags: [],
@@ -1884,17 +2096,21 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
         <div className="modal-backdrop" onClick={() => setShowImportModal(false)}>
           <div className="modal-card" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Vincular Personagem do Estúdio Livre</h3>
+              <h3>{bi("Link Character from Free Studio", "Vincular Personagem do Estúdio Livre")}</h3>
               <button type="button" className="small" onClick={() => setShowImportModal(false)}>
                 ✕
               </button>
             </div>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <p className="proj-muted-hint" style={{ margin: 0 }}>
-                Cria ou atualiza o vínculo no projeto copiando tags, LoRAs e rosto mestre sem modificar a ficha original em <code>runtime/data/characters/</code>.
+                {bi(
+                  "Creates or updates the project link by copying tags, LoRAs, and master face without modifying the original profile in ",
+                  "Cria ou atualiza o vínculo no projeto copiando tags, LoRAs e rosto mestre sem modificar a ficha original em "
+                )}
+                <code>runtime/data/characters/</code>.
               </p>
               <div className="field">
-                <label>Ficha do Estúdio Livre</label>
+                <label>{bi("Free Studio Profile", "Ficha do Estúdio Livre")}</label>
                 <select value={importCharId} onChange={(e) => setImportCharId(e.target.value)}>
                   {studioCharacters.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -1906,7 +2122,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             </div>
             <div className="modal-footer">
               <button type="button" onClick={() => setShowImportModal(false)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button
                 type="button"
@@ -1914,7 +2130,9 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 disabled={importingChar || !importCharId}
                 onClick={() => void handleImportFromStudio()}
               >
-                {importingChar ? "Vinculando..." : "Vincular ao Projeto"}
+                {importingChar
+                  ? bi("Linking...", "Vinculando...")
+                  : bi("Link to Project", "Vincular ao Projeto")}
               </button>
             </div>
           </div>
@@ -1945,14 +2163,22 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
         <div className="modal-backdrop" onClick={() => setEditingOutfitTags(null)}>
           <div className="modal-card" style={{ maxWidth: 620 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Editar Tags da Roupa — {editingOutfitTags.name}</h3>
+              <h3>
+                {bi(
+                  `Edit Outfit Tags — ${editingOutfitTags.name}`,
+                  `Editar Tags da Roupa — ${editingOutfitTags.name}`
+                )}
+              </h3>
               <button type="button" className="small" onClick={() => setEditingOutfitTags(null)}>
                 ✕
               </button>
             </div>
             <div className="modal-body">
               <ProjectTagEditor
-                title={`Roupa "${editingOutfitTags.name}" (Split Ownership)`}
+                title={bi(
+                  `Outfit "${editingOutfitTags.name}" (Split Ownership)`,
+                  `Roupa "${editingOutfitTags.name}" (Split Ownership)`
+                )}
                 mode={editSubMode}
                 onChangeMode={setEditSubMode}
                 removedTags={editSubRemoved}
@@ -1967,7 +2193,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 fields={[
                   {
                     key: "tags",
-                    label: "Tags da Roupa",
+                    label: bi("Outfit Tags", "Tags da Roupa"),
                     appTags: editingOutfitTags.tags ?? [],
                     overrideTags: editSubTags1
                   }
@@ -1982,7 +2208,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             </div>
             <div className="modal-footer">
               <button type="button" onClick={() => setEditingOutfitTags(null)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button
                 type="button"
@@ -1990,7 +2216,9 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 disabled={savingSubTags}
                 onClick={() => void handleSaveOutfitTagOverride()}
               >
-                {savingSubTags ? "Salvando..." : "Salvar Tags da Roupa"}
+                {savingSubTags
+                  ? bi("Saving...", "Salvando...")
+                  : bi("Save Outfit Tags", "Salvar Tags da Roupa")}
               </button>
             </div>
           </div>
@@ -2002,14 +2230,22 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
         <div className="modal-backdrop" onClick={() => setEditingStateTags(null)}>
           <div className="modal-card" style={{ maxWidth: 620 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Editar Tags do Estado — {editingStateTags.label}</h3>
+              <h3>
+                {bi(
+                  `Edit State Tags — ${editingStateTags.label}`,
+                  `Editar Tags do Estado — ${editingStateTags.label}`
+                )}
+              </h3>
               <button type="button" className="small" onClick={() => setEditingStateTags(null)}>
                 ✕
               </button>
             </div>
             <div className="modal-body">
               <ProjectTagEditor
-                title={`Estado "${editingStateTags.label}" (Split Ownership)`}
+                title={bi(
+                  `State "${editingStateTags.label}" (Split Ownership)`,
+                  `Estado "${editingStateTags.label}" (Split Ownership)`
+                )}
                 mode={editSubMode}
                 onChangeMode={setEditSubMode}
                 removedTags={editSubRemoved}
@@ -2024,13 +2260,13 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 fields={[
                   {
                     key: "expressionTags",
-                    label: "Tags de Expressão",
+                    label: bi("Expression Tags", "Tags de Expressão"),
                     appTags: editingStateTags.expressionTags ?? [],
                     overrideTags: editSubTags1
                   },
                   {
                     key: "effectTags",
-                    label: "Tags de Efeito",
+                    label: bi("Effect Tags", "Tags de Efeito"),
                     appTags: editingStateTags.effectTags ?? [],
                     overrideTags: editSubTags2
                   }
@@ -2048,7 +2284,7 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
             </div>
             <div className="modal-footer">
               <button type="button" onClick={() => setEditingStateTags(null)}>
-                Cancelar
+                {bi("Cancel", "Cancelar")}
               </button>
               <button
                 type="button"
@@ -2056,7 +2292,9 @@ export const ProjectCharactersView: React.FC<ProjectCharactersViewProps> = ({
                 disabled={savingSubTags}
                 onClick={() => void handleSaveStateTagOverride()}
               >
-                {savingSubTags ? "Salvando..." : "Salvar Tags do Estado"}
+                {savingSubTags
+                  ? bi("Saving...", "Salvando...")
+                  : bi("Save State Tags", "Salvar Tags do Estado")}
               </button>
             </div>
           </div>

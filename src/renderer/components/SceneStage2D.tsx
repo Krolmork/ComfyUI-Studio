@@ -5,6 +5,7 @@ import {
   StageSlot,
   TagEngineStatus
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 import { TagPromptInput } from "./TagPromptInput";
 
 const SLOT_COLORS = [
@@ -146,6 +147,7 @@ export const SceneStage2D: React.FC<Props> = ({
   onSelectSlot,
   externalInspector = false
 }) => {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [internalSlotId, setInternalSlotId] = useState<string | null>(slots[0]?.id ?? null);
   const [dragState, setDragState] = useState<DragState | null>(null);
@@ -306,16 +308,16 @@ export const SceneStage2D: React.FC<Props> = ({
       <div className="stage2d-top-bar stage2d-compact-bar">
         <div className="stage2d-presets">
           <button type="button" className="small btn-ghost" onClick={() => applyPreset("side2")}>
-            Lado a Lado (2)
+            {t("stage2d.preset.side2")}
           </button>
           <button type="button" className="small btn-ghost" onClick={() => applyPreset("trio3")}>
-            Trio (3)
+            {t("stage2d.preset.trio3")}
           </button>
           <button type="button" className="small btn-ghost" onClick={() => applyPreset("fgbg")}>
-            1º Plano + Fundo
+            {t("stage2d.preset.fgbg")}
           </button>
           <button type="button" className="small btn-secondary" onClick={addSlot}>
-            + Adicionar Slot
+            {t("stage2d.addSlot")}
           </button>
         </div>
 
@@ -326,23 +328,23 @@ export const SceneStage2D: React.FC<Props> = ({
             value={globalSubjectTags}
             onChange={(e) => onChangeGlobalSubjectTags(e.target.value)}
             placeholder="2girls, 1boy..."
-            title="Contagem Global de sujeitos (ex.: 2girls, 1girl, 1boy)"
+            title={t("stage2d.subjectTitle")}
           />
           <button
             type="button"
             className="small btn-ghost"
             onClick={() => onChangeGlobalSubjectTags(suggestGlobalSubjectTags(slots, characters))}
-            title="Recalcular contagem global automaticamente"
+            title={t("stage2d.autoTitle")}
           >
-            Auto
+            {t("common.auto")}
           </button>
           <button
             type="button"
             className={`small ${showGrid ? "btn-secondary active-chip" : "btn-ghost"}`}
             onClick={() => setShowGrid((prev) => !prev)}
-            title="Mostrar ou ocultar grade guia (regra dos terços)"
+            title={t("stage2d.gridTitle")}
           >
-            Grade
+            {t("stage2d.grid")}
           </button>
         </div>
       </div>
@@ -402,7 +404,7 @@ export const SceneStage2D: React.FC<Props> = ({
                   <button
                     type="button"
                     className="stage2d-box-del"
-                    title="Remover slot"
+                    title={t("stage2d.removeSlotTitle")}
                     onMouseDown={(ev) => ev.stopPropagation()}
                     onClick={(ev) => {
                       ev.stopPropagation();
@@ -426,7 +428,7 @@ export const SceneStage2D: React.FC<Props> = ({
                 <div
                   className="stage2d-resize-handle"
                   style={{ backgroundColor: slot.color }}
-                  title="Arraste para redimensionar região"
+                  title={t("stage2d.resizeTitle")}
                   onMouseDown={(ev) => {
                     ev.stopPropagation();
                     selectSlot(slot.id);
@@ -447,9 +449,7 @@ export const SceneStage2D: React.FC<Props> = ({
           })}
 
           {slots.length === 0 && (
-            <div className="stage2d-empty">
-              Clique em <strong>+ Adicionar Slot</strong> ou escolha um preset acima.
-            </div>
+            <div className="stage2d-empty">{t("stage2d.empty")}</div>
           )}
         </div>
       </div>
@@ -506,6 +506,7 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
   onToggleReplaceUnderscore,
   onRequestImportTags
 }) => {
+  const { t } = useI18n();
   const [facePreviewMap, setFacePreviewMap] = useState<Record<string, string>>({});
 
   const selectedSlotIndex = useMemo(
@@ -603,20 +604,23 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
         <div className="section-card stage2d-slot-editor">
           <div className="section-header">
             <span className="section-title" style={{ color: selectedSlot.color }}>
-              Slot Selecionado: #{selectedSlotIndex + 1} ({selectedChar?.name || selectedSlot.label})
+              {t("stage2d.selectedSlot", {
+                index: selectedSlotIndex + 1,
+                name: selectedChar?.name || selectedSlot.label
+              })}
             </span>
             <button
               type="button"
               className="small btn-danger"
               onClick={() => removeSlot(selectedSlot.id)}
-              title="Remover este slot do Palco 2D"
+              title={t("stage2d.removeSlotBtnTitle")}
             >
-              Remover
+              {t("common.remove")}
             </button>
           </div>
 
           <div className="field">
-            <label>Personagem do Slot</label>
+            <label>{t("stage2d.slotCharacter")}</label>
             <select
               value={selectedSlot.characterId}
               onChange={(e) => {
@@ -635,7 +639,7 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
                 onChangeGlobalSubjectTags(suggestGlobalSubjectTags(nextSlots, characters));
               }}
             >
-              <option value="">(Custom / Apenas texto abaixo)</option>
+              <option value="">{t("stage2d.slotCustomChar")}</option>
               {characters.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -645,12 +649,12 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
           </div>
 
           <div className="field">
-            <label>Roupa do Slot</label>
+            <label>{t("stage2d.slotOutfit")}</label>
             <select
               value={selectedSlot.outfitId}
               onChange={(e) => updateSlot(selectedSlot.id, { outfitId: e.target.value })}
             >
-              <option value="">(Nenhuma roupa)</option>
+              <option value="">{t("stage2d.slotNoOutfit")}</option>
               {outfits.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
@@ -660,11 +664,11 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
           </div>
 
           <div className="field">
-            <label>Pose / Expressão Individual</label>
+            <label>{t("stage2d.slotPose")}</label>
             <TagPromptInput
               value={selectedSlot.poseAndExpression}
               onChange={(val) => updateSlot(selectedSlot.id, { poseAndExpression: val })}
-              placeholder="Ex.: standing, smiling, waving hand, looking at viewer"
+              placeholder={t("stage2d.slotPosePlaceholder")}
               tagStatus={tagStatus}
               replaceUnderscore={replaceUnderscore}
               onToggleReplaceUnderscore={onToggleReplaceUnderscore}
@@ -673,11 +677,11 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
           </div>
 
           <div className="field">
-            <label>Extras do Slot (opcional)</label>
+            <label>{t("stage2d.slotExtras")}</label>
             <TagPromptInput
               value={selectedSlot.extraPositive}
               onChange={(val) => updateSlot(selectedSlot.id, { extraPositive: val })}
-              placeholder="Detalhes extras exclusivos desta região..."
+              placeholder={t("stage2d.slotExtrasPlaceholder")}
               tagStatus={tagStatus}
               replaceUnderscore={replaceUnderscore}
               onToggleReplaceUnderscore={onToggleReplaceUnderscore}
@@ -747,7 +751,7 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
 
           <div className="field">
             <div className="pm-field-head">
-              <label>Força da Região (ConditioningSetArea)</label>
+              <label>{t("stage2d.regionStrength")}</label>
               <span className="pm-val tabular-nums">{selectedSlot.strength.toFixed(2)}</span>
             </div>
             <input
@@ -767,20 +771,20 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
                 checked={selectedSlot.useFaceRef}
                 onChange={(e) => updateSlot(selectedSlot.id, { useFaceRef: e.target.checked })}
               />
-              <span>IP-Adapter Regional (Rosto deste Slot)</span>
+              <span>{t("stage2d.regionalIpAdapter")}</span>
             </label>
 
             <div className="ref-picker-row">
               <div className="ref-thumb-box small">
                 {selectedFaceThumb ? (
-                  <img src={selectedFaceThumb} alt="Rosto do slot" />
+                  <img src={selectedFaceThumb} alt={t("stage2d.regionalIpAdapter")} />
                 ) : (
-                  <span>Sem img</span>
+                  <span>{t("common.noImage")}</span>
                 )}
               </div>
               <div className="ref-picker-meta">
                 <div className="ref-path-text">
-                  {selectedEffectiveFacePath || "Nenhuma faceRefImage na ficha ou override"}
+                  {selectedEffectiveFacePath || t("stage2d.noFaceRef")}
                 </div>
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
                   <button
@@ -788,7 +792,7 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
                     className="small btn-secondary"
                     onClick={() => void handlePickSlotFaceOverride(selectedSlot)}
                   >
-                    Escolher Rosto
+                    {t("stage2d.pickFace")}
                   </button>
                   {selectedSlot.faceRefOverridePath && (
                     <button
@@ -796,7 +800,7 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
                       className="small btn-ghost"
                       onClick={() => updateSlot(selectedSlot.id, { faceRefOverridePath: undefined })}
                     >
-                      Usar da Ficha
+                      {t("stage2d.useProfileFace")}
                     </button>
                   )}
                 </div>
@@ -805,18 +809,16 @@ export const StageSlotInspector: React.FC<StageSlotInspectorProps> = ({
           </div>
         </div>
       ) : (
-        <div className="lora-empty">
-          Clique em um slot no Palco 2D para editar personagem, roupa, coordenadas e pose.
-        </div>
+        <div className="lora-empty">{t("stage2d.noSlotSelected")}</div>
       )}
 
       {/* Interação global entre personagens */}
       <div className="section-card">
-        <span className="section-title">Interação Global da Cena</span>
+        <span className="section-title">{t("stage2d.globalInteraction")}</span>
         <TagPromptInput
           value={globalInteraction}
           onChange={onChangeGlobalInteraction}
-          placeholder="Ex.: talking to each other, standing side by side, eye contact"
+          placeholder={t("stage2d.globalInteractionPlaceholder")}
           tagStatus={tagStatus}
           replaceUnderscore={replaceUnderscore}
           onToggleReplaceUnderscore={onToggleReplaceUnderscore}

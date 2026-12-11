@@ -58,7 +58,8 @@ import {
   setTooltipSpeedMode,
   StudioTooltip
 } from "./components/common/StudioTooltip";
-import { TOOLTIPS_PT_BR } from "./data/tooltipsPtBr";
+import { getTooltip } from "./data/tooltips";
+import { translate, useI18n } from "./i18n";
 import { EditableKind, EntityModal } from "./components/EntityModal";
 import { EngineStyleSelector } from "./components/EngineStyleSelector";
 import { GalleryModal } from "./components/GalleryModal";
@@ -330,7 +331,63 @@ function normalizeLegacySamName(raw?: string): string {
   return clean;
 }
 
+function pickCompatibleFallback(
+  family: ModelFamily,
+  available: string[],
+  kind: "checkpoint" | "unet" | "clip" | "vae"
+): string | null {
+  if (!available || available.length === 0) return null;
+  if (kind === "checkpoint") {
+    if (family === "illustrious") {
+      return available.find((c) => /illustrious|wai|hassaku|nova3dcg|ilxl/i.test(c)) ?? available[0];
+    }
+    if (family === "pony") {
+      return available.find((c) => /pony|pdxl|cyberrealisticpony|anipony/i.test(c)) ?? available[0];
+    }
+    if (family === "noobai") {
+      return available.find((c) => /noobai|noob[-_ ]?xl|vpred/i.test(c)) ?? available[0];
+    }
+    return available[0];
+  }
+  if (kind === "unet") {
+    if (family === "qwen_edit") {
+      return available.find((u) => /qwen.*edit|qwen.*rapid|qwen.*image/i.test(u)) ?? available[0];
+    }
+    if (family === "zimage") {
+      return available.find((u) => /analogmadness|zit|z[-_]?image|z[-_]?turbo/i.test(u)) ?? available[0];
+    }
+    if (family === "anima") {
+      return available.find((u) => /anima|moefussion|cosmos/i.test(u)) ?? available[0];
+    }
+    return available[0];
+  }
+  if (kind === "clip") {
+    if (family === "qwen_edit") {
+      return available.find((c) => /qwen.*2\.5.*vl/i.test(c)) ?? available[0];
+    }
+    if (family === "zimage") {
+      return available.find((c) => /qwen.*3.*4b/i.test(c)) ?? available[0];
+    }
+    if (family === "anima") {
+      return available.find((c) => /qwen.*3.*06b/i.test(c)) ?? available[0];
+    }
+    return available[0];
+  }
+  if (kind === "vae") {
+    if (family === "qwen_edit" || family === "anima") {
+      return available.find((v) => /qwen.*vae/i.test(v)) ?? available[0];
+    }
+    if (family === "zimage") {
+      return available.find((v) => /^ae\.safetensors$|flux.*vae/i.test(v)) ?? available[0];
+    }
+    return available[0];
+  }
+  return available[0];
+}
+
 export const App: React.FC = () => {
+  const { lang, setLang, t } = useI18n();
+  const tip = (key: string) => getTooltip(key, lang);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [library, setLibrary] = useState<LibraryData | null>(null);
   const [system, setSystem] = useState<ComfySystemInfo | null>(null);
@@ -577,12 +634,15 @@ export const App: React.FC = () => {
         setUnetName(desiredGguf);
         setMissingCheckpointNotice(null);
       } else {
-        setUnetName(availableGgufUnets[0] ?? desiredGguf);
+        const pickedGguf = pickCompatibleFallback("qwen_edit", availableGgufUnets, "unet");
+        setUnetName(pickedGguf ?? desiredGguf);
         if (info?.connected) {
           setMissingCheckpointNotice(
             !info.ggufAvailable
-              ? `ComfyUI-GGUF (city96) não detectado no ComfyUI. Instale "ComfyUI-GGUF" no ComfyUI Manager para rodar ${desiredGguf}.`
-              : `Aguardando download: "${desiredGguf}" ainda não foi encontrado em ComfyUI/models/diffusion_models/.`
+              ? t("fallback.ggufNodeMissing", { expected: desiredGguf })
+              : pickedGguf
+                ? t("fallback.unetAutoSelected", { expected: desiredGguf, selected: pickedGguf })
+                : t("fallback.unetMissingNone", { expected: desiredGguf })
           );
         } else {
           setMissingCheckpointNotice(null);
@@ -596,9 +656,7 @@ export const App: React.FC = () => {
         setTextEncoderName(desiredClip);
       } else {
         setTextEncoderName(
-          availableGgufClips.find((c) => /qwen.*2\.5.*vl/i.test(c)) ??
-            availableGgufClips[0] ??
-            desiredClip
+          pickCompatibleFallback("qwen_edit", availableGgufClips, "clip") ?? desiredClip
         );
       }
 
@@ -606,30 +664,26 @@ export const App: React.FC = () => {
       setVaeName(
         availableVaes.length === 0 || availableVaes.includes(desiredVae)
           ? desiredVae
-          : availableVaes.find((v) => /qwen.*vae/i.test(v)) ?? availableVaes[0] ?? desiredVae
+          : pickCompatibleFallback("qwen_edit", availableVaes, "vae") ?? desiredVae
       );
 
       // Ativa automaticamente o modo IMG2IMG / Edição por Comando de Texto
       setWorkMode("img2img");
       setImg2img((prev) => ({ ...prev, subMode: "remake" }));
-      showTempNotice(
-        "Modo Edição por Comando de Texto (Qwen Edit): carregue a imagem base e escreva a instrução de alteração no Prompt Positivo (não precisa pintar máscara).",
-        5200
-      );
+      showTempNotice(t("notice.qwenMode"), 5200);
     } else if (isZImageStyle) {
       const desiredUnet = (style.defaultUnet || "AnalogMadness_ZiT_v2.0_fp8.safetensors").trim();
       if (availableUnets.length === 0 || availableUnets.includes(desiredUnet)) {
         setUnetName(desiredUnet);
         setMissingCheckpointNotice(null);
       } else {
-        setUnetName(
-          availableUnets.find((u) => /analogmadness|zit|z[-_]?image/i.test(u)) ??
-            availableUnets[0] ??
-            desiredUnet
-        );
+        const pickedUnet = pickCompatibleFallback("zimage", availableUnets, "unet");
+        setUnetName(pickedUnet ?? desiredUnet);
         if (info?.connected) {
           setMissingCheckpointNotice(
-            `Modelo Z-Image "${desiredUnet}" não encontrado em models/diffusion_models/.`
+            pickedUnet
+              ? t("fallback.unetAutoSelected", { expected: desiredUnet, selected: pickedUnet })
+              : t("fallback.unetMissingNone", { expected: desiredUnet })
           );
         } else {
           setMissingCheckpointNotice(null);
@@ -640,18 +694,14 @@ export const App: React.FC = () => {
       setTextEncoderName(
         availableTextEncoders.length === 0 || availableTextEncoders.includes(desiredTe)
           ? desiredTe
-          : availableTextEncoders.find((te) => /qwen.*3.*4b/i.test(te)) ??
-              availableTextEncoders[0] ??
-              desiredTe
+          : pickCompatibleFallback("zimage", availableTextEncoders, "clip") ?? desiredTe
       );
 
       const desiredVae = (style.defaultVae || "ae.safetensors").trim();
       setVaeName(
         availableVaes.length === 0 || availableVaes.includes(desiredVae)
           ? desiredVae
-          : availableVaes.find((v) => /^ae\.safetensors$|flux.*vae/i.test(v)) ??
-              availableVaes[0] ??
-              desiredVae
+          : pickCompatibleFallback("zimage", availableVaes, "vae") ?? desiredVae
       );
     } else if (isAnimaStyle) {
       // Modelo Anima (UNET / diffusion_models)
@@ -660,14 +710,17 @@ export const App: React.FC = () => {
         setUnetName(desiredUnet);
         setMissingCheckpointNotice(null);
       } else {
-        if (availableUnets.length > 0) {
-          setUnetName(availableUnets[0]);
+        const pickedUnet = pickCompatibleFallback("anima", availableUnets, "unet");
+        if (pickedUnet) {
+          setUnetName(pickedUnet);
         } else if (desiredUnet) {
           setUnetName(desiredUnet);
         }
         if (info?.connected && desiredUnet && !availableUnets.includes(desiredUnet)) {
           setMissingCheckpointNotice(
-            `Modelo Anima (UNET) recomendado "${desiredUnet}" não foi encontrado em models/diffusion_models/. Coloque o arquivo na pasta do ComfyUI ou escolha outro modelo UNET manualmente.`
+            pickedUnet
+              ? t("fallback.unetAutoSelected", { expected: desiredUnet, selected: pickedUnet })
+              : t("fallback.unetMissingNone", { expected: desiredUnet })
           );
         } else {
           setMissingCheckpointNotice(null);
@@ -680,7 +733,7 @@ export const App: React.FC = () => {
         setTextEncoderName(desiredTe);
       } else {
         setTextEncoderName(
-          availableTextEncoders.find((te) => /qwen.*3.*06b/i.test(te)) ?? availableTextEncoders[0] ?? desiredTe
+          pickCompatibleFallback("anima", availableTextEncoders, "clip") ?? desiredTe
         );
       }
 
@@ -689,9 +742,7 @@ export const App: React.FC = () => {
       if (availableVaes.length === 0 || availableVaes.includes(desiredVae)) {
         setVaeName(desiredVae);
       } else {
-        setVaeName(
-          availableVaes.find((v) => /qwen.*vae/i.test(v)) ?? availableVaes[0] ?? desiredVae
-        );
+        setVaeName(pickCompatibleFallback("anima", availableVaes, "vae") ?? desiredVae);
       }
     } else {
       // VAE automático do estilo SDXL ("baked" ou arquivo externo)
@@ -704,17 +755,25 @@ export const App: React.FC = () => {
         setVaeName("baked");
       }
 
-      // Checkpoint com aviso não bloqueante caso o arquivo ainda não esteja em models/checkpoints/
+      // Checkpoint com fallback automático heurístico + aviso discreto não-destrutivo
       if (availableCheckpoints.includes(style.defaultCheckpoint)) {
         setCheckpoint(style.defaultCheckpoint);
         setMissingCheckpointNotice(null);
       } else {
-        if (availableCheckpoints.length > 0 && !checkpoint) {
-          setCheckpoint(availableCheckpoints[0]);
+        const pickedCkpt = pickCompatibleFallback(style.family, availableCheckpoints, "checkpoint");
+        if (pickedCkpt) {
+          setCheckpoint(pickedCkpt);
+        } else if (style.defaultCheckpoint) {
+          setCheckpoint(style.defaultCheckpoint);
         }
         if (info?.connected && style.defaultCheckpoint) {
           setMissingCheckpointNotice(
-            `Checkpoint recomendado "${style.defaultCheckpoint}" não foi encontrado em models/checkpoints/. Coloque o arquivo na pasta do ComfyUI ou escolha outro checkpoint manualmente.`
+            pickedCkpt
+              ? t("fallback.checkpointAutoSelected", {
+                  expected: style.defaultCheckpoint,
+                  selected: pickedCkpt
+                })
+              : t("fallback.checkpointMissingNone", { expected: style.defaultCheckpoint })
           );
         } else {
           setMissingCheckpointNotice(null);
@@ -951,6 +1010,7 @@ export const App: React.FC = () => {
       const data = await window.studioAPI.init();
       if (!active) return;
       setConfig(data.config);
+      setLang(data.config.uiLanguage === "pt-BR" ? "pt-BR" : "en", false);
       if (data.config.defaultTranslatorProvider) {
         setTranslatorProvider(data.config.defaultTranslatorProvider);
       }
@@ -2205,17 +2265,57 @@ export const App: React.FC = () => {
     const info = await window.studioAPI.refreshComfy();
     setSystem(info);
     syncSystemDetectorsAndRmbg(info);
-    if (!checkpoint && info.checkpoints[0]) {
-      setCheckpoint(info.checkpoints[0]);
+
+    // Fallback automático seguro caso o modelo selecionado não exista no ComfyUI recém-conectado (preserva escolhas manuais válidas)
+    if (info.connected) {
+      if (isQwenEditEngine) {
+        const ggufs = info.ggufUnets ?? [];
+        if (ggufs.length > 0 && (!unetName || !ggufs.includes(unetName))) {
+          const prev = unetName;
+          const picked = pickCompatibleFallback("qwen_edit", ggufs, "unet");
+          if (picked) {
+            setUnetName(picked);
+            if (prev) setMissingCheckpointNotice(t("fallback.unetAutoSelected", { expected: prev, selected: picked }));
+          }
+        }
+        const gClips = info.ggufClips ?? [];
+        if (gClips.length > 0 && (!textEncoderName || !gClips.includes(textEncoderName))) {
+          const pickedClip = pickCompatibleFallback("qwen_edit", gClips, "clip");
+          if (pickedClip) setTextEncoderName(pickedClip);
+        }
+      } else if (isUnetEngine) {
+        const unets = info.unets ?? [];
+        if (unets.length > 0 && (!unetName || !unets.includes(unetName))) {
+          const prev = unetName;
+          const picked = pickCompatibleFallback(activeFamily, unets, "unet");
+          if (picked) {
+            setUnetName(picked);
+            if (prev) setMissingCheckpointNotice(t("fallback.unetAutoSelected", { expected: prev, selected: picked }));
+          }
+        }
+        const tes = info.textEncoders ?? [];
+        if (tes.length > 0 && (!textEncoderName || !tes.includes(textEncoderName))) {
+          const pickedTe = pickCompatibleFallback(activeFamily, tes, "clip");
+          if (pickedTe) setTextEncoderName(pickedTe);
+        }
+      } else {
+        const ckpts = info.checkpoints ?? [];
+        if (ckpts.length > 0 && (!checkpoint || !ckpts.includes(checkpoint))) {
+          const prev = checkpoint;
+          const picked = pickCompatibleFallback(activeFamily, ckpts, "checkpoint");
+          if (picked) {
+            setCheckpoint(picked);
+            if (prev) setMissingCheckpointNotice(t("fallback.checkpointAutoSelected", { expected: prev, selected: picked }));
+          }
+        }
+      }
+      const vaes = info.vaes ?? [];
+      if (vaes.length > 0 && vaeName && vaeName.toLowerCase() !== "baked" && !vaes.includes(vaeName)) {
+        const pickedVae = isUnetEngine ? pickCompatibleFallback(activeFamily, vaes, "vae") : "baked";
+        if (pickedVae) setVaeName(pickedVae);
+      }
     }
-    if (!unetName && info.unets?.[0]) {
-      setUnetName(info.unets[0]);
-    }
-    if (!textEncoderName && info.textEncoders?.[0]) {
-      setTextEncoderName(
-        info.textEncoders.find((t) => /qwen.*3.*06b/i.test(t)) ?? info.textEncoders[0]
-      );
-    }
+
     try {
       const updatedCatalog = await window.studioAPI.loraGetCatalog();
       if (updatedCatalog) {
@@ -2229,20 +2329,20 @@ export const App: React.FC = () => {
   const handleReloadLibrary = async () => {
     const lib = await window.studioAPI.reloadLibrary();
     setLibrary(lib);
-    showTempNotice("JSONs da pasta runtime/ recarregados!", 2500);
+    showTempNotice(t("notice.libraryReloaded"), 2500);
   };
 
   const handleFreeMemory = async () => {
     const res = await window.studioAPI.freeMemory();
     setSystem(res.system);
-    showTempNotice(res.ok ? "VRAM e RAM do ComfyUI liberadas!" : `Falha ao limpar memória: ${res.error}`, 3000);
+    showTempNotice(res.ok ? t("notice.vramFreed") : `${res.error}`, 3000);
   };
 
   const handleRestartBridge = async () => {
     try {
       const next = await window.studioAPI.projects.restartBridge();
       setBridgeStatus(next);
-      showTempNotice(`Bridge API reiniciada na porta :${next.port}!`, 2800);
+      showTempNotice(t("notice.bridgeRestarted", { port: next.port }), 2800);
     } catch (err: any) {
       setErrorMsg(err?.message ?? String(err));
     }
@@ -2791,23 +2891,26 @@ export const App: React.FC = () => {
 
   const pipelineLoad = useMemo(
     () =>
-      estimatePipelineLoad({
-        activeFamily,
-        width,
-        height,
-        activeLoraCount,
-        ipAdapterEnabled: !isUnetEngine && Boolean(system?.ipAdapterAvailable && ipAdapter.enabled),
-        controlNetEnabled: Boolean(activeControlAvailableForEngine && controlNet.enabled),
-        activeDetailerCount,
-        samModelName,
-        crossEngineEnabled: Boolean(crossEngineDetailer.enabled),
-        hiresEnabled: activeHiresOn,
-        hiresUpscaleBy: hiresFix.upscaleBy,
-        spriteEnabled: activeSpriteOn,
-        spriteUnloadModel: spriteRemover.unloadModel !== false,
-        lutEnabled: activeLutOn,
-        filmGrainEnabled: activeFilmGrainOn
-      }),
+      estimatePipelineLoad(
+        {
+          activeFamily,
+          width,
+          height,
+          activeLoraCount,
+          ipAdapterEnabled: !isUnetEngine && Boolean(system?.ipAdapterAvailable && ipAdapter.enabled),
+          controlNetEnabled: Boolean(activeControlAvailableForEngine && controlNet.enabled),
+          activeDetailerCount,
+          samModelName,
+          crossEngineEnabled: Boolean(crossEngineDetailer.enabled),
+          hiresEnabled: activeHiresOn,
+          hiresUpscaleBy: hiresFix.upscaleBy,
+          spriteEnabled: activeSpriteOn,
+          spriteUnloadModel: spriteRemover.unloadModel !== false,
+          lutEnabled: activeLutOn,
+          filmGrainEnabled: activeFilmGrainOn
+        },
+        lang
+      ),
     [
       activeFamily,
       width,
@@ -2826,7 +2929,8 @@ export const App: React.FC = () => {
       activeSpriteOn,
       spriteRemover.unloadModel,
       activeLutOn,
-      activeFilmGrainOn
+      activeFilmGrainOn,
+      lang
     ]
   );
 
@@ -2839,48 +2943,70 @@ export const App: React.FC = () => {
     inspectorShowAll ? sec !== "slot_2d" : activeInspectorSection === sec;
 
   const inspectorSectionLabels: Record<InspectorSectionId, string> = {
-    slot_2d: "Editor do Slot (Palco 2D)",
-    base: "Motor Base & Amostragem",
-    loras: `Pilha de LoRAs (${activeLoraCount})`,
+    slot_2d: t("inspector.tab.slot_2d"),
+    base: t("inspector.base.title"),
+    loras: `${t("inspector.tab.loras")} (${activeLoraCount})`,
     refs: "IP-Adapter & ControlNet",
     detailers: `ADetailer & SAM (${activeDetailerCount})`,
-    upscale: "HiRes Fix & Upscale",
-    rmbg: "Recorte Sprite PNG (RMBG)",
-    lut: "LUT .cube & Film Grain",
-    raw: "Prompt Raw & Workflow JSON"
+    upscale: t("inspector.upscale.title"),
+    rmbg: t("rmbg.title"),
+    lut: t("inspector.lut.title"),
+    raw: t("inspector.raw.title")
   };
 
   const commandPaletteItems = useMemo<CommandPaletteItem[]>(() => {
+    const grpSys = t("palette.group.actions");
+    const grpNav = t("palette.group.navigation");
+    const grpPipe = t("palette.group.pipeline");
+    const grpTools = t("palette.group.tools");
+    const grpProj = t("palette.group.projects");
+    const grpChar = t("palette.group.characters");
+    const grpOut = t("palette.group.outfits");
+    const grpScene = t("palette.group.scenes");
+    const grpLuts = t("palette.group.luts");
+
     const list: CommandPaletteItem[] = [
-      // === 1. Ações do Sistema ===
+      // === 1. Main Actions ===
       {
         id: "sys_generate",
-        group: "Ações do Sistema",
-        label: "Gerar Imagem Agora",
-        subtitle: system?.connected ? "Renderiza o workflow atual no ComfyUI" : "ComfyUI offline",
+        group: grpSys,
+        label: t("palette.cmd.generate"),
+        subtitle: system?.connected ? t("palette.cmd.generateSub") : "ComfyUI offline",
         shortcut: "Ctrl+Enter",
-        keywords: "render criar gerar imagem",
+        keywords: "render create generate gerar imagem",
         onExecute: () => {
           setActiveSection("studio");
           void handleGenerate();
         }
       },
       {
+        id: "sys_switch_language",
+        group: grpSys,
+        label: t("palette.cmd.switchLanguage"),
+        subtitle: t("palette.cmd.switchLanguageSub"),
+        keywords: "language idioma english portugues pt-br en translate locale",
+        onExecute: () => {
+          const nextLang = lang === "en" ? "pt-BR" : "en";
+          setLang(nextLang);
+          showTempNotice(translate(nextLang, "notice.languageChanged"), 2600);
+        }
+      },
+      {
         id: "sys_free_vram",
-        group: "Ações do Sistema",
-        label: "Limpar VRAM / RAM do ComfyUI (/free)",
-        subtitle: "Descarrega checkpoints e encoders da GPU",
+        group: grpSys,
+        label: t("palette.cmd.freeVram"),
+        subtitle: t("palette.cmd.freeVramSub"),
         shortcut: "Ctrl+Shift+F",
-        keywords: "memoria vram ram limpar free",
+        keywords: "memory memoria vram ram clear limpar free",
         onExecute: () => void handleFreeMemory()
       },
       {
         id: "sys_engine_modal",
-        group: "Ações do Sistema",
-        label: "Trocar Motor / Checkpoint...",
-        subtitle: selectedStyle?.name || "Abrir seletor dos 6 motores",
+        group: grpSys,
+        label: t("palette.cmd.openEngine"),
+        subtitle: selectedStyle?.name || t("palette.cmd.openEngineSub"),
         shortcut: "Ctrl+M",
-        keywords: "motor checkpoint illustrious pony noobai anima zimage qwen",
+        keywords: "engine motor checkpoint illustrious pony noobai anima zimage qwen",
         onExecute: () => {
           setActiveSection("studio");
           setShowEngineModal(true);
@@ -2888,20 +3014,23 @@ export const App: React.FC = () => {
       },
       {
         id: "sys_toggle_offline",
-        group: "Ações do Sistema",
+        group: grpSys,
         label: config?.offlineMode
-          ? "Alternar para Modo Online (Whitelist)"
-          : "Alternar para Modo Offline (Air-Gap)",
-        subtitle: "Política de firewall local do Studio",
-        keywords: "offline airgap online firewall rede",
+          ? t("palette.cmd.toggleOffline")
+          : t("palette.cmd.toggleOnline"),
+        subtitle: t("palette.cmd.toggleOfflineSub"),
+        keywords: "offline airgap online firewall network rede",
         onExecute: () => void handleToggleOffline()
       },
       {
         id: "sys_toggle_left",
-        group: "Ações do Sistema",
-        label: layoutPrefs.leftCollapsed ? "Expandir Painel de Direção" : "Recolher Painel de Direção",
+        group: grpSys,
+        label: layoutPrefs.leftCollapsed
+          ? t("palette.cmd.toggleLeftExpand")
+          : t("palette.cmd.toggleLeftCollapse"),
+        subtitle: t("palette.cmd.toggleLeftSub"),
         shortcut: "Ctrl+1",
-        keywords: "painel esquerda direcao recolher",
+        keywords: "panel painel left esquerda direction direcao collapse recolher",
         onExecute: () => {
           userManuallyToggledLeftRef.current = true;
           setLayoutPrefs((prev) => ({ ...prev, leftCollapsed: !prev.leftCollapsed }));
@@ -2909,19 +3038,23 @@ export const App: React.FC = () => {
       },
       {
         id: "sys_toggle_right",
-        group: "Ações do Sistema",
-        label: layoutPrefs.rightCollapsed ? "Expandir Inspetor Técnico" : "Recolher Inspetor Técnico",
+        group: grpSys,
+        label: layoutPrefs.rightCollapsed
+          ? t("palette.cmd.toggleRightExpand")
+          : t("palette.cmd.toggleRightCollapse"),
+        subtitle: t("palette.cmd.toggleRightSub"),
         shortcut: "Ctrl+2",
-        keywords: "painel direita inspetor recolher",
+        keywords: "panel painel right direita inspector inspetor collapse recolher",
         onExecute: () =>
           setLayoutPrefs((prev) => ({ ...prev, rightCollapsed: !prev.rightCollapsed }))
       },
       {
         id: "sys_reset_layout",
-        group: "Ações do Sistema",
-        label: "Restaurar Layout Padrão dos Painéis",
+        group: grpSys,
+        label: t("palette.cmd.restorePanels"),
+        subtitle: t("palette.cmd.restorePanelsSub"),
         shortcut: "Ctrl+0",
-        keywords: "reset layout restaurar paineis",
+        keywords: "reset layout restore restaurar panels paineis",
         onExecute: () => {
           userManuallyToggledLeftRef.current = true;
           setLayoutPrefs({
@@ -2934,127 +3067,153 @@ export const App: React.FC = () => {
       },
       {
         id: "sys_tooltip_speed",
-        group: "Ações do Sistema",
-        label: "Alternar Velocidade do Guia Mouse (0.6s / 1.5s / Off)",
-        subtitle: `Atual: ${getTooltipSpeedMode()}`,
-        keywords: "tooltip guia mouse ajuda velocidade",
+        group: grpSys,
+        label: t("palette.cmd.tooltipSpeed", { speed: getTooltipSpeedMode() }),
+        subtitle: t("palette.cmd.tooltipSpeedSub"),
+        keywords: "tooltip mouse guide guia ajuda speed velocidade",
         onExecute: () => {
           const curr = getTooltipSpeedMode();
           const next = curr === "fast" ? "normal" : curr === "normal" ? "off" : "fast";
           setTooltipSpeedMode(next);
           showTempNotice(
-            `Guia Mouse alterado para: ${next === "fast" ? "Rápido (0.6s)" : next === "normal" ? "Normal (1.5s)" : "Desligado"}`,
+            next === "fast"
+              ? t("statusbar.mouseGuideFast")
+              : next === "normal"
+                ? t("statusbar.mouseGuideNormal")
+                : t("statusbar.mouseGuideOff"),
             2400
           );
         }
       },
+
+      // === Tools ===
       {
         id: "sys_gallery",
-        group: "Ações do Sistema",
-        label: "Abrir Galeria Permanente",
-        keywords: "galeria historico imagens",
+        group: grpTools,
+        label: t("palette.cmd.gallery"),
+        keywords: "gallery galeria history historico images",
         onExecute: () => setShowGalleryModal(true)
       },
       {
         id: "sys_prompt_conv",
-        group: "Ações do Sistema",
-        label: "Abrir Conversor PT-BR → Tags",
-        keywords: "portugues traduzir prompt tags",
+        group: grpTools,
+        label: t("palette.cmd.promptConverter"),
+        keywords: "portuguese portugues translate traduzir prompt tags",
         onExecute: () => setShowPromptConverter(true)
       },
       {
         id: "sys_image_reader",
-        group: "Ações do Sistema",
-        label: "Abrir Leitor de Imagens (WD14 / VLM)",
-        keywords: "ler imagem wd14 florence joycaption extrair tags",
+        group: grpTools,
+        label: t("palette.cmd.readImage"),
+        keywords: "read image ler imagem wd14 florence joycaption tags",
         onExecute: () => {
           setImageReaderInitialRef(null);
           setShowImageReader(true);
         }
       },
       {
+        id: "sys_char_finder",
+        group: grpTools,
+        label: t("palette.cmd.characterFinder"),
+        keywords: "character finder buscador personagem danbooru",
+        onExecute: () => setShowCharacterFinder(true)
+      },
+      {
         id: "sys_backup",
-        group: "Ações do Sistema",
-        label: "Abrir Backup & Restauração de Fichas (.zip)",
-        keywords: "backup zip fichas restaurar atalho",
+        group: grpTools,
+        label: t("palette.cmd.backup"),
+        keywords: "backup zip profiles fichas restore restaurar",
         onExecute: () => setShowBackupModal(true)
       },
       {
         id: "sys_network",
-        group: "Ações do Sistema",
-        label: "Abrir Monitor de Rede & Configurações",
-        keywords: "rede firewall comfyui loras llm",
+        group: grpTools,
+        label: t("palette.cmd.network"),
+        keywords: "network rede firewall comfyui loras llm",
         onExecute: () => setShowNetworkModal(true)
       },
       {
         id: "sys_runtime",
-        group: "Ações do Sistema",
-        label: "Abrir Pasta runtime/ no Explorer",
-        keywords: "pasta runtime explorer arquivos",
+        group: grpTools,
+        label: t("palette.cmd.openRuntime"),
+        keywords: "folder pasta runtime explorer files",
         onExecute: () => void window.studioAPI.openRuntimeFolder()
       },
       {
-        id: "sys_connect_folder",
-        group: "Ações do Sistema",
-        label: "Conectar Pasta de Jogo / App (Projetos)",
-        subtitle: "Abre a aba Projetos para conectar pasta externa",
-        keywords: "conectar jogo pasta renpy rpgmaker godot dark ages",
-        onExecute: () => setActiveSection("projects")
+        id: "sys_reload_lib",
+        group: grpTools,
+        label: t("palette.cmd.reloadLibrary"),
+        keywords: "reload recarregar runtime json",
+        onExecute: () => void handleReloadLibrary()
+      },
+      {
+        id: "sys_restart_bridge",
+        group: grpTools,
+        label: t("palette.cmd.restartBridge"),
+        keywords: "restart reiniciar bridge api 18189",
+        onExecute: () => void handleRestartBridge()
       },
 
-      // === 2. Navegação & Etapas do Pipeline ===
+      // === 2. Navigation & Modes ===
       {
-        id: "nav_solo",
-        group: "Navegação & Pipeline",
-        label: "Estúdio — Modo Solo / Sprite",
-        onExecute: () => handleChangeWorkMode("solo")
-      },
-      {
-        id: "nav_scenery",
-        group: "Navegação & Pipeline",
-        label: "Estúdio — Modo Cenário Puro",
-        onExecute: () => handleChangeWorkMode("scenery")
-      },
-      {
-        id: "nav_stage2d",
-        group: "Navegação & Pipeline",
-        label: "Estúdio — Modo Palco 2D (Multi-Personagem)",
-        onExecute: () => handleChangeWorkMode("stage2d")
-      },
-      {
-        id: "nav_img2img",
-        group: "Navegação & Pipeline",
-        label: "Estúdio — Modo IMG2IMG / Inpaint",
-        onExecute: () => handleChangeWorkMode("img2img")
+        id: "nav_studio_tab",
+        group: grpNav,
+        label: t("palette.cmd.navStudio"),
+        shortcut: "Ctrl+Shift+1",
+        onExecute: () => setActiveSection("studio")
       },
       {
         id: "nav_projects_tab",
-        group: "Navegação & Pipeline",
-        label: "Ir para Aba Projetos Conectados",
+        group: grpNav,
+        label: t("palette.cmd.navProjects"),
         shortcut: "Ctrl+Shift+2",
         onExecute: () => setActiveSection("projects")
       },
       {
         id: "nav_library_tab",
-        group: "Navegação & Pipeline",
-        label: "Ir para Aba Biblioteca & Gerenciar",
+        group: grpNav,
+        label: t("palette.cmd.navLibrary"),
         shortcut: "Ctrl+Shift+3",
         onExecute: () => setActiveSection("library")
       },
+      {
+        id: "nav_solo",
+        group: grpNav,
+        label: t("palette.cmd.modeSolo"),
+        onExecute: () => handleChangeWorkMode("solo")
+      },
+      {
+        id: "nav_scenery",
+        group: grpNav,
+        label: t("palette.cmd.modeScenery"),
+        onExecute: () => handleChangeWorkMode("scenery")
+      },
+      {
+        id: "nav_stage2d",
+        group: grpNav,
+        label: t("palette.cmd.modeStage2d"),
+        onExecute: () => handleChangeWorkMode("stage2d")
+      },
+      {
+        id: "nav_img2img",
+        group: grpNav,
+        label: t("palette.cmd.modeImg2img"),
+        onExecute: () => handleChangeWorkMode("img2img")
+      },
       ...(
         [
-          ["base", "Focar Etapa: Base & Amostragem"],
-          ["loras", "Focar Etapa: Pilha de LoRAs"],
-          ["refs", "Focar Etapa: Referências (IP-Adapter / ControlNet)"],
-          ["detailers", "Focar Etapa: Detailers & SAM"],
-          ["upscale", "Focar Etapa: HiRes Fix & Upscale"],
-          ["rmbg", "Focar Etapa: Recorte Sprite PNG (RMBG)"],
-          ["lut", "Focar Etapa: LUT .cube & Film Grain"],
-          ["raw", "Focar Etapa: Prompt Raw & Workflow JSON"]
+          ["base", t("palette.cmd.secBase")],
+          ["loras", t("palette.cmd.secLoras")],
+          ["refs", t("palette.cmd.secRefs")],
+          ["detailers", t("palette.cmd.secDetailers")],
+          ["upscale", t("palette.cmd.secUpscale")],
+          ["rmbg", t("palette.cmd.secRmbg")],
+          ["lut", t("palette.cmd.secLut")],
+          ["raw", t("palette.cmd.secRaw")]
         ] as Array<[InspectorSectionId, string]>
       ).map(([secId, label]) => ({
         id: `pipe_${secId}`,
-        group: "Navegação & Pipeline",
+        group: grpPipe,
         label,
         onExecute: () => {
           setActiveSection("studio");
@@ -3063,33 +3222,31 @@ export const App: React.FC = () => {
       }))
     ];
 
-    // === 3. Projetos Conectados ===
+    // === 3. Connected Projects ===
     for (const proj of paletteProjects) {
       list.push({
         id: `proj_${proj.id}`,
-        group: "Projetos Conectados",
-        label: `Projeto: ${proj.name}`,
+        group: grpProj,
+        label: proj.name,
         subtitle: `${proj.appType} · ${proj.id}`,
-        keywords: `projeto ${proj.name} ${proj.id}`,
+        keywords: `project projeto ${proj.name} ${proj.id}`,
         onExecute: () => {
           setActiveSection("projects");
-          showTempNotice(`Aba Projetos aberta (${proj.name})`, 2400);
         }
       });
     }
 
-    // === 4. Fichas do Estúdio Livre (Personagens, Roupas, Cenários) ===
+    // === 4. Characters, Outfits, Scenes ===
     for (const ch of library?.characters ?? []) {
       list.push({
         id: `char_${ch.id}`,
-        group: "Fichas do Estúdio Livre",
-        label: `Personagem: ${ch.name}`,
+        group: grpChar,
+        label: ch.name,
         subtitle: ch.id,
-        keywords: `personagem ${ch.name} ${ch.hair?.tags ?? ""}`,
+        keywords: `character personagem ${ch.name} ${ch.hair?.tags ?? ""}`,
         onExecute: () => {
           setActiveSection("studio");
           setCharacterId(ch.id);
-          showTempNotice(`Personagem "${ch.name}" aplicado!`, 2400);
         }
       });
     }
@@ -3097,14 +3254,13 @@ export const App: React.FC = () => {
     for (const o of library?.outfits ?? []) {
       list.push({
         id: `outfit_${o.id}`,
-        group: "Fichas do Estúdio Livre",
-        label: `Roupa: ${o.name}`,
+        group: grpOut,
+        label: o.name,
         subtitle: o.id,
-        keywords: `roupa outfit ${o.name} ${o.tags}`,
+        keywords: `outfit roupa ${o.name} ${o.tags}`,
         onExecute: () => {
           setActiveSection("studio");
           setOutfitId(o.id);
-          showTempNotice(`Roupa "${o.name}" aplicada!`, 2400);
         }
       });
     }
@@ -3112,27 +3268,25 @@ export const App: React.FC = () => {
     for (const sc of library?.scenes ?? []) {
       list.push({
         id: `scene_${sc.id}`,
-        group: "Fichas do Estúdio Livre",
-        label: `Cenário: ${sc.name}`,
+        group: grpScene,
+        label: sc.name,
         subtitle: sc.id,
-        keywords: `cenario ambiente ${sc.name} ${sc.tags}`,
+        keywords: `scene cenario ambiente ${sc.name} ${sc.tags}`,
         onExecute: () => {
           setActiveSection("studio");
           setSceneId(sc.id);
-          showTempNotice(`Cenário "${sc.name}" aplicado!`, 2400);
         }
       });
     }
 
-    // === 5. LUTs .cube (Acabamento Rápido) ===
+    // === 5. LUTs .cube ===
     if (system?.lutNodeType) {
       list.push({
         id: "lut_disable",
-        group: "LUTs & Cor (.cube)",
-        label: "Desativar LUT Cinematográfica",
+        group: grpLuts,
+        label: t("palette.cmd.disableLut"),
         onExecute: () => {
           setLut((prev) => ({ ...prev, enabled: false }));
-          showTempNotice("LUT desativada.", 2000);
         }
       });
       const availLuts = system.luts ?? [];
@@ -3142,10 +3296,10 @@ export const App: React.FC = () => {
         );
         list.push({
           id: `lut_${lFile}`,
-          group: "LUTs & Cor (.cube)",
-          label: `LUT: ${meta ? meta.label : lFile}`,
+          group: grpLuts,
+          label: t("palette.cmd.applyLut", { name: meta ? meta.label : lFile }),
           subtitle: meta ? `${meta.moodTag} · ${lFile}` : lFile,
-          keywords: `lut cor filme ${meta?.moodTag ?? ""} ${lFile}`,
+          keywords: `lut color cor film filme ${meta?.moodTag ?? ""} ${lFile}`,
           onExecute: () => {
             setActiveSection("studio");
             setLut({
@@ -3154,7 +3308,6 @@ export const App: React.FC = () => {
               strength: meta?.recommendedStrength ?? 0.7
             });
             focusInspectorSection("lut");
-            showTempNotice(`LUT "${meta?.label ?? lFile}" ativada!`, 2600);
           }
         });
       }
@@ -3167,8 +3320,24 @@ export const App: React.FC = () => {
     config,
     layoutPrefs,
     paletteProjects,
-    library
+    library,
+    lang,
+    t
   ]);
+
+  const reopenDirectionInlineBtn = (
+    <button
+      type="button"
+      className="panel-reopen-inline-btn"
+      onClick={() => {
+        userManuallyToggledLeftRef.current = true;
+        setLayoutPrefs((prev) => ({ ...prev, leftCollapsed: false }));
+      }}
+      title={t("topbar.reopenDirectionTitle")}
+    >
+      {t("topbar.reopenDirection")}
+    </button>
+  );
 
   return (
     <div className="app-shell">
@@ -3177,18 +3346,18 @@ export const App: React.FC = () => {
         <div className="topbar-slim-left">
           <div className="brand-group">
             <span className="brand">ComfyUI Studio</span>
-            <span className="brand-version">v1.4.1</span>
+            <span className="brand-version">v1.4.2</span>
           </div>
           {activeSection === "studio" && (
             <StudioTooltip
-              title="Painel de Direção Criativa"
-              text="Recolhe ou expande a coluna esquerda (Prompt, Personagem, Roupa, Cenário e Poses)."
+              title={t("topbar.directionPanelTitle")}
+              text={t("topbar.directionPanelText")}
               shortcut="Ctrl+1"
             >
               <button
                 type="button"
                 className={`btn-ghost panel-toggle-btn ${!layoutPrefs.leftCollapsed ? "active" : ""}`}
-                aria-label="Alternar Painel Esquerdo"
+                aria-label={t("topbar.directionPanelTitle")}
                 onClick={() => {
                   userManuallyToggledLeftRef.current = true;
                   setLayoutPrefs((prev) => ({ ...prev, leftCollapsed: !prev.leftCollapsed }));
@@ -3203,8 +3372,8 @@ export const App: React.FC = () => {
         {/* === CENTRO: SEGMENTED CONTROL (ESTÚDIO) OU BREADCRUMB (PROJETOS / BIBLIOTECA) === */}
         <div className="topbar-slim-center">
           {activeSection === "studio" ? (
-            <div className="topbar-mode-segmented" role="tablist" aria-label="Modo de trabalho">
-              <StudioTooltip title={TOOLTIPS_PT_BR.mode_solo.title} text={TOOLTIPS_PT_BR.mode_solo.text}>
+            <div className="topbar-mode-segmented" role="tablist" aria-label={t("topbar.workModeAria")}>
+              <StudioTooltip title={tip("mode_solo").title} text={tip("mode_solo").text}>
                 <button
                   type="button"
                   role="tab"
@@ -3212,10 +3381,10 @@ export const App: React.FC = () => {
                   className={`mode-seg-btn ${workMode === "solo" ? "active" : ""}`}
                   onClick={() => handleChangeWorkMode("solo")}
                 >
-                  Solo / Sprite
+                  {t("topbar.mode.solo")} / Sprite
                 </button>
               </StudioTooltip>
-              <StudioTooltip title={TOOLTIPS_PT_BR.mode_scenery.title} text={TOOLTIPS_PT_BR.mode_scenery.text}>
+              <StudioTooltip title={tip("mode_scenery").title} text={tip("mode_scenery").text}>
                 <button
                   type="button"
                   role="tab"
@@ -3223,10 +3392,10 @@ export const App: React.FC = () => {
                   className={`mode-seg-btn ${workMode === "scenery" ? "active" : ""}`}
                   onClick={() => handleChangeWorkMode("scenery")}
                 >
-                  Cenário Puro
+                  {t("topbar.mode.scenery")}
                 </button>
               </StudioTooltip>
-              <StudioTooltip title={TOOLTIPS_PT_BR.mode_stage2d.title} text={TOOLTIPS_PT_BR.mode_stage2d.text}>
+              <StudioTooltip title={tip("mode_stage2d").title} text={tip("mode_stage2d").text}>
                 <button
                   type="button"
                   role="tab"
@@ -3234,10 +3403,10 @@ export const App: React.FC = () => {
                   className={`mode-seg-btn ${workMode === "stage2d" ? "active" : ""}`}
                   onClick={() => handleChangeWorkMode("stage2d")}
                 >
-                  Palco 2D
+                  {t("topbar.mode.stage2d")}
                 </button>
               </StudioTooltip>
-              <StudioTooltip title={TOOLTIPS_PT_BR.mode_img2img.title} text={TOOLTIPS_PT_BR.mode_img2img.text}>
+              <StudioTooltip title={tip("mode_img2img").title} text={tip("mode_img2img").text}>
                 <button
                   type="button"
                   role="tab"
@@ -3245,18 +3414,18 @@ export const App: React.FC = () => {
                   className={`mode-seg-btn ${workMode === "img2img" ? "active" : ""}`}
                   onClick={() => handleChangeWorkMode("img2img")}
                 >
-                  IMG2IMG / Inpaint
+                  {t("topbar.mode.img2img")} / Inpaint
                 </button>
               </StudioTooltip>
             </div>
           ) : (
             <div className="topbar-breadcrumb">
-              <span>{activeSection === "projects" ? "Projetos" : "Biblioteca"}</span>
+              <span>{activeSection === "projects" ? t("nav.projects") : t("nav.library")}</span>
               <span>/</span>
               <strong>
                 {activeSection === "projects"
-                  ? activeProjectSlotTarget?.projectName || "Hub & Espelho 0ms"
-                  : "Gerenciar Entidades"}
+                  ? activeProjectSlotTarget?.projectName || "Hub & 0ms Mirror"
+                  : t("nav.library")}
               </strong>
             </div>
           )}
@@ -3271,7 +3440,7 @@ export const App: React.FC = () => {
               type="button"
               className="studio-pill danger topbar-notice"
               onClick={() => setErrorMsg(null)}
-              title={`${errorMsg} (clique para fechar)`}
+              title={errorMsg}
             >
               {errorMsg} ✕
             </button>
@@ -3279,8 +3448,8 @@ export const App: React.FC = () => {
 
           {activeProjectSlotTarget && (
             <StudioTooltip
-              title="Slot Round-Trip Ativo"
-              text={`Editando ${activeProjectSlotTarget.projectName} • ${activeProjectSlotTarget.entityName} (${activeProjectSlotTarget.slotKey}). Clique para voltar ao Estúdio.`}
+              title="Round-Trip Slot"
+              text={`${activeProjectSlotTarget.projectName} • ${activeProjectSlotTarget.entityName} (${activeProjectSlotTarget.slotKey})`}
             >
               <button
                 type="button"
@@ -3294,14 +3463,14 @@ export const App: React.FC = () => {
 
           {activeSection === "studio" && (
             <StudioTooltip
-              title="Inspetor Técnico Direito"
-              text="Recolhe ou expande o Inspetor Direito (Motor, LoRAs, Refs, Detailers, Upscale, RMBG, LUT e Slot 2D)."
+              title={t("topbar.inspectorTitle")}
+              text={t("topbar.inspectorText")}
               shortcut="Ctrl+2"
             >
               <button
                 type="button"
                 className={`btn-ghost panel-toggle-btn ${!layoutPrefs.rightCollapsed ? "active" : ""}`}
-                aria-label="Alternar Inspetor Direito"
+                aria-label={t("topbar.inspectorTitle")}
                 onClick={() =>
                   setLayoutPrefs((prev) => ({ ...prev, rightCollapsed: !prev.rightCollapsed }))
                 }
@@ -3312,10 +3481,10 @@ export const App: React.FC = () => {
           )}
 
           <StudioTooltip
-            title={TOOLTIPS_PT_BR.topbar_cmd_palette.title}
-            text={TOOLTIPS_PT_BR.topbar_cmd_palette.text}
-            tip={TOOLTIPS_PT_BR.topbar_cmd_palette.tip}
-            shortcut={TOOLTIPS_PT_BR.topbar_cmd_palette.shortcut}
+            title={tip("topbar_cmd_palette").title}
+            text={tip("topbar_cmd_palette").text}
+            tip={tip("topbar_cmd_palette").tip}
+            shortcut={tip("topbar_cmd_palette").shortcut}
           >
             <button
               type="button"
@@ -3329,15 +3498,15 @@ export const App: React.FC = () => {
 
           <div className="topbar-tools-wrap" ref={toolsMenuRef}>
             <StudioTooltip
-              title="Ferramentas & Atalhos"
-              text="Acesso rápido à Galeria, Conversor PT-BR, Leitor de Imagem, Rede, Backup e pasta runtime/."
+              title={t("topbar.toolsTitle")}
+              text={t("topbar.toolsText")}
             >
               <button
                 type="button"
                 className="btn-icon"
                 aria-haspopup="menu"
                 aria-expanded={showToolsMenu}
-                aria-label="Ferramentas e Configurações"
+                aria-label={t("topbar.toolsTitle")}
                 onClick={() => setShowToolsMenu((prev) => !prev)}
               >
                 ⋯
@@ -3355,7 +3524,7 @@ export const App: React.FC = () => {
                     setShowGalleryModal(true);
                   }}
                 >
-                  <span>Galeria Permanente</span>
+                  <span>{t("topbar.tools.gallery")}</span>
                 </button>
                 <button
                   type="button"
@@ -3366,7 +3535,7 @@ export const App: React.FC = () => {
                     setShowPromptConverter(true);
                   }}
                 >
-                  <span>PT-BR → Tags</span>
+                  <span>{t("topbar.tools.promptConverter")}</span>
                 </button>
                 <button
                   type="button"
@@ -3378,7 +3547,7 @@ export const App: React.FC = () => {
                     setShowImageReader(true);
                   }}
                 >
-                  <span>Ler Imagem (WD14 / VLM)</span>
+                  <span>{t("topbar.tools.readImage")}</span>
                 </button>
                 {tagStatus && (
                   <button
@@ -3393,10 +3562,10 @@ export const App: React.FC = () => {
                   >
                     <span>
                       {tagStatus.indexing
-                        ? `Importando Tags (${tagStatus.indexingProgress}%)`
+                        ? t("tags.indexing", { progress: tagStatus.indexingProgress })
                         : tagStatus.indexReady
-                          ? `Dicionário Tags (${(tagStatus.totalTags / 1000).toFixed(0)}k)`
-                          : "Importar CSV de Tags"}
+                          ? `Tags (${(tagStatus.totalTags / 1000).toFixed(0)}k)`
+                          : t("tags.importCsv")}
                     </span>
                   </button>
                 )}
@@ -3410,7 +3579,7 @@ export const App: React.FC = () => {
                     setShowEngineModal(true);
                   }}
                 >
-                  <span>Motor &amp; Checkpoints</span>
+                  <span>{t("engine.modalTitle")}</span>
                   <span className="topbar-tools-kbd">Ctrl+M</span>
                 </button>
                 <button
@@ -3422,7 +3591,7 @@ export const App: React.FC = () => {
                     setShowNetworkModal(true);
                   }}
                 >
-                  <span>Monitor de Rede &amp; Firewall</span>
+                  <span>{t("topbar.tools.network")}</span>
                 </button>
                 <button
                   type="button"
@@ -3433,7 +3602,7 @@ export const App: React.FC = () => {
                     setShowBackupModal(true);
                   }}
                 >
-                  <span>Backup / Fichas (.zip)</span>
+                  <span>{t("topbar.tools.backup")}</span>
                 </button>
                 <button
                   type="button"
@@ -3444,7 +3613,7 @@ export const App: React.FC = () => {
                     void window.studioAPI.openRuntimeFolder();
                   }}
                 >
-                  <span>Abrir pasta runtime/</span>
+                  <span>{t("topbar.tools.openRuntime")}</span>
                 </button>
                 <button
                   type="button"
@@ -3455,7 +3624,7 @@ export const App: React.FC = () => {
                     void handleReloadLibrary();
                   }}
                 >
-                  <span>Recarregar Fichas</span>
+                  <span>{t("topbar.tools.reloadJsons")}</span>
                 </button>
               </div>
             )}
@@ -3464,11 +3633,11 @@ export const App: React.FC = () => {
       </header>
 
       <div className="app-body-with-rail">
-        <nav className="app-nav-rail" aria-label="Navegação principal">
+        <nav className="app-nav-rail" aria-label={t("nav.ariaLabel")}>
           <StudioTooltip
-            title={TOOLTIPS_PT_BR.nav_studio.title}
-            text={TOOLTIPS_PT_BR.nav_studio.text}
-            shortcut={TOOLTIPS_PT_BR.nav_studio.shortcut}
+            title={tip("nav_studio").title}
+            text={tip("nav_studio").text}
+            shortcut={tip("nav_studio").shortcut}
           >
             <button
               type="button"
@@ -3478,14 +3647,14 @@ export const App: React.FC = () => {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.8 5.5 21l2-7.8L2 9h7l3-7z" />
               </svg>
-              <span>Estúdio</span>
+              <span>{t("nav.studio")}</span>
             </button>
           </StudioTooltip>
 
           <StudioTooltip
-            title={TOOLTIPS_PT_BR.nav_projects.title}
-            text={TOOLTIPS_PT_BR.nav_projects.text}
-            shortcut={TOOLTIPS_PT_BR.nav_projects.shortcut}
+            title={tip("nav_projects").title}
+            text={tip("nav_projects").text}
+            shortcut={tip("nav_projects").shortcut}
           >
             <button
               type="button"
@@ -3495,15 +3664,10 @@ export const App: React.FC = () => {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
               </svg>
-              <span>Projetos</span>
+              <span>{t("nav.projects")}</span>
               {projectsRailBadge > 0 && (
                 <span
                   className={`nav-rail-badge ${activeBridgeJobsCount > 0 ? "live" : ""}`}
-                  title={
-                    activeBridgeJobsCount > 0
-                      ? `${activeBridgeJobsCount} job(s) na fila da Bridge`
-                      : `${projectsPendingCount} slot(s) aguardando revisão`
-                  }
                 >
                   {projectsRailBadge}
                 </span>
@@ -3512,9 +3676,9 @@ export const App: React.FC = () => {
           </StudioTooltip>
 
           <StudioTooltip
-            title={TOOLTIPS_PT_BR.nav_library.title}
-            text={TOOLTIPS_PT_BR.nav_library.text}
-            shortcut={TOOLTIPS_PT_BR.nav_library.shortcut}
+            title={tip("nav_library").title}
+            text={tip("nav_library").text}
+            shortcut={tip("nav_library").shortcut}
           >
             <button
               type="button"
@@ -3525,7 +3689,7 @@ export const App: React.FC = () => {
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
               </svg>
-              <span>Biblioteca</span>
+              <span>{t("nav.library")}</span>
             </button>
           </StudioTooltip>
         </nav>
@@ -3583,10 +3747,10 @@ export const App: React.FC = () => {
                   >
                     <span className="dir-accordion-title">
                       <span className="dir-accordion-chevron">{openAccordions.prompt ? "▾" : "▸"}</span>
-                      Prompt &amp; Tags
+                      {t("dir.acc.prompt")}
                     </span>
                     <span className="dir-accordion-summary tabular-nums">
-                      {extraPositive.trim() ? `${extraPositive.trim().length} chars` : "Livre"}
+                      {extraPositive.trim() ? `${extraPositive.trim().length} chars` : t("common.auto")}
                     </span>
                   </button>
                   {openAccordions.prompt && (
@@ -3596,7 +3760,7 @@ export const App: React.FC = () => {
                           type="button"
                           className="small btn-secondary"
                           onClick={() => setShowPromptConverter(true)}
-                          title="Converte descrição livre em Português para Tags Danbooru + Inglês Natural"
+                          title={t("topbar.tools.promptConverter")}
                         >
                           PT-BR → Tags
                         </button>
@@ -3607,17 +3771,17 @@ export const App: React.FC = () => {
                             setImageReaderInitialRef(null);
                             setShowImageReader(true);
                           }}
-                          title="Extrair tags ou descrição de uma imagem (WD14 / VLM)"
+                          title={t("topbar.tools.readImage")}
                         >
-                          Ler Imagem
+                          {t("stage.viewer.readTags")}
                         </button>
                         <button
                           type="button"
                           className="small btn-ghost"
                           onClick={() => setShowCharacterFinder(true)}
-                          title="Buscar personagem por nome (Offline / Online)"
+                          title={t("topbar.tools.characterFinder")}
                         >
-                          Buscar Personagem
+                          {t("dir.finder")}
                         </button>
                       </div>
 
@@ -3625,8 +3789,8 @@ export const App: React.FC = () => {
                         <div className="prompt-field-header">
                           <label>
                             {activeFamily === "qwen_edit"
-                              ? "Instrução de Edição (Qwen Edit)"
-                              : "Prompt Extra Positivo"}
+                              ? t("dir.qwenInstruction")
+                              : t("dir.extraPositive")}
                           </label>
                           <QuickTranslateBar
                             compact
@@ -3643,8 +3807,8 @@ export const App: React.FC = () => {
                           onChange={setExtraPositive}
                           placeholder={
                             activeFamily === "qwen_edit"
-                              ? "Descreva a alteração em PT-BR e clique em Traduzir PT → EN..."
-                              : "Adicione qualquer detalhe livremente..."
+                              ? t("dir.qwenPlaceholder")
+                              : t("dir.positivePlaceholder")
                           }
                           tagStatus={tagStatus}
                           replaceUnderscore={replaceUnderscore}
@@ -3655,7 +3819,7 @@ export const App: React.FC = () => {
 
                       <div className="field">
                         <div className="prompt-field-header">
-                          <label>Prompt Extra Negativo</label>
+                          <label>{t("dir.extraNegative")}</label>
                           <QuickTranslateBar
                             compact
                             value={extraNegative}
@@ -3668,7 +3832,7 @@ export const App: React.FC = () => {
                         <TagPromptInput
                           value={extraNegative}
                           onChange={setExtraNegative}
-                          placeholder="O que deseja evitar nesta geração..."
+                          placeholder={t("dir.negativePlaceholder")}
                           tagStatus={tagStatus}
                           replaceUnderscore={replaceUnderscore}
                           onToggleReplaceUnderscore={toggleReplaceUnderscore}
@@ -3711,7 +3875,7 @@ export const App: React.FC = () => {
                                 onClick={() => setEmbeddingsBarOpen((prev) => !prev)}
                                 title="Mostrar ou recolher atalhos de Embeddings SDXL"
                               >
-                                <span>{embeddingsBarOpen ? "▾" : "▸"} Embeddings SDXL</span>
+                                <span>{embeddingsBarOpen ? "▾" : "▸"} {t("dir.embeddingsTitle")}</span>
                                 <span className="emb-quick-count">
                                   {hasInstalledInfo ? `${installedSet.size} inst.` : `${catalog.length}`}
                                 </span>
@@ -3721,11 +3885,11 @@ export const App: React.FC = () => {
                                 className="small btn-ghost emb-combo-btn"
                                 onClick={() => {
                                   setExtraNegative((prev) => ensureEmbeddingTokens(prev, comboTokens));
-                                  showTempNotice(`Combo inserido no Negativo (${comboLabel})`, 2600);
+                                  showTempNotice(`+ ${comboLabel}`, 2600);
                                 }}
-                                title={`Injeta 1 clique no Prompt Negativo (${comboLabel})`}
+                                title={`${t("dir.embeddingsBundleTitle")} (${comboLabel})`}
                               >
-                                Combo Negativo
+                                {t("dir.embeddingsBundle")}
                               </button>
                             </div>
                             {embeddingsBarOpen && (
@@ -3778,14 +3942,14 @@ export const App: React.FC = () => {
                   >
                     <span className="dir-accordion-title">
                       <span className="dir-accordion-chevron">{openAccordions.character ? "▾" : "▸"}</span>
-                      Personagem
+                      {t("dir.acc.character")}
                     </span>
                     <span className="dir-accordion-summary">
                       {workMode === "scenery"
-                        ? "Desativado (Cenário)"
+                        ? t("common.off")
                         : workMode === "stage2d"
                           ? `${stageSlots.length} slot(s)`
-                          : selectedCharacter?.name || "Livre"}
+                          : selectedCharacter?.name || t("common.none")}
                     </span>
                   </button>
                   {openAccordions.character && (
@@ -3798,7 +3962,7 @@ export const App: React.FC = () => {
                               className="btn-secondary small"
                               onClick={() => setPortraitModal({ initial: null })}
                             >
-                              Portrait Master
+                              {t("dir.portraitMaster")}
                             </button>
                             <button
                               type="button"
@@ -3814,7 +3978,7 @@ export const App: React.FC = () => {
                                 className="btn-ghost small"
                                 onClick={() => setEntityModal({ kind: "characters", initial: selectedCharacter })}
                               >
-                                Texto
+                                {t("common.edit")}
                               </button>
                             )}
                             <button
@@ -3822,12 +3986,12 @@ export const App: React.FC = () => {
                               className="btn-ghost small"
                               onClick={() => setEntityModal({ kind: "characters", initial: null })}
                             >
-                              + Novo
+                              + {t("common.new")}
                             </button>
                           </div>
 
                           <select value={characterId} onChange={(e) => setCharacterId(e.target.value)}>
-                            <option value="">(Nenhum — Livre)</option>
+                            <option value="">{t("dir.noCharacter")}</option>
                             {library?.characters.map((c) => (
                               <option key={c.id} value={c.id}>
                                 {c.name}
@@ -3838,52 +4002,50 @@ export const App: React.FC = () => {
                           {selectedCharacter && (
                             <div className="char-breakdown">
                               <div>
-                                <strong>Corpo:</strong>{" "}
+                                <strong>{lang === "en" ? "Body:" : "Corpo:"}</strong>{" "}
                                 {selectedStyle?.promptMode === "natural"
                                   ? selectedCharacter.body.natural || selectedCharacter.body.tags
                                   : selectedCharacter.body.tags}
                               </div>
                               <div>
-                                <strong>Rosto:</strong>{" "}
+                                <strong>{lang === "en" ? "Face:" : "Rosto:"}</strong>{" "}
                                 {selectedStyle?.promptMode === "natural"
                                   ? selectedCharacter.face.natural || selectedCharacter.face.tags
                                   : selectedCharacter.face.tags}
                               </div>
                               <div>
-                                <strong>Cabelo:</strong>{" "}
+                                <strong>{lang === "en" ? "Hair:" : "Cabelo:"}</strong>{" "}
                                 {selectedStyle?.promptMode === "natural"
                                   ? selectedCharacter.hair.natural || selectedCharacter.hair.tags
                                   : selectedCharacter.hair.tags}
                               </div>
                               {selectedCharacter.faceRefImage && (
                                 <div>
-                                  <strong>Ref. Facial:</strong> {selectedCharacter.faceRefImage}
+                                  <strong>Face Ref:</strong> {selectedCharacter.faceRefImage}
                                 </div>
                               )}
                             </div>
                           )}
                         </>
                       ) : workMode === "scenery" ? (
-                        <div className="style-notes-hint">
-                          Modo Cenário Puro: personagem desabilitado automaticamente.
-                        </div>
+                        <div className="style-notes-hint">{t("dir.sceneryModeHint")}</div>
                       ) : (
                         <div className="info-banner">
-                          No <strong>Palco 2D</strong>, clique em um slot no canvas para editar o personagem no Inspetor Direito.
+                          {t("dir.stage2dModeHint")}
                           <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
                             <button
                               type="button"
                               className="small btn-secondary"
                               onClick={() => setPortraitModal({ initial: null })}
                             >
-                              + Personagem (PM)
+                              + {t("dir.portraitMaster")}
                             </button>
                             <button
                               type="button"
                               className="small btn-ghost"
                               onClick={() => setShowCharacterFinder(true)}
                             >
-                              Buscar
+                              {t("common.search")}
                             </button>
                           </div>
                         </div>
@@ -3902,14 +4064,14 @@ export const App: React.FC = () => {
                   >
                     <span className="dir-accordion-title">
                       <span className="dir-accordion-chevron">{openAccordions.outfit ? "▾" : "▸"}</span>
-                      Roupa
+                      {t("dir.acc.outfit")}
                     </span>
                     <span className="dir-accordion-summary">
                       {workMode === "scenery"
-                        ? "Desativado"
+                        ? t("common.off")
                         : workMode === "stage2d"
-                          ? "Por Slot"
-                          : selectedOutfit?.name || "Livre"}
+                          ? "Slot"
+                          : selectedOutfit?.name || t("common.none")}
                     </span>
                   </button>
                   {openAccordions.outfit && (
@@ -3923,7 +4085,7 @@ export const App: React.FC = () => {
                                 className="small btn-ghost"
                                 onClick={() => setEntityModal({ kind: "outfits", initial: selectedOutfit })}
                               >
-                                Editar
+                                {t("common.edit")}
                               </button>
                             )}
                             <button
@@ -3931,11 +4093,11 @@ export const App: React.FC = () => {
                               className="small btn-secondary"
                               onClick={() => setEntityModal({ kind: "outfits", initial: null })}
                             >
-                              + Nova Roupa
+                              + {t("common.new")}
                             </button>
                           </div>
                           <select value={outfitId} onChange={(e) => setOutfitId(e.target.value)}>
-                            <option value="">(Nenhuma roupa selecionada)</option>
+                            <option value="">{t("dir.noOutfit")}</option>
                             {library?.outfits.map((o) => (
                               <option key={o.id} value={o.id}>
                                 {o.name}
@@ -3946,8 +4108,8 @@ export const App: React.FC = () => {
                       ) : (
                         <div className="style-notes-hint">
                           {workMode === "stage2d"
-                            ? "Selecione um slot no Palco 2D para definir roupas individuais por personagem."
-                            : "Roupas desabilitadas no Modo Cenário Puro."}
+                            ? t("dir.stage2dModeHint")
+                            : t("dir.sceneryModeHint")}
                         </div>
                       )}
                     </div>
@@ -3964,9 +4126,9 @@ export const App: React.FC = () => {
                   >
                     <span className="dir-accordion-title">
                       <span className="dir-accordion-chevron">{openAccordions.scene ? "▾" : "▸"}</span>
-                      Cenário &amp; Clima
+                      {t("dir.acc.scene")}
                     </span>
-                    <span className="dir-accordion-summary">{selectedScene?.name || "Livre"}</span>
+                    <span className="dir-accordion-summary">{selectedScene?.name || t("common.none")}</span>
                   </button>
                   {openAccordions.scene && (
                     <div className="dir-accordion-body">
@@ -3977,7 +4139,7 @@ export const App: React.FC = () => {
                             className="small btn-ghost"
                             onClick={() => setEntityModal({ kind: "scenes", initial: selectedScene })}
                           >
-                            Editar
+                            {t("common.edit")}
                           </button>
                         )}
                         <button
@@ -3985,11 +4147,11 @@ export const App: React.FC = () => {
                           className="small btn-secondary"
                           onClick={() => setEntityModal({ kind: "scenes", initial: null })}
                         >
-                          + Novo Cenário
+                          + {t("common.new")}
                         </button>
                       </div>
                       <select value={sceneId} onChange={(e) => setSceneId(e.target.value)}>
-                        <option value="">(Sem cenário pré-definido)</option>
+                        <option value="">{t("dir.noScene")}</option>
                         {library?.scenes.map((sc) => (
                           <option key={sc.id} value={sc.id}>
                             {sc.name}
@@ -4008,7 +4170,7 @@ export const App: React.FC = () => {
                                 setHeight(p.h);
                               }}
                             >
-                              {p.label}
+                              {p.w}×{p.h}
                             </button>
                           ))}
                         </div>
@@ -4027,10 +4189,10 @@ export const App: React.FC = () => {
                   >
                     <span className="dir-accordion-title">
                       <span className="dir-accordion-chevron">{openAccordions.poses ? "▾" : "▸"}</span>
-                      Poses, Câmera &amp; Expressão
+                      {t("dir.acc.poses")}
                     </span>
                     <span className="dir-accordion-summary tabular-nums">
-                      {activePoseTagCount > 0 ? `${activePoseTagCount} ativa(s)` : "Livre"}
+                      {activePoseTagCount > 0 ? `${activePoseTagCount}` : t("common.none")}
                     </span>
                   </button>
                   {openAccordions.poses && (
@@ -4068,7 +4230,7 @@ export const App: React.FC = () => {
 
         {/* === PALCO CENTRAL (MÁXIMA ÁREA ÚTIL) === */}
         <section className="stage">
-          {layoutPrefs.leftCollapsed && (
+          {layoutPrefs.leftCollapsed && workMode !== "stage2d" && workMode !== "img2img" && (
             <button
               type="button"
               className="panel-reopen-edge-btn"
@@ -4076,17 +4238,15 @@ export const App: React.FC = () => {
                 userManuallyToggledLeftRef.current = true;
                 setLayoutPrefs((prev) => ({ ...prev, leftCollapsed: false }));
               }}
-              title="Reabrir Painel de Direção Criativa (Ctrl+1)"
+              title={t("topbar.reopenDirectionTitle")}
             >
-              ▸ Direção
+              {t("topbar.reopenDirection")}
             </button>
           )}
           {errorMsg && <div className="error-banner">{errorMsg}</div>}
           {technicalWarnings.length > 0 && (
             <div className="tech-warning-banner" role="status">
-              <div className="tech-warning-title">
-                Avisos Técnicos (não bloqueantes):
-              </div>
+              <div className="tech-warning-title">{t("stage.techWarnings")}</div>
               <ul className="tech-warning-list">
                 {technicalWarnings.map((w, idx) => (
                   <li key={idx}>{w}</li>
@@ -4097,25 +4257,25 @@ export const App: React.FC = () => {
 
           {workMode === "stage2d" && (
             <div className="stage2d-view-switch">
+              {layoutPrefs.leftCollapsed && reopenDirectionInlineBtn}
               <button
                 className={`small ${stageView === "editor" ? "primary" : ""}`}
                 onClick={() => setStageView("editor")}
               >
-                Palco 2D (Editor de Regiões)
+                {t("stage.stage2dTabEditor")}
               </button>
               <button
                 className={`small ${stageView === "viewer" ? "primary" : ""}`}
                 onClick={() => setStageView("viewer")}
               >
-                Visualizador / Resultado {activeImage ? "●" : ""}
+                {t("stage.stage2dTabViewer")} {activeImage ? "●" : ""}
               </button>
             </div>
           )}
 
           {isQwenEditEngine && (
             <div className="info-banner" style={{ marginBottom: 4 }}>
-              <strong>Modo Edição por Comando de Texto (Qwen-Image-Edit GGUF — 4 Steps):</strong>{" "}
-              carregue a imagem base abaixo e escreva a instrução exata de alteração em inglês no Prompt Positivo (não precisa pintar máscara).
+              <strong>{t("stage.qwenBannerTitle")}</strong> {t("stage.qwenBannerBody")}
             </div>
           )}
 
@@ -4133,6 +4293,7 @@ export const App: React.FC = () => {
                 setShowImageReader(true);
               }}
               onPromoteResultToSource={handleSendImageToImg2Img}
+              leadingToolbarSlot={layoutPrefs.leftCollapsed ? reopenDirectionInlineBtn : undefined}
             />
           ) : workMode === "stage2d" && stageView === "editor" ? (
             <SceneStage2D
@@ -4218,45 +4379,41 @@ export const App: React.FC = () => {
                 >
                   Sprite PNG: {activeSpriteOn ? "ON" : "OFF"}
                 </button>
-                <button
-                  className={`small viewer-pill ${viewerCheckerboard ? "active" : ""}`}
-                  onClick={() => setViewerCheckerboard((prev) => !prev)}
-                  title="Alterna o fundo do visualizador entre Escuro e Xadrez Transparente"
-                >
-                  Fundo: {viewerCheckerboard ? "Xadrez" : "Escuro"}
-                </button>
-                {activeImage && (
-                  <>
-                    <button
-                      className="small viewer-pill active"
-                      onClick={() => void handleSendImageToImg2Img(activeImage)}
-                      title="Salva esta imagem em runtime/data/refs/ e abre imediatamente no editor IMG2IMG / Inpaint"
-                    >
-                      Enviar p/ IMG2IMG / Inpaint
-                    </button>
-                    <button
-                      className="small viewer-pill"
-                      onClick={() => void handleExportImage(false)}
-                      title="Salva o PNG original exatamente como saiu do ComfyUI"
-                    >
-                      Salvar Original
-                    </button>
-                    <button
-                      className="small viewer-pill"
-                      onClick={() => void handleExportImage(true)}
-                      title="Exporta PNG sem metadados (remove tEXt/zTXt/iTXt/eXIf preservando 100% do canal alfa RGBA)"
-                    >
-                      Exportar PNG Limpo
-                    </button>
-                    <button
-                      className="small viewer-pill"
-                      onClick={() => setSeed(activeImage.seed)}
-                      title="Fixa esta seed para reproduzir ou variar a imagem"
-                    >
-                      Travar Seed ({activeImage.seed})
-                    </button>
-                  </>
-                )}
+                  <button
+                    className={`small viewer-pill ${viewerCheckerboard ? "active" : ""}`}
+                    onClick={() => setViewerCheckerboard((prev) => !prev)}
+                    title={t("stage.viewer.checkerboardTitle")}
+                  >
+                    {t("stage.viewer.checkerboard")}: {viewerCheckerboard ? t("common.on") : t("common.off")}
+                  </button>
+                  {activeImage && (
+                    <>
+                      <button
+                        className="small viewer-pill active"
+                        onClick={() => void handleSendImageToImg2Img(activeImage)}
+                      >
+                        {t("stage.viewer.sendImg2Img")}
+                      </button>
+                      <button
+                        className="small viewer-pill"
+                        onClick={() => void handleExportImage(false)}
+                      >
+                        {t("stage.viewer.saveAs")}
+                      </button>
+                      <button
+                        className="small viewer-pill"
+                        onClick={() => void handleExportImage(true)}
+                      >
+                        {lang === "en" ? "Export Clean PNG" : "Exportar PNG Limpo"}
+                      </button>
+                      <button
+                        className="small viewer-pill"
+                        onClick={() => setSeed(activeImage.seed)}
+                      >
+                        {t("stage.viewer.useSeed")} ({activeImage.seed})
+                      </button>
+                    </>
+                  )}
               </div>
 
               {activeImage ? (
@@ -4282,10 +4439,12 @@ export const App: React.FC = () => {
                 />
               ) : (
                 <div className="viewer-placeholder">
-                  <strong>ComfyUI Studio v1.4.1 — Pronto para criar.</strong>
+                  <strong>ComfyUI Studio v1.4.2 — {t("stage.emptyTitle")}.</strong>
                   <br />
                   <br />
-                  Monte sua cena nos acordeões à esquerda, clique nos chips da <strong>Faixa de Pipeline</strong> abaixo para ajustar cada etapa ou pressione <strong>Ctrl+K</strong> para a Paleta de Comandos.
+                  {system?.connected
+                    ? t("stage.emptySubtitle")
+                    : t("stage.emptyOffline", { url: config?.comfyUrl || "http://127.0.0.1:8188" })}
                 </div>
               )}
             </div>
@@ -4326,10 +4485,10 @@ export const App: React.FC = () => {
                   {isGenerating ? (
                     progress?.stage === "progress" && progress.maxSteps ? (
                       <span>
-                        Renderizando passo <strong>{progress.step}</strong> / {progress.maxSteps} ({progressPct}%)
+                        {t("stage.generatingStep", { value: progress.step ?? 0, max: progress.maxSteps })} ({progressPct}%)
                       </span>
                     ) : (
-                      <span>{progress?.message ?? "Processando no ComfyUI..."}</span>
+                      <span>{progress?.message ?? t("stage.generatingPreparing")}</span>
                     )
                   ) : activeImage ? (
                     <span>
@@ -4343,8 +4502,8 @@ export const App: React.FC = () => {
                 </div>
 
                 <StudioTooltip
-                  title={`Carga Heurística (RTX 3060 12GB): ${pipelineLoad.label}`}
-                  text={`Ativo agora: ${pipelineLoad.reasons.join(" · ")}.`}
+                  title={t("statusbar.loadTitle", { label: pipelineLoad.label })}
+                  text={t("statusbar.loadText", { reasons: pipelineLoad.reasons.join(" · ") })}
                   tip={pipelineLoad.tip}
                   alwaysShow={pipelineLoad.level === "heavy"}
                 >
@@ -4359,23 +4518,24 @@ export const App: React.FC = () => {
                   type="button"
                   className="btn-ghost filmstrip-toggle-btn"
                   onClick={() => setFilmstripOpen((prev) => !prev)}
-                  title={filmstripOpen ? "Recolher miniaturas da sessão" : "Expandir miniaturas da sessão"}
                 >
-                  {filmstripOpen ? "▾ Miniaturas" : "▸ Miniaturas"}
+                  {filmstripOpen
+                    ? `▾ ${t("stage.filmstrip.hide")}`
+                    : `▸ ${t("stage.filmstrip.show")}`}
                 </button>
 
                 <StudioTooltip
-                  title={TOOLTIPS_PT_BR.topbar_generate.title}
-                  text={TOOLTIPS_PT_BR.topbar_generate.text}
-                  tip={TOOLTIPS_PT_BR.topbar_generate.tip}
-                  shortcut={TOOLTIPS_PT_BR.topbar_generate.shortcut}
+                  title={tip("topbar_generate").title}
+                  text={tip("topbar_generate").text}
+                  tip={tip("topbar_generate").tip}
+                  shortcut={tip("topbar_generate").shortcut}
                 >
                   <button
                     className="btn-primary primary generate-btn"
                     onClick={handleGenerate}
                     disabled={isGenerating || !system?.connected}
                   >
-                    {isGenerating ? "Gerando..." : "GERAR IMAGEM"}
+                    {isGenerating ? t("topbar.generating") : t("topbar.generate").toUpperCase()}
                   </button>
                 </StudioTooltip>
               </div>
@@ -4466,7 +4626,7 @@ export const App: React.FC = () => {
               {/* Cabeçalho Contextual da Seção Ativa */}
               <div className="inspector-section-bar">
                 <span className="inspector-section-title">
-                  {inspectorShowAll ? "Todas as Etapas do Pipeline" : inspectorSectionLabels[activeInspectorSection]}
+                  {inspectorShowAll ? t("inspector.showAll") : inspectorSectionLabels[activeInspectorSection]}
                 </span>
                 {activeInspectorSection === "slot_2d" ? (
                   <button
@@ -4484,15 +4644,14 @@ export const App: React.FC = () => {
                     type="button"
                     className={`small ${inspectorShowAll ? "btn-secondary active-chip" : "btn-ghost"}`}
                     onClick={() => setInspectorShowAll((prev) => !prev)}
-                    title="Alternar entre visualizar apenas a etapa clicada ou todas empilhadas"
                   >
-                    {inspectorShowAll ? "Focado" : "Ver tudo"}
+                    {inspectorShowAll ? t("inspector.showSection") : t("inspector.showAll")}
                   </button>
                 )}
               </div>
 
               {/* Barra de Navegação Rápida das Etapas */}
-              <div className="inspector-quick-nav" role="tablist" aria-label="Seções do Inspetor">
+              <div className="inspector-quick-nav" role="tablist" aria-label={t("inspector.title")}>
                 {workMode === "stage2d" && (
                   <button
                     type="button"
@@ -4503,19 +4662,19 @@ export const App: React.FC = () => {
                     }`}
                     onClick={() => focusInspectorSection("slot_2d")}
                   >
-                    Slot 2D
+                    {t("inspector.tab.slot_2d")}
                   </button>
                 )}
                 {(
                   [
-                    ["base", "Base"],
-                    ["loras", `LoRAs${activeLoraCount > 0 ? ` (${activeLoraCount})` : ""}`],
-                    ["refs", "Refs"],
-                    ["detailers", `Detail${activeDetailerCount > 0 ? ` (${activeDetailerCount})` : ""}`],
-                    ["upscale", "Upscale"],
-                    ["rmbg", "RMBG"],
-                    ["lut", "Cor/LUT"],
-                    ["raw", "Raw"]
+                    ["base", t("inspector.tab.base")],
+                    ["loras", `${t("inspector.tab.loras")}${activeLoraCount > 0 ? ` (${activeLoraCount})` : ""}`],
+                    ["refs", t("inspector.tab.refs")],
+                    ["detailers", `${t("inspector.tab.detailers")}${activeDetailerCount > 0 ? ` (${activeDetailerCount})` : ""}`],
+                    ["upscale", t("inspector.tab.upscale")],
+                    ["rmbg", t("inspector.tab.rmbg")],
+                    ["lut", t("inspector.tab.lut")],
+                    ["raw", t("inspector.tab.raw")]
                   ] as Array<[InspectorSectionId, string]>
                 ).map(([secId, label]) => (
                   <button
@@ -4564,7 +4723,7 @@ export const App: React.FC = () => {
               <>
                 <div className="section-card">
                   <div className="section-header">
-                    <span className="section-title">Motor &amp; Modelo</span>
+                    <span className="section-title">{t("inspector.base.title")}</span>
                     {isUnetEngine && (
                       <span className={`guide-badge ${checkpointSummary.familyBadgeClass}`}>
                         {checkpointSummary.familyLabel}
@@ -4572,7 +4731,7 @@ export const App: React.FC = () => {
                     )}
                   </div>
                   <div className="field">
-                    <label>Workflow Template (runtime/workflows/)</label>
+                    <label>{t("inspector.base.workflow")} (runtime/workflows/)</label>
                     <select value={workflowId} onChange={(e) => handleWorkflowChange(e.target.value)}>
                       {library?.workflows.map((w) => (
                         <option key={w.id} value={w.id}>
@@ -4586,17 +4745,15 @@ export const App: React.FC = () => {
                     <>
                       {isQwenEditEngine && system?.connected && !system.ggufAvailable && (
                         <div className="pp-warning">
-                          ComfyUI-GGUF (city96) não detectado: instale <strong>ComfyUI-GGUF</strong> pelo ComfyUI Manager e reinicie o ComfyUI.
+                          <strong>{t("engine.ggufMissingTitle")}</strong> {t("engine.ggufMissingBody")}
                         </div>
                       )}
 
                       <div className="field">
                         <label>
                           {isQwenEditEngine
-                            ? `Modelo Qwen Edit (GGUF — ${system?.ggufUnets?.length ?? 0} detectados)`
-                            : isZImageEngine
-                              ? `Modelo Z-Image (UNET / diffusion_models — ${system?.unets?.length ?? 0} detectados)`
-                              : `Modelo Anima (UNET / diffusion_models — ${system?.unets?.length ?? 0} detectados)`}
+                            ? `${t("inspector.base.ggufUnet")} (${system?.ggufUnets?.length ?? 0})`
+                            : `${t("inspector.base.unet")} (${system?.unets?.length ?? 0})`}
                         </label>
                         <select
                           value={unetName}
@@ -4613,17 +4770,15 @@ export const App: React.FC = () => {
                           {unetName &&
                             !(isQwenEditEngine ? system?.ggufUnets ?? [] : system?.unets ?? []).includes(
                               unetName
-                            ) && <option value={unetName}>{unetName} (não detectado)</option>}
+                            ) && <option value={unetName}>{unetName} {t("inspector.base.notDetected")}</option>}
                         </select>
                       </div>
 
                       <div className="field">
                         <label>
                           {isQwenEditEngine
-                            ? `Text Encoder VLM (CLIPLoaderGGUF — ${system?.ggufClips?.length ?? 0} detectados)`
-                            : isZImageEngine
-                              ? `Text Encoder (CLIPLoader lumina2 — ${system?.textEncoders?.length ?? 0} detectados)`
-                              : `Text Encoder (CLIPLoader — ${system?.textEncoders?.length ?? 0} detectados)`}
+                            ? `${t("inspector.base.ggufClip")} (${system?.ggufClips?.length ?? 0})`
+                            : `${t("inspector.base.textEncoder")} (${system?.textEncoders?.length ?? 0})`}
                         </label>
                         <select
                           value={textEncoderName}
@@ -4641,13 +4796,15 @@ export const App: React.FC = () => {
                               ? system?.ggufClips ?? []
                               : system?.textEncoders ?? []
                             ).includes(textEncoderName) && (
-                              <option value={textEncoderName}>{textEncoderName} (não detectado)</option>
+                              <option value={textEncoderName}>
+                                {textEncoderName} {t("inspector.base.notDetected")}
+                              </option>
                             )}
                         </select>
                       </div>
 
                       <div className="field">
-                        <label>VAE ({system?.vaes?.length ?? 0} detectados)</label>
+                        <label>{t("inspector.base.vae")} ({system?.vaes?.length ?? 0})</label>
                         <select value={vaeName} onChange={(e) => setVaeName(e.target.value)}>
                           {(system?.vaes ?? []).map((v) => (
                             <option key={v} value={v}>
@@ -4657,33 +4814,17 @@ export const App: React.FC = () => {
                           {vaeName &&
                             vaeName.toLowerCase() !== "baked" &&
                             !(system?.vaes ?? []).includes(vaeName) && (
-                              <option value={vaeName}>{vaeName} (não detectado)</option>
+                              <option value={vaeName}>
+                                {vaeName} {t("inspector.base.notDetected")}
+                              </option>
                             )}
                         </select>
-                      </div>
-
-                      <div className="style-notes-hint">
-                        <span
-                          className={`guide-badge ${checkpointSummary.familyBadgeClass}`}
-                          style={{ marginRight: 6 }}
-                        >
-                          {isZImageEngine
-                            ? "AuraFlow"
-                            : isQwenEditEngine
-                              ? "GGUF 4-Steps"
-                              : "UNET / DiT"}
-                        </span>
-                        {isZImageEngine
-                          ? "Z-Image Turbo ativo — AuraFlow shift 3.0 · CLIP Skip e V-Pred não se aplicam"
-                          : isQwenEditEngine
-                            ? "Qwen-Image-Edit GGUF — CLIP Skip e V-Pred não se aplicam"
-                            : "Anima DiT ativo — CLIP Skip e V-Pred não se aplicam"}
                       </div>
                     </>
                   ) : (
                     <>
                       <div className="field">
-                        <label>Checkpoint ({system?.checkpoints.length ?? 0} detectados)</label>
+                        <label>{t("inspector.base.checkpoint")} ({system?.checkpoints.length ?? 0})</label>
                         <select value={checkpoint} onChange={(e) => handleCheckpointChange(e.target.value)}>
                           {system?.checkpoints.map((ck) => (
                             <option key={ck} value={ck}>
@@ -4694,9 +4835,9 @@ export const App: React.FC = () => {
                       </div>
 
                       <StudioTooltip
-                        title={TOOLTIPS_PT_BR.param_vpred.title}
-                        text={TOOLTIPS_PT_BR.param_vpred.text}
-                        tip={TOOLTIPS_PT_BR.param_vpred.tip}
+                        title={tip("param_vpred").title}
+                        text={tip("param_vpred").text}
+                        tip={tip("param_vpred").tip}
                       >
                         <label className="checkbox-row">
                           <input
@@ -4704,23 +4845,25 @@ export const App: React.FC = () => {
                             checked={isVPred}
                             onChange={(e) => setIsVPred(e.target.checked)}
                           />
-                          <span>Is V-Pred Model (NoobAI)</span>
+                          <span>{t("inspector.base.vpred")}</span>
                         </label>
                       </StudioTooltip>
 
                       <div className="field">
-                        <StudioTooltip title={TOOLTIPS_PT_BR.param_vae.title} text={TOOLTIPS_PT_BR.param_vae.text}>
-                          <label>VAE ({system?.vaes?.length ?? 0} externos detectados)</label>
+                        <StudioTooltip title={tip("param_vae").title} text={tip("param_vae").text}>
+                          <label>{t("inspector.base.vae")} ({system?.vaes?.length ?? 0})</label>
                         </StudioTooltip>
                         <select value={vaeName} onChange={(e) => setVaeName(e.target.value)}>
-                          <option value="baked">Baked VAE (embutido)</option>
+                          <option value="baked">{t("inspector.base.bakedVae")}</option>
                           {(system?.vaes ?? []).map((v) => (
                             <option key={v} value={v}>
                               {v}
                             </option>
                           ))}
                           {vaeName !== "baked" && !(system?.vaes ?? []).includes(vaeName) && (
-                            <option value={vaeName}>{vaeName} (não detectado)</option>
+                            <option value={vaeName}>
+                              {vaeName} {t("inspector.base.notDetected")}
+                            </option>
                           )}
                         </select>
                       </div>
@@ -4729,14 +4872,14 @@ export const App: React.FC = () => {
                 </div>
 
                 <div className="section-card">
-                  <span className="section-title">Resolução &amp; Amostragem</span>
+                  <span className="section-title">{t("inspector.base.resolution")}</span>
                   <div className="row-2">
                     <div className="field">
-                      <label>Largura</label>
+                      <label>{lang === "en" ? "Width" : "Largura"}</label>
                       <input type="number" step={64} value={width} onChange={(e) => setWidth(Number(e.target.value))} />
                     </div>
                     <div className="field">
-                      <label>Altura</label>
+                      <label>{lang === "en" ? "Height" : "Altura"}</label>
                       <input type="number" step={64} value={height} onChange={(e) => setHeight(Number(e.target.value))} />
                     </div>
                   </div>
@@ -4755,7 +4898,7 @@ export const App: React.FC = () => {
                           setHeight(p.h);
                         }}
                       >
-                        {p.label}
+                        {p.w}×{p.h}
                       </button>
                     ))}
                   </div>
@@ -4764,21 +4907,21 @@ export const App: React.FC = () => {
                     <div className="row-2">
                       <div className="field">
                         <StudioTooltip
-                          title={TOOLTIPS_PT_BR.param_steps.title}
-                          text={TOOLTIPS_PT_BR.param_steps.text}
-                          tip={TOOLTIPS_PT_BR.param_steps.tip}
+                          title={tip("param_steps").title}
+                          text={tip("param_steps").text}
+                          tip={tip("param_steps").tip}
                         >
-                          <label>Steps</label>
+                          <label>{t("inspector.base.steps")}</label>
                         </StudioTooltip>
                         <input type="number" className="tabular-nums" value={steps} onChange={(e) => setSteps(Number(e.target.value))} />
                       </div>
                       <div className="field">
                         <StudioTooltip
-                          title={TOOLTIPS_PT_BR.param_cfg.title}
-                          text={TOOLTIPS_PT_BR.param_cfg.text}
-                          tip={TOOLTIPS_PT_BR.param_cfg.tip}
+                          title={tip("param_cfg").title}
+                          text={tip("param_cfg").text}
+                          tip={tip("param_cfg").tip}
                         >
-                          <label>CFG</label>
+                          <label>{t("inspector.base.cfg")}</label>
                         </StudioTooltip>
                         <input type="number" className="tabular-nums" step={0.5} value={cfg} onChange={(e) => setCfg(Number(e.target.value))} />
                       </div>
@@ -4787,31 +4930,31 @@ export const App: React.FC = () => {
                     <div className="row-3">
                       <div className="field">
                         <StudioTooltip
-                          title={TOOLTIPS_PT_BR.param_steps.title}
-                          text={TOOLTIPS_PT_BR.param_steps.text}
-                          tip={TOOLTIPS_PT_BR.param_steps.tip}
+                          title={tip("param_steps").title}
+                          text={tip("param_steps").text}
+                          tip={tip("param_steps").tip}
                         >
-                          <label>Steps</label>
+                          <label>{t("inspector.base.steps")}</label>
                         </StudioTooltip>
                         <input type="number" className="tabular-nums" value={steps} onChange={(e) => setSteps(Number(e.target.value))} />
                       </div>
                       <div className="field">
                         <StudioTooltip
-                          title={TOOLTIPS_PT_BR.param_cfg.title}
-                          text={TOOLTIPS_PT_BR.param_cfg.text}
-                          tip={TOOLTIPS_PT_BR.param_cfg.tip}
+                          title={tip("param_cfg").title}
+                          text={tip("param_cfg").text}
+                          tip={tip("param_cfg").tip}
                         >
-                          <label>CFG</label>
+                          <label>{t("inspector.base.cfg")}</label>
                         </StudioTooltip>
                         <input type="number" className="tabular-nums" step={0.5} value={cfg} onChange={(e) => setCfg(Number(e.target.value))} />
                       </div>
                       <div className="field">
                         <StudioTooltip
-                          title={TOOLTIPS_PT_BR.param_clip_skip.title}
-                          text={TOOLTIPS_PT_BR.param_clip_skip.text}
-                          tip={TOOLTIPS_PT_BR.param_clip_skip.tip}
+                          title={tip("param_clip_skip").title}
+                          text={tip("param_clip_skip").text}
+                          tip={tip("param_clip_skip").tip}
                         >
-                          <label>Clip Skip</label>
+                          <label>{t("inspector.base.clipSkip")}</label>
                         </StudioTooltip>
                         <input type="number" className="tabular-nums" value={clipSkip} onChange={(e) => setClipSkip(Number(e.target.value))} />
                       </div>
@@ -4821,11 +4964,11 @@ export const App: React.FC = () => {
                   <div className="row-2">
                     <div className="field">
                       <StudioTooltip
-                        title={TOOLTIPS_PT_BR.param_sampler.title}
-                        text={TOOLTIPS_PT_BR.param_sampler.text}
-                        tip={TOOLTIPS_PT_BR.param_sampler.tip}
+                        title={tip("param_sampler").title}
+                        text={tip("param_sampler").text}
+                        tip={tip("param_sampler").tip}
                       >
-                        <label>Sampler</label>
+                        <label>{t("inspector.base.sampler")}</label>
                       </StudioTooltip>
                       <select value={sampler} onChange={(e) => setSampler(e.target.value)}>
                         {(system?.samplers ?? [sampler]).map((s) => (
@@ -4836,8 +4979,8 @@ export const App: React.FC = () => {
                       </select>
                     </div>
                     <div className="field">
-                      <StudioTooltip title={TOOLTIPS_PT_BR.param_scheduler.title} text={TOOLTIPS_PT_BR.param_scheduler.text}>
-                        <label>Scheduler</label>
+                      <StudioTooltip title={tip("param_scheduler").title} text={tip("param_scheduler").text}>
+                        <label>{t("inspector.base.scheduler")}</label>
                       </StudioTooltip>
                       <select value={scheduler} onChange={(e) => setScheduler(e.target.value)}>
                         {(system?.schedulers ?? [scheduler]).map((s) => (
@@ -4851,14 +4994,14 @@ export const App: React.FC = () => {
 
                   <div className="row-2">
                     <div className="field">
-                      <StudioTooltip title={TOOLTIPS_PT_BR.param_seed.title} text={TOOLTIPS_PT_BR.param_seed.text}>
-                        <label>Seed (-1 = aleatória)</label>
+                      <StudioTooltip title={tip("param_seed").title} text={tip("param_seed").text}>
+                        <label>{t("inspector.base.seed")}</label>
                       </StudioTooltip>
                       <input type="number" className="tabular-nums" value={seed} onChange={(e) => setSeed(Number(e.target.value))} />
                     </div>
                     <div className="field">
-                      <StudioTooltip title={TOOLTIPS_PT_BR.param_denoise.title} text={TOOLTIPS_PT_BR.param_denoise.text}>
-                        <label>Denoise</label>
+                      <StudioTooltip title={tip("param_denoise").title} text={tip("param_denoise").text}>
+                        <label>{t("inspector.base.denoise")}</label>
                       </StudioTooltip>
                       <input
                         type="number"
@@ -4874,18 +5017,18 @@ export const App: React.FC = () => {
 
                   <div className="row-2">
                     <button className="small" onClick={() => setSeed(-1)}>
-                      Seed Aleatória (-1)
+                      {t("inspector.base.randomSeed")} (-1)
                     </button>
                     <button
                       className="small"
                       onClick={() => setSeed(Math.floor(Math.random() * 2147483647) + 1)}
                     >
-                      Sortear Seed Fixa
+                      {lang === "en" ? "Roll Fixed Seed" : "Sortear Seed Fixa"}
                     </button>
                   </div>
 
                   <div className="field">
-                    <label>Prefixo do Arquivo Salvo</label>
+                    <label>{t("inspector.base.prefix")}</label>
                     <input
                       type="text"
                       value={filenamePrefix}
@@ -4955,20 +5098,13 @@ export const App: React.FC = () => {
               <>
                 <div className="section-card">
                   <div className="section-header">
-                    <span className="section-title">Gradação de Cor (LUT .cube)</span>
+                    <span className="section-title">{t("inspector.lut.title")}</span>
                     <span className={`pp-node-pill ${system?.lutNodeType ? "" : "off"}`}>
                       {system?.lutNodeType
                         ? `${system.luts.length} LUTs · ${system.lutNodeType}`
-                        : "Indisponível"}
+                        : t("common.unavailable")}
                     </span>
                   </div>
-
-                  {!system?.lutNodeType && (
-                    <div className="pp-warning">
-                      Nenhum nó de aplicação de LUT (.cube) detectado no ComfyUI. Instale{" "}
-                      <code>comfyui-propost</code> ou <code>ComfyUI_LayerStyle</code> no ComfyUI Manager.
-                    </div>
-                  )}
 
                   <label
                     className={`checkbox-row ${!system?.lutNodeType ? "disabled-label" : ""}`}
@@ -4981,7 +5117,7 @@ export const App: React.FC = () => {
                         setLut((prev) => ({ ...prev, enabled: e.target.checked }))
                       }
                     />
-                    <span>Aplicar LUT Cinematográfico</span>
+                    <span>{t("inspector.lut.enable")}</span>
                   </label>
 
                   {system?.lutNodeType && lut.enabled && (() => {
@@ -5159,17 +5295,11 @@ export const App: React.FC = () => {
             {showSection("upscale") && (
                 <div className="section-card">
                   <div className="section-header">
-                    <span className="section-title">HiRes Fix &amp; Upscale + ColorMatch</span>
+                    <span className="section-title">{t("inspector.upscale.title")}</span>
                     <span className={`pp-node-pill ${system?.upscaleAvailable ? "" : "off"}`}>
-                      {system?.upscaleAvailable ? `${system.upscalers.length} upscalers` : "Indisponível"}
+                      {system?.upscaleAvailable ? `${system.upscalers.length} upscalers` : t("common.unavailable")}
                     </span>
                   </div>
-
-                  {!system?.upscaleAvailable && (
-                    <div className="pp-warning">
-                      UpscaleModelLoader / UltimateSDUpscale não detectados no ComfyUI.
-                    </div>
-                  )}
 
                   <label className={`checkbox-row ${!system?.upscaleAvailable ? "disabled-label" : ""}`}>
                     <input
@@ -5188,7 +5318,7 @@ export const App: React.FC = () => {
                         }))
                       }
                     />
-                    <span>Ativar HiRes Fix (UltimateSDUpscale)</span>
+                    <span>{t("inspector.upscale.enable")}</span>
                   </label>
 
                   {system?.upscaleAvailable && hiresFix.enabled && (
@@ -5470,7 +5600,7 @@ export const App: React.FC = () => {
             {showSection("raw") && (
               <>
                 <div className="section-card">
-                  <span className="section-title">Camada Bruta — Prompt Final</span>
+                  <span className="section-title">{t("inspector.raw.title")}</span>
                   <label className="checkbox-row">
                     <input
                       type="checkbox"
@@ -5484,12 +5614,12 @@ export const App: React.FC = () => {
                         setManualPromptOverride(next);
                       }}
                     />
-                    <span>Editar prompt final na mão (Override)</span>
+                    <span>{t("inspector.raw.manualPrompt")}</span>
                   </label>
 
                   <div className="field">
                     <div className="prompt-field-header">
-                      <label>Positivo Enviado ao ComfyUI</label>
+                      <label>{t("inspector.raw.positive")}</label>
                       {manualPromptOverride && (
                         <QuickTranslateBar
                           compact
@@ -5517,7 +5647,7 @@ export const App: React.FC = () => {
 
                   <div className="field">
                     <div className="prompt-field-header">
-                      <label>Negativo Enviado ao ComfyUI</label>
+                      <label>{t("inspector.raw.negative")}</label>
                       {manualPromptOverride && (
                         <QuickTranslateBar
                           compact
@@ -5546,9 +5676,9 @@ export const App: React.FC = () => {
 
                 <div className="section-card">
                   <div className="section-header">
-                    <span className="section-title">JSON Bruto do Workflow</span>
+                    <span className="section-title">{t("inspector.raw.jsonLabel")}</span>
                     <button className="small primary" onClick={handlePreviewWorkflow}>
-                      Carregar JSON Atual
+                      {t("inspector.raw.previewBtn")}
                     </button>
                   </div>
 
@@ -5558,7 +5688,7 @@ export const App: React.FC = () => {
                       checked={useRawWorkflow}
                       onChange={(e) => setUseRawWorkflow(e.target.checked)}
                     />
-                    <span>Enviar exatamente o JSON abaixo (ignora formulários)</span>
+                    <span>{t("inspector.raw.useRawWorkflow")}</span>
                   </label>
 
                   <textarea

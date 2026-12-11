@@ -12,6 +12,7 @@ import {
   LoraFolderEngine,
   ModelFamily
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export type LoraOrigin = "style" | "character" | "outfit" | "slot" | "manual";
 
@@ -283,6 +284,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
   characterName,
   outfitName
 }) => {
+  const { lang, t } = useI18n();
   const [search, setSearch] = useState("");
   const [onlyCompatible, setOnlyCompatible] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -576,19 +578,23 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
     <div className="section-card">
       <div className="section-header">
         <span className="section-title">
-          Pilha de LoRAs ({activeCount}/{mergedItems.length})
+          {t("loras.title", { active: activeCount, total: mergedItems.length })}
         </span>
         <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap" }}>
           <span className="lora-count-hint">
-            {filteredLoras.length} visíveis / {availableLoras.length} total · {catalogCount} no catálogo
+            {t("loras.countHint", {
+              visible: filteredLoras.length,
+              total: availableLoras.length,
+              catalog: catalogCount
+            })}
           </span>
           {hasOverrides && (
             <button
               className="small"
               onClick={onResetInheritedOverrides}
-              title="Restaura pesos originais das LoRAs herdadas das fichas"
+              title={t("loras.resetTitle")}
             >
-              Resetar
+              {t("common.reset")}
             </button>
           )}
         </div>
@@ -596,9 +602,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
 
       {/* Nota informativa útil em Qwen Edit */}
       {activeFamily === "qwen_edit" && (
-        <div className="lora-info-banner">
-          <strong>Qwen Edit Rapid:</strong> o modelo <code>Qwen-Rapid-NSFW-v23_Q3_K.gguf</code> já é destilado (4–6 steps) e <strong>não precisa de LoRA Lightning</strong>.
-        </div>
+        <div className="lora-info-banner">{t("loras.qwenInfo")}</div>
       )}
 
       {/* Ação de Scanner + Filtro de Compatibilidade + Auto-injetar triggers */}
@@ -608,12 +612,12 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
           className="small primary"
           onClick={() => void onScanLocalLoras()}
           disabled={scanningLoras}
-          title="Reescaneia subpastas em 2 níveis + cabeçalhos .safetensors (preservando entradas editadas em runtime/data/loras_catalog.json)"
+          title={t("loras.rescanTitle")}
         >
-          {scanningLoras ? "Reescaneando..." : "Reescanear LoRAs"}
+          {scanningLoras ? t("loras.rescanning") : t("loras.rescan")}
         </button>
 
-        <label className="checkbox-row lora-compat-toggle" title="Quando desmarcado, exibe LoRAs de todos os motores">
+        <label className="checkbox-row lora-compat-toggle" title={t("loras.compatTitle")}>
           <input
             type="checkbox"
             checked={!onlyCompatible}
@@ -621,21 +625,21 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
           />
           <span>
             {onlyCompatible
-              ? `Apenas compatíveis (${activeFamilyLabel}) · Mostrar todas`
-              : "Mostrando todas (todos os motores)"}
+              ? t("loras.compatOnly", { family: activeFamilyLabel })
+              : t("loras.showingAll")}
           </span>
         </label>
 
         <label
           className="checkbox-row lora-compat-toggle"
-          title="Injeta automaticamente as Trigger Words da LoRA ao ativar (respeitando o Modo Raw/Override)"
+          title={t("loras.autoTriggersTitle")}
         >
           <input
             type="checkbox"
             checked={autoInjectTriggers}
             onChange={(e) => setAutoInjectTriggers(e.target.checked)}
           />
-          <span>Auto-triggers</span>
+          <span>{t("loras.autoTriggers")}</span>
         </label>
       </div>
 
@@ -645,7 +649,10 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={`Buscar LoRA, categoria, trigger ou nota (${filteredLoras.length}/${availableLoras.length})...`}
+          placeholder={t("loras.searchPlaceholder", {
+            visible: filteredLoras.length,
+            total: availableLoras.length
+          })}
         />
       </div>
 
@@ -656,7 +663,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
           className={`chip ${effectiveCategoryFilter === "all" ? "active-chip" : ""}`}
           onClick={() => setCategoryFilter("all")}
         >
-          Todas <span className="lora-chip-count">{dynamicCategories.total}</span>
+          {t("loras.catAll")} <span className="lora-chip-count">{dynamicCategories.total}</span>
         </button>
         <button
           type="button"
@@ -664,9 +671,9 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
             effectiveCategoryFilter === "favorites" ? "active-fav-chip" : ""
           }`}
           onClick={() => setCategoryFilter("favorites")}
-          title="Filtrar apenas LoRAs marcadas como favoritas"
+          title={t("loras.catFavoritesTitle")}
         >
-          ★ Favoritas <span className="lora-chip-count">{dynamicCategories.favoritesCount}</span>
+          {t("loras.catFavorites")} <span className="lora-chip-count">{dynamicCategories.favoritesCount}</span>
         </button>
         {dynamicCategories.categories.map(([cat, count]) => (
           <button
@@ -674,7 +681,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
             type="button"
             className={`chip ${effectiveCategoryFilter === cat ? "active-chip" : ""}`}
             onClick={() => setCategoryFilter(cat)}
-            title={`Pasta: ${cat}`}
+            title={cat}
           >
             {formatLoraCategoryLabel(cat)} <span className="lora-chip-count">{count}</span>
           </button>
@@ -682,14 +689,14 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
       </div>
 
       {/* Catálogo Visual Interativo (Lista Rolável Compacta) */}
-      <div className="lora-catalog-list" role="listbox" aria-label="Catálogo de LoRAs">
+      <div className="lora-catalog-list" role="listbox" aria-label={t("loras.catalogAria")}>
         {filteredLoras.length === 0 ? (
           <div className="lora-catalog-empty">
             {availableLoras.length === 0
-              ? "Nenhuma LoRA detectada no ComfyUI."
+              ? t("loras.emptyNone")
               : onlyCompatible
-                ? `Nenhuma LoRA compatível com ${activeFamilyLabel} encontrada. Marque "Mostrar todas" se quiser ver outros motores.`
-                : "Nenhuma LoRA corresponde aos filtros atuais."}
+                ? t("loras.emptyCompat", { family: activeFamilyLabel })
+                : t("loras.emptyFilter")}
           </div>
         ) : (
           filteredLoras.map((lora) => {
@@ -714,8 +721,8 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                       e.stopPropagation();
                       void onToggleLoraFavorite(lora);
                     }}
-                    title={meta.favorite ? "Remover dos favoritos" : "Favoritar LoRA"}
-                    aria-label={meta.favorite ? "Remover dos favoritos" : "Favoritar LoRA"}
+                    title={meta.favorite ? t("loras.favRemove") : t("loras.favAdd")}
+                    aria-label={meta.favorite ? t("loras.favRemove") : t("loras.favAdd")}
                   >
                     {meta.favorite ? "★" : "☆"}
                   </button>
@@ -727,7 +734,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                         <span className={`lora-fam-badge ${engInfo.cls}`}>{engInfo.tag}</span>
                         <span className="lora-cat-pill">{formatLoraCategoryLabel(meta.category)}</span>
                         {meta.isSlider && (
-                          <span className="lora-slider-tag" title="LoRA do tipo Slider (suporta pesos negativos e positivos)">
+                          <span className="lora-slider-tag" title={t("loras.sliderTitle")}>
                             Slider (-/+)
                           </span>
                         )}
@@ -749,7 +756,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                           e.stopPropagation();
                           onInjectTriggersToPrompt(meta.triggerWords);
                         }}
-                        title="Inserir Trigger Words no prompt positivo (sem duplicar)"
+                        title={t("loras.injectTriggersTitle")}
                       >
                         + Triggers
                       </button>
@@ -761,13 +768,13 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                         e.stopPropagation();
                         openEditorForLora(lora);
                       }}
-                      title="Editar metadados (trigger words, pesos padrão, notas) em loras_catalog.json"
+                      title={t("loras.editMetaTitle")}
                     >
                       ✎
                     </button>
                     {isActiveInStack ? (
-                      <span className="lora-active-pill" title="Já está na pilha ativa">
-                        Ativa
+                      <span className="lora-active-pill" title={t("loras.activePillTitle")}>
+                        {t("loras.activePill")}
                       </span>
                     ) : (
                       <button
@@ -777,7 +784,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                           e.stopPropagation();
                           handleAddManual(lora);
                         }}
-                        title="Adicionar direto à pilha ativa (1 clique)"
+                        title={t("loras.quickAddTitle")}
                       >
                         +
                       </button>
@@ -788,17 +795,17 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                 {isEditing && (
                   <div className="lora-meta-editor lora-inline-editor-box">
                     <div className="field">
-                      <label>Trigger Words (separadas por vírgula)</label>
+                      <label>{t("loras.editTriggersLabel")}</label>
                       <input
                         type="text"
                         value={editTriggers}
                         onChange={(e) => setEditTriggers(e.target.value)}
-                        placeholder="ex.: trigger_tag, artist_style..."
+                        placeholder={t("loras.editTriggersPlaceholder")}
                       />
                     </div>
                     <div className="row-2">
                       <div className="field">
-                        <label>Peso Padrão Model (-2.0 a 2.0)</label>
+                        <label>{t("loras.editDefaultModel")} (-2.0 / 2.0)</label>
                         <input
                           type="number"
                           min={-2}
@@ -809,7 +816,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                         />
                       </div>
                       <div className="field">
-                        <label>Peso Padrão CLIP (-2.0 a 2.0)</label>
+                        <label>{t("loras.editDefaultClip")} (-2.0 / 2.0)</label>
                         <input
                           type="number"
                           min={-2}
@@ -821,12 +828,12 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                       </div>
                     </div>
                     <div className="field">
-                      <label>Notas</label>
+                      <label>{t("loras.editNotes")}</label>
                       <input
                         type="text"
                         value={editNotes}
                         onChange={(e) => setEditNotes(e.target.value)}
-                        placeholder="Observações pessoais sobre esta LoRA..."
+                        placeholder={lang === "en" ? "Personal notes about this LoRA..." : "Observações pessoais sobre esta LoRA..."}
                       />
                     </div>
                     <div className="lora-editor-actions">
@@ -836,7 +843,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                           checked={editFavorite}
                           onChange={(e) => setEditFavorite(e.target.checked)}
                         />
-                        <span>★ Favorita</span>
+                        <span>★ {t("loras.editFavorite")}</span>
                       </label>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button
@@ -844,27 +851,23 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                           className="small"
                           disabled={offlineMode || civitaiBusyName === lora}
                           onClick={() => void handleCivitaiLookup(lora)}
-                          title={
-                            offlineMode
-                              ? "Ative 'Online (Whitelist)' na barra superior para consultar o Civitai"
-                              : "Buscar Trigger Words oficiais no Civitai via SHA-256"
-                          }
+                          title={offlineMode ? t("loras.civitaiOffline") : "SHA-256 Civitai lookup"}
                         >
-                          {civitaiBusyName === lora ? "Consultando..." : "Civitai"}
+                          {civitaiBusyName === lora ? t("loras.civitaiBusy") : t("loras.civitaiLookup")}
                         </button>
                         <button
                           type="button"
                           className="small"
                           onClick={() => setEditingLoraName(null)}
                         >
-                          Cancelar
+                          {t("common.cancel")}
                         </button>
                         <button
                           type="button"
                           className="small primary"
                           onClick={() => void saveInlineEditor()}
                         >
-                          Salvar
+                          {t("common.save")}
                         </button>
                       </div>
                     </div>
@@ -880,7 +883,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
       {incompatibleActiveItems.length > 0 && (
         <div className="lora-incompat-banner">
           <div className="lora-incompat-banner-text">
-            <strong>⚠ Atenção — LoRA incompatível com o motor atual:</strong>
+            <strong>⚠ {t("loras.incompatWarning", { count: incompatibleActiveItems.length, family: activeFamilyLabel })}</strong>
             <ul>
               {incompatibleActiveItems.map(({ item, reason }) => (
                 <li key={item.key}>
@@ -894,20 +897,19 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
             className="small lora-disable-incompat-btn"
             onClick={disableIncompatibleLoras}
           >
-            Desativar incompatíveis ({incompatibleActiveItems.length})
+            {t("loras.disableIncompat")} ({incompatibleActiveItems.length})
           </button>
         </div>
       )}
 
       {/* Pilha de LoRAs Ativas (em uso na geração) */}
       {mergedItems.length === 0 ? (
-        <div className="lora-empty">
-          Nenhuma LoRA ativa. Clique em <strong>+</strong> no catálogo acima para adicionar ou vincule LoRAs às fichas de Estilo, Personagem ou Roupa.
-        </div>
+        <div className="lora-empty">{t("loras.stackEmpty")}</div>
       ) : (
         <div className="lora-list">
           {mergedItems.map((item) => {
             const originInfo = ORIGIN_META[item.origin];
+            const originDisplayLabel = item.originLabel ?? t(`loras.origin.${item.origin}`);
             const locked = isLocked(item);
             const isOverridden = item.origin !== "manual" && Boolean(inheritedOverrides[item.key]);
             const meta = getEntryMeta(item.entry.name);
@@ -939,12 +941,12 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
 
                   <div className="lora-head-actions">
                     {meta.isSlider && (
-                      <span className="lora-slider-tag" title="Suporta valores negativos e positivos">
+                      <span className="lora-slider-tag" title={t("loras.sliderTitle")}>
                         Slider (-/+)
                       </span>
                     )}
                     {isModelOnlyEngine && (
-                      <span className="lora-model-only-badge" title="Motor UNET/DiT usa LoraLoaderModelOnly (CLIP ignorado)">
+                      <span className="lora-model-only-badge" title="LoraLoaderModelOnly">
                         Model Only
                       </span>
                     )}
@@ -952,7 +954,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                       type="button"
                       className={`lora-star-btn ${meta.favorite ? "active" : ""}`}
                       onClick={() => void onToggleLoraFavorite(item.entry.name)}
-                      title={meta.favorite ? "Remover dos favoritos" : "Favoritar esta LoRA"}
+                      title={meta.favorite ? t("loras.favRemove") : t("loras.favAdd")}
                     >
                       {meta.favorite ? "★" : "☆"}
                     </button>
@@ -960,20 +962,17 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                       type="button"
                       className="small lora-edit-btn"
                       onClick={() => openEditorForLora(item.entry.name)}
-                      title="Editar metadados desta LoRA em runtime/data/loras_catalog.json"
+                      title={t("loras.editMetaTitle")}
                     >
                       ✎
                     </button>
                     {isMissing && (
-                      <span
-                        className="lora-missing-badge"
-                        title="Arquivo apagado do ComfyUI — será ignorada automaticamente ao gerar."
-                      >
-                        [Arquivo ausente]
+                      <span className="lora-missing-badge" title={t("loras.missingFile")}>
+                        [{t("loras.missingFile")}]
                       </span>
                     )}
                     <span className={`lora-origin-badge ${originInfo.cls}`}>
-                      {item.originLabel ?? originInfo.label}
+                      {originDisplayLabel}
                       {isOverridden ? "*" : ""}
                     </span>
                     {!isMissing && (
@@ -982,20 +981,16 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                         className="small"
                         disabled={offlineMode || civitaiBusyName === item.entry.name}
                         onClick={() => void handleCivitaiLookup(item.entry.name, item)}
-                        title={
-                          offlineMode
-                            ? "Ative 'Online (Whitelist)' para consultar Civitai"
-                            : "Atualizar Trigger Words oficiais via SHA-256 no Civitai"
-                        }
+                        title={offlineMode ? t("loras.civitaiOffline") : "SHA-256 Civitai"}
                       >
-                        {civitaiBusyName === item.entry.name ? "..." : "Civitai"}
+                        {civitaiBusyName === item.entry.name ? t("loras.civitaiBusy") : t("loras.civitaiLookup")}
                       </button>
                     )}
                     {item.origin === "manual" && item.manualIndex !== undefined && (
                       <button
                         className="small lora-remove-btn"
                         onClick={() => removeManual(item.manualIndex!)}
-                        title="Remover LoRA da pilha"
+                        title={t("common.remove")}
                       >
                         ×
                       </button>
@@ -1009,16 +1004,14 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
 
                 {isMissing && (
                   <div className="lora-missing-bar">
-                    <span className="lora-missing-hint">
-                      Arquivo apagado do ComfyUI — será ignorada automaticamente ao gerar.
-                    </span>
+                    <span className="lora-missing-hint">{t("loras.missingFile")}</span>
                     {item.origin === "manual" && item.manualIndex !== undefined ? (
                       <button
                         type="button"
                         className="small lora-clean-btn"
                         onClick={() => removeManual(item.manualIndex!)}
                       >
-                        Remover
+                        {t("common.remove")}
                       </button>
                     ) : (
                       <button
@@ -1033,9 +1026,8 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                             setCleaningKey(null);
                           }
                         }}
-                        title="Remove esta LoRA ausente da ficha e salva o JSON atualizado em runtime/data/"
                       >
-                        {cleaningKey === item.key ? "Limpando..." : "Limpar da ficha"}
+                        {cleaningKey === item.key ? "..." : t("loras.removeFromProfile")}
                       </button>
                     )}
                   </div>
@@ -1043,9 +1035,9 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
 
                 <div className="lora-sliders">
                   <div className="lora-slider-row">
-                    <span className="lora-slider-label">Model</span>
+                    <span className="lora-slider-label">{t("loras.modelWeight")}</span>
                     <div className="lora-slider-track-wrap">
-                      <span className="lora-slider-zero-tick" title="Centro 0.0" />
+                      <span className="lora-slider-zero-tick" title="0.0" />
                       <input
                         type="range"
                         min={-1.0}
@@ -1079,15 +1071,15 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                             : { strengthModel: v }
                         );
                       }}
-                      aria-label="Força Model"
+                      aria-label={t("loras.modelWeight")}
                     />
                   </div>
 
                   {!isModelOnlyEngine && (
                     <div className="lora-slider-row">
-                      <span className="lora-slider-label">CLIP</span>
+                      <span className="lora-slider-label">{t("loras.clipWeight")}</span>
                       <div className="lora-slider-track-wrap">
-                        <span className="lora-slider-zero-tick" title="Centro 0.0" />
+                        <span className="lora-slider-zero-tick" title="0.0" />
                         <input
                           type="range"
                           min={-1.0}
@@ -1121,7 +1113,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                               : { strengthClip: v }
                           );
                         }}
-                        aria-label="Força CLIP"
+                        aria-label={t("loras.clipWeight")}
                       />
                     </div>
                   )}
@@ -1129,7 +1121,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
 
                 <div className="lora-card-foot">
                   {!isModelOnlyEngine && (
-                    <label className="lora-link-check" title="Travar força Model igual à força CLIP">
+                    <label className="lora-link-check" title={t("loras.lockWeights")}>
                       <input
                         type="checkbox"
                         checked={locked}
@@ -1153,7 +1145,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                     placeholder={
                       meta.triggerWords
                         ? `Triggers: ${meta.triggerWords}`
-                        : "Trigger words (editável)..."
+                        : "Trigger words..."
                     }
                   />
 
@@ -1162,9 +1154,9 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                       type="button"
                       className="small lora-trigger-quick-btn"
                       onClick={() => onInjectTriggersToPrompt(effectiveTriggers)}
-                      title="Inserir Trigger Words no prompt positivo em 1 clique (sem duplicar)"
+                      title={t("loras.injectTriggersTitle")}
                     >
-                      + Inserir Triggers
+                      + Triggers
                     </button>
                   )}
                 </div>
@@ -1178,9 +1170,8 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                             className="small"
                             disabled={bindingKey === item.key}
                             onClick={() => void handleBind("characters", item)}
-                            title={`Salvar no JSON de ${characterName || "Personagem"}`}
                           >
-                            + Personagem
+                            + {t("loras.bindCharacter", { name: characterName || "Character" })}
                           </button>
                         )}
                         {canBindStyle && (
@@ -1188,9 +1179,8 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                             className="small"
                             disabled={bindingKey === item.key}
                             onClick={() => void handleBind("styles", item)}
-                            title={`Salvar no JSON de ${styleName || "Estilo"}`}
                           >
-                            + Estilo
+                            + {t("loras.bindStyle", { name: styleName || "Style" })}
                           </button>
                         )}
                         {canBindOutfit && (
@@ -1198,13 +1188,12 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                             className="small"
                             disabled={bindingKey === item.key}
                             onClick={() => void handleBind("outfits", item)}
-                            title={`Salvar no JSON de ${outfitName || "Roupa"}`}
                           >
-                            + Roupa
+                            + {t("loras.bindOutfit", { name: outfitName || "Outfit" })}
                           </button>
                         )}
                         <button className="small" onClick={() => setOpenBindMenuKey(null)}>
-                          Cancelar
+                          {t("common.cancel")}
                         </button>
                       </div>
                     ) : (
@@ -1212,7 +1201,7 @@ export const LoraStackPanel: React.FC<LoraStackPanelProps> = ({
                         className="small lora-bind-trigger"
                         onClick={() => setOpenBindMenuKey(item.key)}
                       >
-                        Vincular ao Personagem / Estilo / Roupa atual
+                        {t("loras.bindTo")}
                       </button>
                     )}
                   </div>
@@ -1239,6 +1228,7 @@ export const EntityLoraEditor: React.FC<EntityLoraEditorProps> = ({
   onChange,
   title = "LoRAs Vinculadas à Ficha (carregam automaticamente ao selecionar)"
 }) => {
+  const { lang, t } = useI18n();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState("");
 

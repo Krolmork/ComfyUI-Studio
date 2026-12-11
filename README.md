@@ -7,7 +7,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20(x64)-0078D6)](#quick-start-windows-portable)
 [![Local-First](https://img.shields.io/badge/Privacy-100%25%20Local%20%7C%20Air--Gap%20Ready-22c55e)](#open-architecture--modding)
 
-> **Language Notice (v1.4.1):** The desktop UI and mouse tooltips are currently in **Portuguese (PT-BR)** (prompts and Danbooru tags work in English as usual). **A built-in English UI option is actively planned for an upcoming update** — feedback and PRs are very welcome!
+> **Bilingual UI (v1.4.2):** Built-in English (`EN`) and Portuguese (`PT-BR`) interface, native menu, and interactive mouse tooltips — switch in one click from the bottom Status Bar (defaults to `EN`).
 
 ---
 
@@ -98,3 +98,38 @@ ComfyUI-Studio/
     ├── LEIA-ME_MODDING.md      # Modding & workflow mapping guide
     ├── workflows/              # ComfyUI API workflows (*.json) + node maps (*.map.json)
     └── data/                   # Styles, Characters, Outfits, Scenery, LoRAs, Projects
+```
+
+---
+
+## Build from Source
+
+Requires **Node.js 20+** and **npm**.
+
+```bash
+git clone https://github.com/Krolmork/ComfyUI-Studio.git
+cd ComfyUI-Studio
+npm install
+npm run dev          # Development mode (Vite + Electron)
+npm run build        # Production bundle (dist/ + dist-electron/)
+npm run dist:portable # Windows portable build in release/win-unpacked/
+```
+
+---
+
+## Roadmap & Contributing
+
+- [x] **Built-in English (EN) UI + PT-BR switcher** (instant 1-click toggle in Status Bar + bilingual Electron native menu & tooltips — shipped in `v1.4.2`)
+- [x] **Automatic first-launch fallback to the first detected ComfyUI checkpoint / UNET / CLIP / VAE** (non-destructive preset fallback — shipped in `v1.4.2`)
+- [ ] Additional community engine templates & `folder_sync` presets
+- [ ] Linux / macOS portable builds
+
+Issues, feature requests, and Pull Requests are very welcome at [Krolmork/ComfyUI-Studio](https://github.com/Krolmork/ComfyUI-Studio).
+
+---
+
+## License
+
+Copyright (C) 2026 **Krol Mork**.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** as published by the Free Software Foundation. See [LICENSE](./LICENSE) for the full text.

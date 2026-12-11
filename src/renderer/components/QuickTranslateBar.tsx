@@ -4,6 +4,7 @@ import {
   OnlineTranslateResult,
   OnlineTranslatorProvider
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export const TRANSLATOR_PROVIDER_OPTIONS: Array<{
   value: OnlineTranslatorProvider;
@@ -37,6 +38,7 @@ export const QuickTranslateBar: React.FC<QuickTranslateBarProps> = ({
   disabled = false,
   compact = false
 }) => {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [undoText, setUndoText] = useState<string | null>(null);
   const [status, setStatus] = useState<{
@@ -67,12 +69,12 @@ export const QuickTranslateBar: React.FC<QuickTranslateBarProps> = ({
         setStatus({
           text: res.warning
             ? `${res.providerUsed} • ${sec}s — ${res.warning}`
-            : `Traduzido via ${res.providerUsed} • ${sec}s`,
+            : t("translate.done", { provider: res.providerUsed, sec }),
           isWarning: Boolean(res.fallbackTriggered || res.warning)
         });
       } else {
         setStatus({
-          text: res.error || "Não foi possível traduzir o texto.",
+          text: res.error || t("translate.failed"),
           isWarning: true,
           isError: true
         });
@@ -103,7 +105,7 @@ export const QuickTranslateBar: React.FC<QuickTranslateBarProps> = ({
           value={provider}
           disabled={disabled || loading}
           onChange={(e) => onChangeProvider(e.target.value as OnlineTranslatorProvider)}
-          title="Provedor de tradução PT → EN"
+          title={t("translate.providerTitle")}
         >
           {TRANSLATOR_PROVIDER_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -117,9 +119,9 @@ export const QuickTranslateBar: React.FC<QuickTranslateBarProps> = ({
           className="small qtrans-btn"
           disabled={disabled || loading || !value.trim()}
           onClick={() => void handleTranslate()}
-          title="Traduzir texto de Português para Inglês preservando tags, @artistas, <lora:...> e pesos :1.2"
+          title={t("translate.btnTitle")}
         >
-          {loading ? "Traduzindo..." : "Traduzir PT → EN"}
+          {loading ? t("translate.translating") : t("translate.btn")}
         </button>
 
         {undoText !== null && (
@@ -128,9 +130,9 @@ export const QuickTranslateBar: React.FC<QuickTranslateBarProps> = ({
             className="small qtrans-undo-btn"
             disabled={disabled || loading}
             onClick={handleUndo}
-            title="Restaurar o texto original em português antes da tradução"
+            title={t("translate.undoTitle")}
           >
-            Desfazer
+            {t("common.undo")}
           </button>
         )}
       </div>
@@ -147,7 +149,7 @@ export const QuickTranslateBar: React.FC<QuickTranslateBarProps> = ({
             type="button"
             className="qtrans-pill-close"
             onClick={() => setStatus(null)}
-            title="Dispensar aviso"
+            title={t("translate.dismiss")}
           >
             ×
           </button>

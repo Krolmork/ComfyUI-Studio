@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useI18n } from "../../i18n";
 
 export interface CommandPaletteItem {
   id: string;
@@ -25,6 +26,7 @@ function normalizePt(str: string): string {
 }
 
 export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ items, onClose }) => {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -107,7 +109,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ items,
       className="cmd-palette-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Paleta de Comandos Rápidos"
+      aria-label={t("palette.ariaLabel")}
       onClick={onClose}
     >
       <div className="cmd-palette-card" onClick={(e) => e.stopPropagation()}>
@@ -119,8 +121,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ items,
             className="cmd-palette-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar comando, ficha, projeto, motor ou LUT..."
-            aria-label="Buscar comando"
+            placeholder={t("palette.placeholder")}
+            aria-label={t("palette.searchAria")}
           />
           <kbd className="cmd-palette-kbd">Esc</kbd>
         </div>
@@ -128,7 +130,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ items,
         <div className="cmd-palette-list" role="listbox">
           {filtered.length === 0 ? (
             <div className="cmd-palette-empty">
-              Nenhum comando ou ficha encontrado para &ldquo;{query.trim()}&rdquo;.
+              {t("palette.empty", { query: query.trim() })}
             </div>
           ) : (
             grouped.map(([groupName, entries]) => (
@@ -165,8 +167,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ items,
         </div>
 
         <div className="cmd-palette-footer">
-          <span>↑↓ Navegar · Enter Executar · Esc Fechar</span>
-          <span className="tabular-nums">{filtered.length} comando(s)</span>
+          <span>{t("palette.footerHint")}</span>
+          <span className="tabular-nums">{t("palette.count", { count: filtered.length })}</span>
         </div>
       </div>
     </div>,

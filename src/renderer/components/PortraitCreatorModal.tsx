@@ -9,6 +9,7 @@ import {
   PortraitFieldSpec
 } from "../../shared/types";
 import { EntityLoraEditor } from "./LoraStackPanel";
+import { useI18n } from "../i18n";
 
 interface Props {
   initialCharacter?: CharacterProfile | null;
@@ -23,14 +24,16 @@ type TabId = "body" | "face" | "hair" | "skin" | "makeup" | "outfit_scene" | "lo
 
 interface TabDef {
   id: TabId;
-  label: string;
+  labelEn: string;
+  labelPt: string;
   keys: string[];
 }
 
 const TABS: TabDef[] = [
   {
     id: "body",
-    label: "1. Corpo & Base",
+    labelEn: "1. Body & Base",
+    labelPt: "1. Corpo & Base",
     keys: [
       "gender", "age", "nationality_1", "nationality_2", "nationality_mix",
       "androgynous", "body_type", "body_type_weight",
@@ -39,7 +42,8 @@ const TABS: TabDef[] = [
   },
   {
     id: "face",
-    label: "2. Rosto & Estrutura",
+    labelEn: "2. Face & Structure",
+    labelPt: "2. Rosto & Estrutura",
     keys: [
       "eyes_color", "eyes_shape", "eyes_details", "iris_details", "circular_iris", "circular_pupil",
       "eyebrows_color", "eyebrows_shape", "eyebrows_thickness", "eyebrows_weight",
@@ -53,12 +57,14 @@ const TABS: TabDef[] = [
   },
   {
     id: "hair",
-    label: "3. Cabelo",
+    labelEn: "3. Hair",
+    labelPt: "3. Cabelo",
     keys: ["hair_style", "hair_color", "hair_length", "disheveled", "beard", "beard_color"]
   },
   {
     id: "skin",
-    label: "4. Pele & Detalhes",
+    labelEn: "4. Skin & Details",
+    labelPt: "4. Pele & Detalhes",
     keys: [
       "skin_tone", "skin_texture", "skin_shine",
       "natural_skin", "bare_face", "washed_face", "dried_face",
@@ -68,7 +74,8 @@ const TABS: TabDef[] = [
   },
   {
     id: "makeup",
-    label: "5. Maquiagem",
+    labelEn: "5. Makeup",
+    labelPt: "5. Maquiagem",
     keys: [
       "makeup_style", "makeup_color", "makeup",
       "eyeshadow", "eyeshadow_color",
@@ -81,7 +88,8 @@ const TABS: TabDef[] = [
   },
   {
     id: "outfit_scene",
-    label: "6. Roupa, Pose & Câmera",
+    labelEn: "6. Outfit, Pose & Camera",
+    labelPt: "6. Roupa, Pose & Câmera",
     keys: [
       "clothes", "female_lingerie",
       "shot", "shot_weight",
@@ -94,10 +102,114 @@ const TABS: TabDef[] = [
   },
   {
     id: "loras",
-    label: "7. LoRAs & Ref. Facial",
+    labelEn: "7. LoRAs & Face Ref",
+    labelPt: "7. LoRAs & Ref. Facial",
     keys: []
   }
 ];
+
+const LABELS_EN: Record<string, string> = {
+  gender: "Gender",
+  age: "Age",
+  nationality_1: "Nationality / Ethnicity 1",
+  nationality_2: "Nationality / Ethnicity 2 (Mix)",
+  nationality_mix: "Mix Weight (1 <-> 2)",
+  androgynous: "Androgyny",
+  body_type: "Body Type",
+  body_type_weight: "Body Type Weight",
+  breast_size: "Breast Size",
+  breast_size_weight: "Weight (Breast)",
+  butt_size: "Hip / Butt Size",
+  butt_size_weight: "Weight (Hip)",
+  neck: "Neck",
+  eyes_color: "Eye Color",
+  eyes_shape: "Eye Shape",
+  eyes_details: "Eye Details",
+  iris_details: "Iris Details",
+  circular_iris: "Circular Iris",
+  circular_pupil: "Circular Pupil",
+  eyebrows_color: "Eyebrow Color",
+  eyebrows_shape: "Eyebrow Shape",
+  eyebrows_thickness: "Eyebrow Thickness",
+  eyebrows_weight: "Eyebrow Weight",
+  lips_color: "Lip Color",
+  lips_shape: "Lip Shape",
+  face_shape: "Face Shape",
+  face_shape_weight: "Face Shape Weight",
+  facial_asymmetry: "Natural Facial Asymmetry",
+  ordinary_face: "Ordinary / Realistic Face",
+  ugly: "Unconventional Features",
+  cheekbones: "Cheekbones",
+  cheekbones_weight: "Weight (Cheekbones)",
+  jawline: "Jawline / Chin",
+  jawline_weight: "Weight (Jawline)",
+  nose_shape: "Nose Shape",
+  nose_size: "Nose Size",
+  face_symmetry: "Facial Symmetry",
+  face_symmetry_weight: "Weight (Symmetry)",
+  face_proportions: "Facial Proportions",
+  face_proportions_weight: "Weight (Proportions)",
+  face_balance: "Facial Balance",
+  face_balance_weight: "Weight (Balance)",
+  face_harmony: "Facial Harmony",
+  face_harmony_weight: "Weight (Harmony)",
+  hair_style: "Hair Style",
+  hair_color: "Hair Color",
+  hair_length: "Hair Length",
+  disheveled: "Disheveled Hair",
+  beard: "Beard",
+  beard_color: "Beard Color",
+  skin_tone: "Skin Tone",
+  skin_texture: "Skin Texture",
+  skin_shine: "Skin Shine / Oiliness",
+  natural_skin: "Natural Skin",
+  bare_face: "Bare Face (No Makeup)",
+  washed_face: "Clean Skin",
+  dried_face: "Dry Skin",
+  skin_details: "Skin Detail Level",
+  skin_pores: "Visible Pores",
+  dimples: "Dimples",
+  wrinkles: "Wrinkles / Lines",
+  freckles: "Freckles",
+  moles: "Moles / Beauty Marks",
+  skin_imperfections: "Natural Imperfections",
+  skin_acne: "Acne / Blemishes",
+  tanned_skin: "Tanned Skin",
+  makeup_style: "Makeup Style",
+  makeup_color: "Color Palette",
+  makeup: "Quick Makeup",
+  eyeshadow: "Enable Eyeshadow",
+  eyeshadow_color: "Eyeshadow Color",
+  eyeliner: "Enable Eyeliner",
+  eyeliner_color: "Eyeliner Color",
+  mascara: "Enable Mascara",
+  mascara_color: "Mascara Color",
+  blush: "Enable Blush",
+  blush_color: "Blush Color",
+  lipstick: "Enable Lipstick",
+  lipstick_color: "Lipstick Color",
+  lip_gloss: "Enable Lip Gloss",
+  lip_gloss_color: "Lip Gloss Color",
+  clothes: "Main Outfit (Saved Separately)",
+  female_lingerie: "Lingerie / Intimate Wear (Saved Separately)",
+  shot: "Framing (Shot)",
+  shot_weight: "Framing Weight",
+  facial_expression: "Facial Expression",
+  facial_expression_weight: "Expression Weight",
+  model_pose: "Character Pose",
+  light_type: "Lighting Type",
+  light_direction: "Light Direction",
+  light_weight: "Lighting Weight",
+  style_1: "Art Style 1",
+  style_1_weight: "Weight (Style 1)",
+  style_2: "Art Style 2",
+  style_2_weight: "Weight (Style 2)",
+  background: "Suggested Background",
+  camera_angle: "Camera Angle",
+  camera_distance: "Camera Distance",
+  camera_lens: "Camera Lens",
+  photorealism_improvement: "Photorealism Enhancement (Natural)"
+};
 
 const LABELS_PT: Record<string, string> = {
   gender: "Gênero",
@@ -229,6 +341,7 @@ export const PortraitCreatorModal: React.FC<Props> = ({
   onSaveOutfit,
   onApplySceneDirectives
 }) => {
+  const { lang, bi } = useI18n();
   const [catalog, setCatalog] = useState<PortraitCatalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("body");
@@ -334,7 +447,8 @@ export const PortraitCreatorModal: React.FC<Props> = ({
     if (q) {
       return Object.keys(catalog.fields).filter((k) => {
         const pt = (LABELS_PT[k] ?? k).toLowerCase();
-        return k.toLowerCase().includes(q) || pt.includes(q);
+        const en = (LABELS_EN[k] ?? k).toLowerCase();
+        return k.toLowerCase().includes(q) || pt.includes(q) || en.includes(q);
       });
     }
     const tab = TABS.find((t) => t.id === activeTab);
@@ -344,7 +458,12 @@ export const PortraitCreatorModal: React.FC<Props> = ({
   const handleSaveCharacter = async () => {
     const cleanName = charName.trim();
     if (!cleanName) {
-      setNotice("Digite um nome para o personagem antes de salvar.");
+      setNotice(
+        bi(
+          "Enter a name for the character before saving.",
+          "Digite um nome para o personagem antes de salvar."
+        )
+      );
       return;
     }
     setSaving(true);
@@ -370,10 +489,17 @@ export const PortraitCreatorModal: React.FC<Props> = ({
 
   const handleSaveOutfitOnly = async () => {
     if (!compiled.outfit.tags) {
-      setNotice("Escolha uma Roupa ou Lingerie na aba 6 antes de salvar o traje separado.");
+      setNotice(
+        bi(
+          "Choose an Outfit or Lingerie in tab 6 before saving the separate outfit.",
+          "Escolha uma Roupa ou Lingerie na aba 6 antes de salvar o traje separado."
+        )
+      );
       return;
     }
-    const label = outfitName.trim() || `Traje_${charName.trim() || "Novo"}`;
+    const label =
+      outfitName.trim() ||
+      bi(`Outfit_${charName.trim() || "New"}`, `Traje_${charName.trim() || "Novo"}`);
     const entity: OutfitProfile = {
       id: slugify(label) || `outfit_${Date.now()}`,
       name: label,
@@ -381,20 +507,38 @@ export const PortraitCreatorModal: React.FC<Props> = ({
       natural: compiled.outfit.natural
     };
     await onSaveOutfit(entity);
-    setNotice(`Roupa "${label}" salva separadamente em runtime/data/outfits/!`);
+    setNotice(
+      bi(
+        `Outfit "${label}" saved separately to runtime/data/outfits/!`,
+        `Roupa "${label}" salva separadamente em runtime/data/outfits/!`
+      )
+    );
   };
 
   const handleApplyScene = () => {
     if (!compiled.sceneDirectives.tags) {
-      setNotice("Defina Pose, Expressão, Iluminação ou Câmera na aba 6 para aplicar na cena.");
+      setNotice(
+        bi(
+          "Set Pose, Expression, Lighting, or Camera in tab 6 to apply to the scene.",
+          "Defina Pose, Expressão, Iluminação ou Câmera na aba 6 para aplicar na cena."
+        )
+      );
       return;
     }
     onApplySceneDirectives(compiled.sceneDirectives.tags);
-    setNotice("Pose, iluminação e câmera aplicadas na cena atual (sem alterar a ficha do personagem).");
+    setNotice(
+      bi(
+        "Pose, lighting, and camera applied to the current scene (without altering the character profile).",
+        "Pose, iluminação e câmera aplicadas na cena atual (sem alterar a ficha do personagem)."
+      )
+    );
   };
 
   const renderField = (spec: PortraitFieldSpec) => {
-    const label = LABELS_PT[spec.key] ?? spec.key;
+    const label =
+      lang === "pt-BR"
+        ? (LABELS_PT[spec.key] ?? spec.key)
+        : (LABELS_EN[spec.key] ?? LABELS_PT[spec.key] ?? spec.key);
     const val = state[spec.key] ?? spec.defaultValue;
 
     if (spec.kind === "select") {
@@ -404,10 +548,10 @@ export const PortraitCreatorModal: React.FC<Props> = ({
             <label title={spec.key}>{label}</label>
             <button
               className="small"
-              title="Sortear opção"
+              title={bi("Randomize option", "Sortear opção")}
               onClick={() => setField(spec.key, pickRandomOption(spec.options))}
             >
-              Sortear
+              {bi("Random", "Sortear")}
             </button>
           </div>
           <select value={String(val)} onChange={(e) => setField(spec.key, e.target.value)}>
@@ -464,47 +608,68 @@ export const PortraitCreatorModal: React.FC<Props> = ({
       <div className="modal pm-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <span>[PM] Criador Detalhado de Personagem (Motor Portrait Master)</span>
+            <span>
+              {bi(
+                "[PM] Detailed Character Creator (Portrait Master Engine)",
+                "[PM] Criador Detalhado de Personagem (Motor Portrait Master)"
+              )}
+            </span>
             {catalog && (
               <span style={{ marginLeft: 10, fontSize: 11, color: "#93a1b8", fontWeight: 400 }}>
-                {Object.keys(catalog.fields).length} controles carregados ({catalog.source})
+                {Object.keys(catalog.fields).length}{" "}
+                {bi("controls loaded", "controles carregados")} ({catalog.source})
               </span>
             )}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <button className="small" onClick={() => void loadCatalog(true)} disabled={loading}>
-              Sincronizar do ComfyUI
+              {bi("Sync from ComfyUI", "Sincronizar do ComfyUI")}
             </button>
-            <button className="small" onClick={onClose}>Fechar</button>
+            <button className="small" onClick={onClose}>
+              {bi("Close", "Fechar")}
+            </button>
           </div>
         </div>
 
         <div className="pm-top-controls">
           <div className="field" style={{ flex: 1 }}>
-            <label>Nome do Personagem</label>
+            <label>{bi("Character Name", "Nome do Personagem")}</label>
             <input
               type="text"
               value={charName}
               onChange={(e) => setCharName(e.target.value)}
-              placeholder="Ex.: Lyra, Kira, Marcus..."
+              placeholder={bi("E.g., Lyra, Kira, Marcus...", "Ex.: Lyra, Kira, Marcus...")}
             />
           </div>
           <div className="field" style={{ flex: 1 }}>
-            <label>Negativos Fixos do Personagem (opcional)</label>
+            <label>
+              {bi(
+                "Character Fixed Negatives (optional)",
+                "Negativos Fixos do Personagem (opcional)"
+              )}
+            </label>
             <input
               type="text"
               value={fixedNegative}
               onChange={(e) => setFixedNegative(e.target.value)}
-              placeholder="Ex.: glasses, beard, short hair"
+              placeholder={bi(
+                "E.g., glasses, beard, short hair",
+                "Ex.: glasses, beard, short hair"
+              )}
             />
           </div>
           <div className="field" style={{ width: 240 }}>
-            <label>Buscar Controle (ex.: olhos, nariz, pele)</label>
+            <label>
+              {bi(
+                "Search Control (e.g., eyes, nose, skin)",
+                "Buscar Controle (ex.: olhos, nariz, pele)"
+              )}
+            </label>
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filtrar entre 100+ controles..."
+              placeholder={bi("Filter across 100+ controls...", "Filtrar entre 100+ controles...")}
             />
           </div>
         </div>
@@ -526,14 +691,14 @@ export const PortraitCreatorModal: React.FC<Props> = ({
                   setActiveTab(t.id);
                 }}
               >
-                {t.label}
+                {bi(t.labelEn, t.labelPt)}
                 {t.id === "loras" && linkedLoras.length > 0 ? ` (${linkedLoras.length})` : ""}
               </button>
             ))}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <button className="small" onClick={() => randomizeTab(activeTab)} disabled={!catalog}>
-              Sortear Aba
+              {bi("Randomize Tab", "Sortear Aba")}
             </button>
             <button
               className="small"
@@ -543,7 +708,7 @@ export const PortraitCreatorModal: React.FC<Props> = ({
               }}
               disabled={!catalog}
             >
-              Limpar Aba
+              {bi("Clear Tab", "Limpar Aba")}
             </button>
           </div>
         </div>
@@ -553,10 +718,17 @@ export const PortraitCreatorModal: React.FC<Props> = ({
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="section-card">
                 <div className="section-header">
-                  <span className="section-title">Referência Facial (IP-Adapter — runtime/data/refs/)</span>
+                  <span className="section-title">
+                    {bi(
+                      "Face Reference (IP-Adapter — runtime/data/refs/)",
+                      "Referência Facial (IP-Adapter — runtime/data/refs/)"
+                    )}
+                  </span>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button type="button" className="small primary" onClick={() => void handlePickFaceRef()}>
-                      {faceRefImage ? "Trocar Imagem" : "Escolher Rosto"}
+                      {faceRefImage
+                        ? bi("Change Image", "Trocar Imagem")
+                        : bi("Choose Face", "Escolher Rosto")}
                     </button>
                     {faceRefImage && (
                       <button
@@ -567,7 +739,7 @@ export const PortraitCreatorModal: React.FC<Props> = ({
                           setFaceRefPreview(null);
                         }}
                       >
-                        Remover
+                        {bi("Remove", "Remover")}
                       </button>
                     )}
                   </div>
@@ -575,17 +747,21 @@ export const PortraitCreatorModal: React.FC<Props> = ({
                 <div className="ref-picker-row">
                   <div className="ref-thumb-box">
                     {faceRefPreview ? (
-                      <img src={faceRefPreview} alt="Referência Facial" />
+                      <img src={faceRefPreview} alt={bi("Face Reference", "Referência Facial")} />
                     ) : (
-                      <span>Sem rosto</span>
+                      <span>{bi("No face", "Sem rosto")}</span>
                     )}
                   </div>
                   <div className="ref-picker-meta">
                     <div className="ref-path-text">
-                      {faceRefImage || "Nenhuma referência facial vinculada"}
+                      {faceRefImage ||
+                        bi("No face reference linked", "Nenhuma referência facial vinculada")}
                     </div>
                     <div className="ref-hint">
-                      Salva uma cópia em runtime/data/refs/ e vincula automaticamente ao IP-Adapter no Modo Solo e no Palco 2D.
+                      {bi(
+                        "Saves a copy in runtime/data/refs/ and automatically links to IP-Adapter in Solo Mode and 2D Stage.",
+                        "Salva uma cópia em runtime/data/refs/ e vincula automaticamente ao IP-Adapter no Modo Solo e no Palco 2D."
+                      )}
                     </div>
                   </div>
                 </div>
@@ -595,16 +771,25 @@ export const PortraitCreatorModal: React.FC<Props> = ({
                 availableLoras={availableLoras}
                 value={linkedLoras}
                 onChange={setLinkedLoras}
-                title="LoRAs Vinculadas ao Personagem (salvas no JSON em runtime/data/characters/)"
+                title={bi(
+                  "LoRAs Linked to Character (saved in JSON at runtime/data/characters/)",
+                  "LoRAs Vinculadas ao Personagem (salvas no JSON em runtime/data/characters/)"
+                )}
               />
             </div>
           ) : loading ? (
             <div style={{ padding: 24, textAlign: "center", color: "#93a1b8" }}>
-              Carregando listas oficiais do Portrait Master direto do seu ComfyUI...
+              {bi(
+                "Loading official Portrait Master lists directly from your ComfyUI...",
+                "Carregando listas oficiais do Portrait Master direto do seu ComfyUI..."
+              )}
             </div>
           ) : !catalog ? (
             <div className="error-banner">
-              Não foi possível carregar os campos do Portrait Master. Verifique se o ComfyUI está aberto e clique em "Sincronizar do ComfyUI".
+              {bi(
+                'Could not load Portrait Master fields. Check if ComfyUI is open and click "Sync from ComfyUI".',
+                'Não foi possível carregar os campos do Portrait Master. Verifique se o ComfyUI está aberto e clique em "Sincronizar do ComfyUI".'
+              )}
             </div>
           ) : (
             <>
@@ -614,20 +799,41 @@ export const PortraitCreatorModal: React.FC<Props> = ({
 
               {activeTab === "outfit_scene" && !search && (
                 <div className="section-card" style={{ marginTop: 8 }}>
-                  <div className="section-title">Separação Limpa (Não Misturar com o Corpo)</div>
+                  <div className="section-title">
+                    {bi(
+                      "Clean Separation (Do Not Mix with Body)",
+                      "Separação Limpa (Não Misturar com o Corpo)"
+                    )}
+                  </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
                     <div className="field" style={{ flex: 1, minWidth: 200 }}>
-                      <label>Nome para Salvar a Roupa Escolhida Separadamente</label>
+                      <label>
+                        {bi(
+                          "Name to Save Chosen Outfit Separately",
+                          "Nome para Salvar a Roupa Escolhida Separadamente"
+                        )}
+                      </label>
                       <input
                         type="text"
                         value={outfitName}
                         onChange={(e) => setOutfitName(e.target.value)}
-                        placeholder="Ex.: Vestido Noturno, Lingerie Renda..."
+                        placeholder={bi(
+                          "E.g., Evening Dress, Lace Lingerie...",
+                          "Ex.: Vestido Noturno, Lingerie Renda..."
+                        )}
                       />
                     </div>
-                    <button onClick={handleSaveOutfitOnly}>Salvar Roupa em runtime/data/outfits/</button>
+                    <button onClick={handleSaveOutfitOnly}>
+                      {bi(
+                        "Save Outfit to runtime/data/outfits/",
+                        "Salvar Roupa em runtime/data/outfits/"
+                      )}
+                    </button>
                     <button className="primary" onClick={handleApplyScene}>
-                      Aplicar Pose / Luz / Câmera na Cena Atual
+                      {bi(
+                        "Apply Pose / Lighting / Camera to Current Scene",
+                        "Aplicar Pose / Luz / Câmera na Cena Atual"
+                      )}
                     </button>
                   </div>
                 </div>
@@ -637,15 +843,24 @@ export const PortraitCreatorModal: React.FC<Props> = ({
         </div>
 
         <div className="pm-preview-box">
-          <div><strong>Corpo:</strong> {compiled.body.tags || "(vazio)"}</div>
-          <div><strong>Rosto / Pele / Maquiagem:</strong> {compiled.face.tags || "(vazio)"}</div>
-          <div><strong>Cabelo:</strong> {compiled.hair.tags || "(vazio)"}</div>
+          <div>
+            <strong>{bi("Body:", "Corpo:")}</strong> {compiled.body.tags || bi("(empty)", "(vazio)")}
+          </div>
+          <div>
+            <strong>{bi("Face / Skin / Makeup:", "Rosto / Pele / Maquiagem:")}</strong>{" "}
+            {compiled.face.tags || bi("(empty)", "(vazio)")}
+          </div>
+          <div>
+            <strong>{bi("Hair:", "Cabelo:")}</strong> {compiled.hair.tags || bi("(empty)", "(vazio)")}
+          </div>
         </div>
 
         <div className="modal-footer">
-          <button onClick={onClose}>Cancelar</button>
+          <button onClick={onClose}>{bi("Cancel", "Cancelar")}</button>
           <button className="primary" onClick={handleSaveCharacter} disabled={saving || !charName.trim()}>
-            {saving ? "Salvando JSON..." : "Salvar Ficha do Personagem (Separada)"}
+            {saving
+              ? bi("Saving JSON...", "Salvando JSON...")
+              : bi("Save Character Profile (Separate)", "Salvar Ficha do Personagem (Separada)")}
           </button>
         </div>
       </div>
